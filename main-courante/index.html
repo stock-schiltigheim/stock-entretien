@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="mc-version" content="711328f054b3">
+<meta name="mc-version" content="5a21d9f2efce">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -1103,6 +1103,8 @@ html,body{background:radial-gradient(120% 70% at 70% 12%,#ffffff 0%,#f6f3ee 45%,
 .omph .thumb{width:100%;aspect-ratio:4/3;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f4f5f8}.omph .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .omph figcaption{font-size:.8rem;color:var(--muted);line-height:1.25}.omph .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;padding:0;background:rgba(255,255,255,.92)}
 .omadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.omadd input[type=text],.omadd #om-leg{flex:1 1 200px;min-width:0}
+.tag.nat{background:color-mix(in srgb,var(--nc) 14%,#fff);color:var(--nc);font-weight:700}
+.natchips{display:flex;flex-wrap:wrap;gap:6px}.natchips .chip[aria-pressed="true"]{background:var(--nc);border-color:var(--nc);color:#fff}.natchips .chip[aria-pressed="true"] .dot{background:#fff!important}
 .plmob{display:none}.plm{margin:0!important;justify-items:stretch!important;justify-content:stretch!important;align-items:start!important;box-shadow:none!important;min-height:0!important;display:grid!important;width:100%!important;gap:3px;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid #e7e1d7;background:none;font:inherit;color:inherit;border-radius:0}.plm:last-child{border-bottom:0}
 .plmt{display:flex;justify-content:space-between;gap:8px}.plm small{color:var(--muted)}.plm .plme{color:#0B5A50;font-weight:600}.plmj{font-size:.8rem;font-weight:700;color:#3f4654}
 @media (max-width:640px){.plsemw{display:none}.plmob{display:block}}
@@ -1919,7 +1921,7 @@ const VIEWS=['lieux','planning','ressources','atraiter','journee','ecran','clubs
 
 const S={passages:[],psFil:'tout',passSig:{sig:''},prets:[],prFil:'ouverts',prCat:'all',pretSig:{sig:''},degs:[],dgZone:'all',contacts:[],agenda:[],equip:[],aCat:'all',agFil:'avenir',eqZone:'all',eqFil:'all',missions:[],mFil:'jour',mSite:'all',kZone:'mandela',ps:null,kType:'all',cles:[],remises:[],kq:'',kSite:'all',kStat:'all',kTab:'personnes',kw:null,photoCache:{},photoLoading:{},reunion:{resp:'stades',dec:{}},lastBackup:null,db:null,user:null,assets:null,myId:null,sup:false,canWrite:true,lastSeen:'',uploading:0,
   loaded:{i:false,m:false,p:false,d:false,k:false,r:false,o:false,c:false,a:false,e:false,g:false,pr:false,ps:false},interv:[],manifs:[],points:[],demandes:[],equipe:{},budget:{},names:{},
-  view:'accueil',fSite:'all',fStat:'afaire',fMine:false,dFilter:'encours',mFilter:'avenir',year:new Date().getFullYear(),
+  view:'accueil',fSite:'all',fStat:'afaire',fNat:'all',fMine:false,dFilter:'encours',mFilter:'avenir',year:new Date().getFullYear(),
   wiz:null,drawer:null,busy:false};
 
 /* ============ outils ============ */
@@ -1935,7 +1937,11 @@ const dtOf=id=>DTYPES.find(t=>t.id===id)||DTYPES[0];
 const label=(arr,k)=>(arr.find(a=>String(a[0])===String(k))||[k,k])[1];
 const isOpen=i=>i.statut!=='terminee';
 const isLate=i=>isOpen(i)&&i.echeance&&days(i.echeance)<0;
-const needsAtal=i=>isOpen(i)&&!String(i.atal||'').trim();
+const NAT=[['reparation','Réparation','#5a6fa8'],['initiative','Initiative de l\'agent','#1f8a4c'],['atal','Demande ATAL','#b5641f'],['entreprise','Entreprise','#6b7286'],['controle','Contrôle obligatoire','#45609e']];
+const natDeQui=q=>({regie:'reparation',initiative:'initiative',ctm:'atal',prestataire:'entreprise',controle:'controle'}[q]||'reparation');
+const natureOf=i=>String(i.atal||'').trim()?'atal':(i.nature&&NAT.some(n=>n[0]===i.nature)?i.nature:(i.qui==='ctm'||i.suite==='ctm'?'atal':i.qui==='prestataire'||i.realisePar==='prestataire'?'entreprise':i.qui==='controle'||i.type==='reglementaire'?'controle':'reparation'));
+const natInfo=k=>NAT.find(n=>n[0]===k)||NAT[0];
+const needsAtal=i=>isOpen(i)&&!String(i.atal||'').trim()&&natureOf(i)==='atal';
 const gSaisir=g=>g.suite==='ctm'&&!String(g.atal||'').trim();
 const dSaisir=d=>!['terminee','refusee'].includes(d.statut)&&!String(d.atal||'').trim();
 const isNew=i=>S.lastSeen&&i.creeLe&&i.creeLe>S.lastSeen&&i.creePar!==S.myId;
@@ -2388,7 +2394,7 @@ function camEquiper(){document.querySelectorAll('label input[type=file][accept="
 function closeOverlay(){secuStop();if(S.drawer?.kind==='secu')S.secuRonde=false;S.drawer=null;$('overlay').innerHTML=''}
 
 /* ============ cartes d'intervention ============ */
-function itemHTML(i){const q={ctm:'CTM (ATAL)',prestataire:'Entreprise',controle:'Contrôle obligatoire'}[i.qui];let h=exTag(i,itemHTML0(i));if(Array.isArray(i.confie)&&i.confie.length)h=h.replace('<span class="tags">','<span class="tags"><span class="tag confie-t">Confié</span>');return q?h.replace('<span class="tags">','<span class="tags"><span class="tag quitag">'+q+'</span>'):h}
+function itemHTML(i){const q=null;let h=exTag(i,itemHTML0(i));{const n=natInfo(natureOf(i));h=h.replace('<span class="tags">',`<span class="tags"><span class="tag nat" style="--nc:${n[2]}">${esc(n[1])}</span>`)}if(Array.isArray(i.confie)&&i.confie.length)h=h.replace('<span class="tags">','<span class="tags"><span class="tag confie-t">Confié</span>');return q?h.replace('<span class="tags">','<span class="tags"><span class="tag quitag">'+q+'</span>'):h}
 function itemHTML0(i){
   const d=domOf(i.domaine),x=siteOf(i.site),late=isLate(i);const ph=(i.photos||[]);const av=ph.find(p=>p.phase==='apres')||ph[0];
   const when=i.statut==='terminee'?`Terminé le ${fr(i.termineLe)}`:(late?`En retard de ${-days(i.echeance)} j`:(i.echeance?`Pour le ${fr(i.echeance)}`:''));
@@ -3037,8 +3043,8 @@ async function wizSend(){
   const now=new Date().toISOString(),num=nextNum('BT',S.interv);
   const qui=w.qui||'regie';
   const data={num,titre:w.titre.trim(),site:w.site,domaine:w.domaine,lieu:w.lieu.trim(),description:w.description.trim(),priorite:w.urgent?'urgente':'normale',type:qui==='controle'?'reglementaire':'curatif',
-    statut:'signalee',signaleLe:today(),echeance:addDays(today(),w.urgent?1:7),termineLe:'',realisePar:qui==='prestataire'?'prestataire':'regie',intervenant:qui==='prestataire'?(w.entreprise||'').trim():'',qui,suite:qui==='ctm'?'ctm':'',periodicite:0,cout:null,atal:'',
-    photos:w.photos,journal:[{le:now,par:S.myId,txt:'Signalé'+({ctm:' · à confier au CTM (ATAL)',prestataire:' · à confier à une entreprise',controle:' · contrôle obligatoire'}[qui]||'')+(w.urgent?' (urgent)':'')}],creeLe:now,creePar:S.myId,majLe:now,majPar:S.myId};
+    statut:'signalee',signaleLe:today(),echeance:addDays(today(),w.urgent?1:7),termineLe:'',realisePar:qui==='prestataire'?'prestataire':'regie',intervenant:qui==='prestataire'?(w.entreprise||'').trim():'',qui:qui==='initiative'?'regie':qui,nature:natDeQui(qui),suite:qui==='ctm'?'ctm':'',periodicite:0,cout:null,atal:'',
+    photos:w.photos,journal:[{le:now,par:S.myId,txt:'Signalé'+({initiative:' · initiative de l\'agent',ctm:' · à confier au CTM (ATAL)',prestataire:' · à confier à une entreprise',controle:' · contrôle obligatoire'}[qui]||'')+(w.urgent?' (urgent)':'')}],creeLe:now,creePar:S.myId,majLe:now,majPar:S.myId};
   try{const ref=await S.db.collection('interventions').add(data);S.wiz={...w,done:num,doneId:ref.id};S.busy=false;render();window.scrollTo(0,0)}catch(e){S.busy=false;toast(errMsg(e))}
 }
 function nextNum(pre,arr){const y=new Date().getFullYear();const p=pre+'-'+y+'-';
@@ -3049,6 +3055,8 @@ function renderSuivi(){
   let items=S.interv.slice();
   if(S.fSite!=='all')items=items.filter(i=>i.site===S.fSite);
   if(S.fMine)items=items.filter(i=>i.creePar===S.myId);
+  const nCount=Object.fromEntries(NAT.map(n=>[n[0],items.filter(i=>isOpen(i)&&natureOf(i)===n[0]).length]));
+  if(S.fNat!=='all')items=items.filter(i=>natureOf(i)===S.fNat);
   const F={afaire:isOpen,urgent:i=>isOpen(i)&&i.priorite==='urgente',retard:isLate,atal:needsAtal,termine:i=>!isOpen(i),tout:()=>true};
   const counts=Object.fromEntries(Object.keys(F).map(k=>[k,items.filter(F[k]).length]));
   items=items.filter(F[S.fStat]||F.afaire);
@@ -3059,6 +3067,7 @@ function renderSuivi(){
   <div class="filters">
     <div class="chips" role="group" aria-label="Site"><button type="button" class="chip" data-fsite="all" aria-pressed="${S.fSite==='all'}">Tous les sites</button>${SITES.map(x=>`<button type="button" class="chip" data-fsite="${x.id}" aria-pressed="${S.fSite===x.id}"><span class="dot" style="background:${x.c}"></span>${esc(x.court)}</button>`).join('')}
       <button type="button" class="chip" data-fmine="1" aria-pressed="${S.fMine}">Mes signalements</button></div>
+    <div class="chips" role="group" aria-label="Nature du bon"><button type="button" class="chip" data-fnat="all" aria-pressed="${S.fNat==='all'}">Toutes natures</button>${NAT.map(n=>`<button type="button" class="chip" data-fnat="${n[0]}" aria-pressed="${S.fNat===n[0]}"><span class="dot" style="background:${n[2]}"></span>${esc(n[1])} <span class="num" style="opacity:.7">${nCount[n[0]]}</span></button>`).join('')}</div>
     <div class="chips" role="group" aria-label="État">${states.map(([k,l])=>`<button type="button" class="chip" data-fstat="${k}" aria-pressed="${S.fStat===k}">${l} <span class="num" style="opacity:.7">${counts[k]}</span></button>`).join('')}</div>
   </div>
   ${items.length?`<div class="items">${items.map(itemHTML).join('')}</div>`:`<div class="card empty">${ic('check')}<span>${S.interv.length?'Rien dans cette liste.':"Aucune intervention pour l'instant. Chaque problème signalé apparaîtra ici avec son numéro et son avancement."}</span></div>`}`;
@@ -3078,6 +3087,7 @@ function openBT(id){
   const body=`
     <div class="tags">${i.priorite==='urgente'?'<span class="tag urg">Urgent</span>':''}<span class="tag">${esc(d.nom)}</span><span class="tag">${esc(x.court)}</span>${i.lieu?`<span class="tag">${esc(i.lieu)}</span>`:''}${plRefTag(i.site,(i.lieu||'')+' '+(i.titre||''))}<span class="tag num ${isLate(i)?'late':''}">${i.statut==='terminee'?'Terminé le '+fr(i.termineLe):'Pour le '+fr(i.echeance)}</span></div>
     ${i.description?`<p style="margin:0">${esc(i.description)}</p>`:''}
+    ${btNatureHTML(i)}
     ${btConfieHTML(i)}
     <section class="sec" style="gap:8px"><h4>Où en est-on ?</h4><div class="statebar" id="statebar">${stateBtns(i,ro)}</div></section>
     <section class="sec" style="gap:8px"><h4>Photos avant et après</h4><div class="photos" id="photos">${photosHTML(i)}</div></section>
@@ -3119,7 +3129,7 @@ function refreshDrawer(){
   if(!S.drawer?.id)return;
   if(S.drawer.kind==='bt'){const i=S.interv.find(x=>x.id===S.drawer.id);if(!i)return;
     if($('journal'))$('journal').innerHTML=journalHTML(i);if($('photos'))$('photos').innerHTML=photosHTML(i);if($('statebar'))$('statebar').innerHTML=stateBtns(i,!S.canWrite);
-    $('atalbox')?.classList.toggle('ok',!!i.atal)}
+    $('atalbox')?.classList.toggle('ok',!!i.atal);if($('natbox'))$('natbox').outerHTML=btNatureHTML(i)}
   if(S.drawer.kind==='dem'){const d=S.demandes.find(x=>x.id===S.drawer.id);if(d&&$('djournal'))$('djournal').innerHTML=journalHTML(d)}
 }
 function shrink(file){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);
@@ -4044,6 +4054,12 @@ function omZoom(k){const m=S.missions.find(x=>x.id===S.drawer?.id);const p=(m?.p
 async function omPhotoData(p){try{if(p.ref){if(!S.photoCache[p.ref]){const d=await S.db.collection('photos').doc(p.ref).get();if(d.exists)S.photoCache[p.ref]=d.data().d}return S.photoCache[p.ref]||''}
   if(p.id){const b=await (await fetch('/_blob/'+p.id)).blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)})}}catch(e){}return ''}
 function omImgSize(d){return new Promise(r=>{const im=new Image();im.onload=()=>r({w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>r(null);im.src=d})}
+function btNatureHTML(i){const k=natureOf(i),aN=!!String(i.atal||'').trim(),can=S.canWrite&&(S.sup||i.creePar===S.myId);
+  return `<section class="sec" style="gap:8px" id="natbox"><h4>Nature du bon</h4><div class="natchips">${NAT.map(n=>`<button type="button" class="chip" style="--nc:${n[2]}" data-setnat="${n[0]}" aria-pressed="${k===n[0]}" ${!can||aN?'disabled':''}><span class="dot" style="background:${n[2]}"></span>${esc(n[1])}</button>`).join('')}</div>
+    ${aN?'<p class="small muted" style="margin:0">Classé automatiquement en « Demande ATAL » : un numéro ATAL est saisi sur ce bon.</p>':''}</section>`}
+async function btSetNature(k){const i=S.interv.find(x=>x.id===S.drawer?.id);if(!i||natureOf(i)===k)return;const t=new Date().toISOString(),j=[...(i.journal||[]),{le:t,par:S.myId,txt:'Nature du bon : '+natInfo(k)[1]}];
+  const patch={nature:k,journal:j,majLe:t,majPar:S.myId};if(k==='atal')patch.suite='ctm';else if(i.suite==='ctm')patch.suite='';
+  try{await S.db.collection('interventions').doc(i.id).update(patch);Object.assign(i,patch);if($('natbox'))$('natbox').outerHTML=btNatureHTML(i);toast('Nature : '+natInfo(k)[1])}catch(e){toast(errMsg(e))}}
 function plJourneeHTML(){if(!plVoit())return '';const iso=today();const B=PL_SITES.map(x=>({x,L:plDuJour(x.id,iso)})).filter(b=>b.L.length);if(!B.length)return '';
   return `<section class="ep-b"><h3>Équipes aujourd'hui</h3>${B.map(({x,L})=>`<a class="ep-l" href="./?seul=planning#planning" style="text-decoration:none;color:inherit"><span class="ep-ic">${ic('users')}</span><span class="ep-tx"><b>${esc(x.court)} : ${L.length} présent${L.length>1?'s':''}</b><small>${L.map(({p,c})=>esc((p.nom||'?').split(' ')[0])+' '+plH(c.debut)+'–'+plH(c.fin)).join(' · ')}</small></span>${ic('chev')}</a>`).join('')}</section>`}
 function renderRessources(){const ok=v=>VIEWS.includes(v)&&!ecranCache(v)&&navItems().some(x=>x.v===v);
@@ -4065,7 +4081,7 @@ function renderATraiter(){const A=aTraiterL();
 function renderJourneeVue(){S.jTout=true;
   return `<div class="sec" style="gap:14px"><div class="sechead"><h2 style="margin:0">Ma journée</h2></div>${plJourneeHTML()}${journeeHTML()}
     <div class="ep-rl ep-rl2">${['missions','rondes'].filter(v=>navItems().some(x=>x.v===v)).map(v=>`<button type="button" data-view="${v}">${ic(v==='missions'?'flag':'repeat')}<span>${v==='missions'?'Ordres de mission':'Rondes'}</span></button>`).join('')}</div></div>`}
-const QUI=[['regie','Nos agents','wrench','Réparation faite par l\'équipe du secteur'],['ctm','Le CTM (demande ATAL)','clip','Travaux confiés aux services techniques'],
+const QUI=[['regie','Réparation par l\'équipe','wrench','Une panne ou une urgence, réglée par nos agents'],['initiative','Initiative de l\'agent','bolt','Un petit souci réglé avant qu\'il ne s\'aggrave'],['ctm','Demande ATAL','clip','Travaux confiés au CTM (services techniques)'],
   ['prestataire','Une entreprise','build','Entreprise extérieure à faire venir'],['controle','Un contrôle obligatoire','check','Vérification réglementaire, organisme agréé']];
 I.wrench=I.wrench||'<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.3-.7-.7-2.3z"/>';
 (function(){const pose=()=>{const im=document.querySelector('.logo-sch img');if(!im||!im.src)return;document.querySelectorAll('#decor img').forEach(x=>{if(!x.src)x.src=im.src});document.documentElement.style.setProperty('--logo','url('+im.src+')')};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pose);else pose();setTimeout(pose,500)})();
@@ -5689,6 +5705,8 @@ document.addEventListener('click',e=>{
   if(ds.fsite){S.fSite=ds.fsite;render();return}
   if(ds.fmine){S.fMine=!S.fMine;render();return}
   if(ds.fstat){S.fStat=ds.fstat;render();return}
+  if(ds.fnat){S.fNat=ds.fnat;render();return}
+  if(ds.setnat){btSetNature(ds.setnat);return}
   if(ds.datab){S.dgSite='';S.daTab=ds.datab;if(S.view!=='demandes')go('demandes');else render();return}
   if(ds.daif){S.daIf=ds.daif;render();return}
   if(ds.pjopen!==undefined){pjOuvrir(+ds.pjopen);return}

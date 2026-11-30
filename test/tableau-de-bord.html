@@ -49,6 +49,7 @@ function barres(series,c1,c2,lab1,lab2){const W=640,H=170,pad=26,n=series.length
   g+=`<text x="${pad+i*bw+bw/2}" y="${H+16}" font-size="10" text-anchor="middle" fill="#6b7286">${esc(s.l)}</text>`});
  return g+`</svg><div class="leg"><span><i style="background:${c1}"></i>${esc(lab1)}</span><span><i style="background:${c2}"></i>${esc(lab2)}</span></div>`}
 function moisDepuis(deb){const L=[],d=new Date(deb),n=new Date();while(d<=n){L.push({y:d.getFullYear(),m:d.getMonth(),l:MOIS[d.getMonth()]});d.setMonth(d.getMonth()+1)}return L}
+const natureOf=i=>String(i.atal||'').trim()?'atal':(['reparation','initiative','atal','entreprise','controle'].includes(i.nature)?i.nature:(i.qui==='ctm'||i.suite==='ctm'?'atal':i.qui==='prestataire'||i.realisePar==='prestataire'?'entreprise':i.qui==='controle'||i.type==='reglementaire'?'controle':'reparation'));
 const cleMois=v=>{const d=new Date(v);return d.getFullYear()*12+d.getMonth()};
 function rendu(){
  $('#per').innerHTML=PER.map(([k,l])=>`<button aria-pressed="${k===P}" data-p="${k}">${l}</button>`).join('');
@@ -59,6 +60,7 @@ function rendu(){
  const crees=iv.filter(i=>dans(i.creeLe,deb)),term=iv.filter(i=>i.statut==='terminee'&&dans(i.termineLe,deb)),ouverts=iv.filter(i=>i.statut!=='terminee');
  const delais=term.filter(i=>i.creeLe).map(i=>jours(i.creeLe,i.termineLe)),md=med(delais);
  const urg=ouverts.filter(i=>i.priorite==='urgente'||(i.echeance&&new Date(i.echeance)<new Date(new Date().toDateString()))).length;
+ const nb=k=>crees.filter(i=>natureOf(i)===k).length;
  const sq=sig.filter(s=>dans(s.creeLe||s.cree_le||s.date,deb)).length;
  const parSite={};crees.forEach(i=>{(parSite[i.site]=parSite[i.site]||{c:0,t:0,o:0}).c++});term.forEach(i=>{(parSite[i.site]=parSite[i.site]||{c:0,t:0,o:0}).t++});ouverts.forEach(i=>{(parSite[i.site]=parSite[i.site]||{c:0,t:0,o:0}).o++});
  const M=moisDepuis(P==='mois'?bornes('3m'):deb).map(m=>({l:m.l,k:m.y*12+m.m}));M.forEach(m=>{m.a=iv.filter(i=>i.creeLe&&cleMois(i.creeLe)===m.k).length;m.b=iv.filter(i=>i.statut==='terminee'&&i.termineLe&&cleMois(i.termineLe)===m.k).length});
@@ -78,6 +80,7 @@ function rendu(){
   <div class="k"><b>${fmt(crees.length)}</b><span>bons ouverts</span></div><div class="k good"><b>${fmt(term.length)}</b><span>bons clôturés</span></div>
   <div class="k"><b>${md!=null?fmt(md)+' j':'—'}</b><span>délai médian de clôture</span></div><div class="k"><b>${fmt(ouverts.length)}</b><span>en cours aujourd'hui</span></div>
   <div class="k ${urg?'bad':'good'}"><b>${fmt(urg)}</b><span>urgents ou en retard</span></div><div class="k"><b>${fmt(sq)}</b><span>signalements QR des usagers</span></div></div>
+  <table><tr><th>Nature des bons ouverts sur la période</th><th class="n">Nombre</th></tr>${[['reparation','Réparations par l\'équipe'],['initiative','Initiatives des agents (problème évité)'],['atal','Demandes ATAL (CTM)'],['entreprise','Entreprises extérieures'],['controle','Contrôles obligatoires']].map(([k,l])=>`<tr><td>${l}</td><td class="n">${nb(k)}</td></tr>`).join('')}</table>
   ${M.length>1?`<div class="ch">${barres(M,'#8ea0cc','#2f4275','Bons ouverts','Bons clôturés')}</div>`:''}
   ${Object.keys(parSite).length?`<table><tr><th>Site</th><th class="n">Ouverts</th><th class="n">Clôturés</th><th class="n">En cours</th></tr>${Object.entries(parSite).sort((a,b)=>b[1].c-a[1].c).map(([s,v])=>`<tr><td>${esc(nomLieu(s))}</td><td class="n">${v.c}</td><td class="n">${v.t}</td><td class="n">${v.o}</td></tr>`).join('')}</table>`:''}</section>
  <section class="app" style="--c1:var(--rg1);--c2:var(--rg2)"><h2><i></i>Conformité ERP</h2><div class="kp">
