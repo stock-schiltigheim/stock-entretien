@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="mc-version" content="5a21d9f2efce">
+<meta name="mc-version" content="fb0e084a46be">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -1817,6 +1817,7 @@ button,.btn,.bul,.tab,.card,.item,.chip,.pill,a.tile,.tile{-webkit-user-select:n
 <script>
 /* ============ référentiels ============ */
 const I={
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   leaf:'<path d="M5 19c0-8 6-14 15-15-1 9-7 15-15 15z"/><path d="M5 19l8-8"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2"/>',
   drop:'<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z"/>',
@@ -4919,7 +4920,7 @@ function openMission(id){
   const m=S.missions.find(x=>x.id===id);if(!m)return;S.drawer={kind:'om',id};const d=today(),t=mtOf(m.type),ro=!S.canWrite;
   const st=mStat(m,d),on=!m.recur||mApplies(m,d);const sj=(m.suivi||{})[d]||{};setTimeout(()=>omVu(m),300);
   const b=m.besoins||[];const coche=k=>m.recur?(sj.coches||[]).includes(k):!!b[k]?.fait;
-  const body=`${omLecHTML(m)}${omSheet(m,d)}
+  const body=`${S.sup||m.creePar===S.myId?`<div style="display:flex;justify-content:flex-end;margin:-4px 0 -6px"><button type="button" class="small" data-omedit="${esc(m.id)}">${ic('edit')}Modifier l'intitulé ou la mission</button></div>`:''}${omLecHTML(m)}${omSheet(m,d)}
     ${b.length?`<section class="sec" style="gap:8px"><h4>Tâches${m.recur?' du jour':''} : cochez quand c'est fait</h4><ul class="checks">${b.map((z,k)=>`<li><input type="checkbox" id="om-${k}" data-omcheck="${k}" ${coche(k)?'checked':''} ${ro||!on?'disabled':''}><label for="om-${k}" class="${coche(k)?'done':''}">${esc(z.txt)}</label><span></span></li>`).join('')}</ul></section>`:''}
     ${on?`<section class="sec" style="gap:8px"><h4>${m.recur?'Aujourd\'hui, ':''}où en est la mission ?</h4><div class="bigstate">
       <button type="button" class="ok" data-omstat="fait" aria-pressed="${st==='fait'}" ${ro?'disabled':''}>${ic('check')}C'est fait</button>
@@ -4953,6 +4954,7 @@ function openOmForm(type,id,keep){
   const manifs=S.manifs.filter(x=>x.date>=today()&&x.statut!=='annulee').sort((a,b)=>a.date<b.date?-1:1);
   const body=`<div class="grid2">
     <label class="f full">Intitulé de la mission<input name="titre" id="omf-titre" value="${esc(d.titre||'')}" placeholder="Ex. Nettoyage des tribunes avant le derby"></label>
+    <label class="f full">Type de mission<select name="type">${MTYPES.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
     <div class="f full"><span style="margin-bottom:6px">Site(s) : cochez-en plusieurs si la mission couvre plusieurs sites</span><div class="daychips">${SITES.map(x=>`<label><input type="checkbox" data-omsite="${x.id}" ${(d.sites&&d.sites.length?d.sites:[d.site]).includes(x.id)?'checked':''}>${esc(x.nom)}</label>`).join('')}</div><input type="hidden" name="site" id="omf-site" value="${esc((d.sites&&d.sites.length?d.sites:[d.site])[0]||'')}"></div>
     <label class="f">Lieux précis<input name="lieux" value="${esc(d.lieux||'')}" placeholder="Ex. Tribune nord, vestiaires 1 à 4"></label>
     ${t.id==='manifestation'&&manifs.length?`<label class="f full">Manifestation liée<select name="manif"><option value="">—</option>${manifs.map(x=>`<option value="${esc(x.id)}" ${d.manif===x.id?'selected':''}>${fr(x.date)} · ${esc(x.titre)}</option>`).join('')}</select></label>`:''}
@@ -4980,7 +4982,7 @@ async function saveOmForm(){
   if(S.busy)return;const f=readForm(),d=S.drawer.data;if(!f.titre.trim()){toast('Donnez un intitulé à la mission.');return}if(!f.date){toast('Indiquez la date.');return}
   if(d.recur&&!f.dateFin){toast('Indiquez jusqu\'à quand la mission revient.');return}
   const now=new Date().toISOString();
-  const data={type:d.type,titre:f.titre.trim(),site:f.site,lieux:f.lieux.trim(),manif:f.manif||'',recur:!!d.recur,jours:d.recur?(d.jours||[]):[],date:f.date,dateFin:f.dateFin||'',heureDebut:f.heureDebut,heureFin:f.heureFin,
+  const data={type:f.type||d.type,titre:f.titre.trim(),site:f.site,lieux:f.lieux.trim(),manif:f.manif||'',recur:!!d.recur,jours:d.recur?(d.jours||[]):[],date:f.date,dateFin:f.dateFin||'',heureDebut:f.heureDebut,heureFin:f.heureFin,
     confieA:f.confieA.trim(),resp:f.resp,donneur:f.donneur,contact:(f.contact||'').trim(),materiel:f.materiel.trim(),consignes:f.consignes.trim(),besoins:d.besoins,sites:(d.sites&&d.sites.length?d.sites:[f.site]).filter(Boolean),dest:d.dest||[],destNoms:Object.fromEntries((d.dest||[]).map(id=>[id,omNom(id)])),majLe:now,majPar:S.myId};
   if(!data.sites.length){toast('Cochez au moins un site.');return}
   S.busy=true;try{
@@ -5986,7 +5988,7 @@ document.addEventListener('change',async e=>{
   if(ds.ratal){reunionAtal(ds.ratal,t.value);return}
   if(ds.kwabs){S.kw.absent=t.checked;return}
   if(ds.omcheck!==undefined){t.nextElementSibling.className=t.checked?'done':'';omCheck(+ds.omcheck,t.checked);return}
-  if(ds.omrecur){S.drawer.data.recur=t.checked;const f=readForm();Object.assign(S.drawer.data,{titre:f.titre,site:f.site,lieux:f.lieux,date:f.date,dateFin:f.dateFin||(t.checked?addDays(f.date||today(),30):''),heureDebut:f.heureDebut,heureFin:f.heureFin,confieA:f.confieA,resp:f.resp,donneur:f.donneur,contact:f.contact,materiel:f.materiel,consignes:f.consignes});openOmForm(null,null,true);return}
+  if(ds.omrecur){S.drawer.data.recur=t.checked;const f=readForm();Object.assign(S.drawer.data,{type:f.type||S.drawer.data.type,titre:f.titre,site:f.site,lieux:f.lieux,date:f.date,dateFin:f.dateFin||(t.checked?addDays(f.date||today(),30):''),heureDebut:f.heureDebut,heureFin:f.heureFin,confieA:f.confieA,resp:f.resp,donneur:f.donneur,contact:f.contact,materiel:f.materiel,consignes:f.consignes});openOmForm(null,null,true);return}
   if(ds.omsite){const s_=new Set(S.drawer.data.sites&&S.drawer.data.sites.length?S.drawer.data.sites:[S.drawer.data.site].filter(Boolean));t.checked?s_.add(ds.omsite):s_.delete(ds.omsite);S.drawer.data.sites=SITES.map(x=>x.id).filter(id=>s_.has(id));const h=$('omf-site');if(h)h.value=S.drawer.data.sites[0]||'';return}
   if(ds.omdest){const s_=new Set(S.drawer.data.dest||[]);t.checked?s_.add(ds.omdest):s_.delete(ds.omdest);S.drawer.data.dest=[...s_];return}
   if(ds.omjour!==undefined){const j=new Set(S.drawer.data.jours||[]);t.checked?j.add(+ds.omjour):j.delete(+ds.omjour);S.drawer.data.jours=[...j].sort();return}
