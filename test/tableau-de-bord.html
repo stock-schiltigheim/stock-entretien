@@ -102,8 +102,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b
  const R=await Promise.all([sb.from('mc_docs').select('id,data').eq('col','interventions'),sb.from('mc_docs').select('id,data').eq('col','signalements'),
   sb.from('reg_equip_controles').select('date_controle,conforme'),sb.from('reg_equip_nc').select('date_controle,cree_le'),sb.from('reg_rubriques').select('id,prochain'),sb.from('reg_visites').select('date_visite'),
   sb.from('movements').select('kind,quantity,unit_price,product_id,created_at,site_id'),sb.from('products').select('id,name,unit_price'),sb.from('stocks').select('quantity,min_quantity,in_use'),
-  sb.from('mc_lieux').select('id,nom,court')]);
- D={iv:docs(R[0]),sig:docs(R[1]),ctrl:ok(R[2]),nc:ok(R[3]),rub:ok(R[4]),vis:ok(R[5]),mv:ok(R[6]),prod:ok(R[7]),st:ok(R[8]),lieux:ok(R[9]),sites:[],regSites:[],zones:[]};
+  sb.from('mc_lieux').select('id,nom,court'),sb.from('agents').select('id,prive')]);
+ const prives=new Set(ok(R[10]).filter(a=>a.prive).map(a=>a.id));
+ D={iv:docs(R[0]),sig:docs(R[1]),ctrl:ok(R[2]),nc:ok(R[3]),rub:ok(R[4]),vis:ok(R[5]),mv:ok(R[6]).filter(m=>!prives.has(m.agent_id)),prod:ok(R[7]),st:ok(R[8]),lieux:ok(R[9]),sites:[],regSites:[],zones:[]};
  rendu()})();
 </script><div id="bandeau-test" style="position:fixed;left:0;right:0;top:0;height:5px;background:#f08c00;z-index:2147483647;pointer-events:none"></div><div style="position:fixed;left:10px;top:9px;z-index:2147483647;background:#f08c00;color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2);pointer-events:none">TEST</div>
 </body></html>
