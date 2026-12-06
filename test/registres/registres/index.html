@@ -1939,8 +1939,8 @@ function renderAccueil() {
     gros.push(`<a class="acc-k k-ext" href="#/eq/extincteur">${sv('extincteur')}<span class="l">Extincteurs</span>${etat(e)}</a>`);
   }
   const reste = [];
-  if (S.exOK) { const exRet = S.sites.filter((x) => S.mesSites.includes(x.id) && exEtat(x.id).k === 'retard').length;
-    reste.push(`<a class="acc-k k-res" href="#/exercices">${exRet ? `<span class="acc-bd">${exRet}</span>` : ''}${sv('flamme')}<span class="l">Exercices d'évacuation</span><small>${exRet ? pl(exRet, 'site en retard', 'sites en retard') : 'À jour'}</small></a>`); }
+  if (S.exOK) { const exR = exAlertes().filter((a) => a.exrappel && S.mesSites.includes(a.site)).length;
+    reste.push(`<a class="acc-k k-res" href="#/exercices">${exR ? `<span class="acc-bd">${exR}</span>` : ''}${sv('flamme')}<span class="l">Exercices d'évacuation</span><small>${exR ? pl(exR, 'à faire dans 2 semaines', 'à faire dans 2 semaines') : 'Rien dans les 2 semaines'}</small></a>`); }
   if (multi) reste.push(`<a class="acc-k k-res" href="#/sommaire">${sv('tableau')}<span class="l">Tableau de bord</span><small>Tous les sites ensemble</small></a>`);
   reste.push(`<a class="acc-k k-res" href="#/documents">${sv('dossier')}<span class="l">Documents</span><small>${pl(S.pieces.length, 'fichier rangé', 'fichiers rangés')}</small></a>`);
   reste.push(`<a class="acc-k k-res" href="#" id="bu-tout">${sv('plus')}<span class="l">Toutes les rubriques</span><small>Commission, personnel, réglages…</small></a>`);
@@ -2601,7 +2601,7 @@ function synthese() {
   const tiles = [
     `<a href="#/site/${S.sites[0]?.id || ''}"><span class="v">${ok}<small> / ${tot}</small></span><span class="l">Rubriques à jour</span>${st(ret, 'Aucun retard', ret + ' en retard', 'b')}</a>`,
     S.v2 ? `<a href="#/interne"><span class="v">${eqOk}<small> / ${eqA.length}</small></span><span class="l">Équipements conformes</span>${st(eqD, 'Aucun défaut', eqD + ' en défaut', 'b')}</a>` : '',
-    S.exOK ? `<a href="#/exercices"><span class="v">${exOk}<small> / ${S.sites.length}</small></span><span class="l">Exercices d'évacuation à jour</span>${st(S.sites.length - exOk, 'Tous les sites', (S.sites.length - exOk) + ' site' + (S.sites.length - exOk > 1 ? 's' : '') + ' en retard', 'b')}</a>` : '',
+    S.exOK ? (() => { const exR = exAlertes().filter((a) => a.exrappel).length; return `<a href="#/exercices"><span class="v">${exR}</span><span class="l">Exercices d'évacuation dans les 2 semaines</span>${st(0, 'Rappel 2 semaines avant', '', 'b')}</a>`; })() : '',
     `<a href="#" id="syn-attn"><span class="v">${nT}</span><span class="l">Points d'attention</span>${st(nR, 'Rien d\'urgent', nR + ' urgent' + (nR > 1 ? 's' : ''), 'b')}</a>`].filter(Boolean);
   return `<div class="synth" style="--n:${tiles.length}">${tiles.join('')}</div>
     ${AL.length ? `<details class="attn" id="attn" ${open ? 'open' : ''}><summary><b>Points d'attention</b><span class="cnt">${nR ? `<em>${nR} urgent${nR > 1 ? 's' : ''}</em> · ` : ''}${nT} au total</span><span class="chev">${open ? 'Masquer' : 'Afficher'}</span></summary>${alertesHTML(AL, '', false).replace(/<div class="sectitle">[\s\S]*?<\/div>/, '')}</details>` : ''}`;
@@ -3604,12 +3604,13 @@ function exEtat(site) {
   if (days(next) <= 30) return { k: 'obs', l: 'À faire avant le ' + fr(next), last, next, prevu, nAn };
   return { k: 'ok', l: 'À jour', last, next, prevu, nAn };
 }
+const EX_RAPPEL = 14; // rappel 2 semaines avant
 function exAlertes() {
   const out = [];
   for (const x of S.sites) {
-    const e = exEtat(x.id);
-    if (e.k === 'retard') out.push({ niveau: 'rouge', site: x.id, href: '#/exercices', texte: 'Exercice d\'évacuation : ' + (e.last ? 'en retard' : 'aucun enregistré'), sub: x.court + (e.next ? ' · à faire avant le ' + fr(e.next) : ' · 2 exercices par an minimum') });
-    else if (e.k === 'obs') out.push({ niveau: 'orange', site: x.id, href: '#/exercices', texte: 'Exercice d\'évacuation à prévoir', sub: x.court + ' · avant le ' + fr(e.next) });
+    const e = exEtat(x.id); const bientot = (d) => d && days(d) >= 0 && days(d) <= EX_RAPPEL;
+    if (e.prevu && bientot(e.prevu.date_exercice)) out.push({ niveau: 'orange', site: x.id, href: '#/exercices', exrappel: 1, texte: 'Exercice d\'évacuation prévu le ' + fr(e.prevu.date_exercice), sub: x.court + ' · dans ' + days(e.prevu.date_exercice) + ' jour' + (days(e.prevu.date_exercice) > 1 ? 's' : '') });
+    else if (!e.prevu && bientot(e.next)) out.push({ niveau: 'orange', site: x.id, href: '#/exercices', exrappel: 1, texte: 'Exercice d\'évacuation à faire', sub: x.court + ' · avant le ' + fr(e.next) });
   }
   for (const x of S.ex.filter((y) => y.statut === 'realise')) {
     const n = (x.actions || []).filter((a) => !a.fait).length;
