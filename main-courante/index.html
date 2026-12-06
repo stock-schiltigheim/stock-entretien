@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="mc-version" content="fb0e084a46be">
+<meta name="mc-version" content="35bfdce002f9">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -1777,7 +1777,7 @@ button,.btn,.bul,.tab,.card,.item,.chip,.pill,a.tile,.tile{-webkit-user-select:n
   function bandeauMaj() {
     if ($('mc-maj')) return; const el = document.createElement('div'); el.id = 'mc-maj'; el.setAttribute('role', 'status');
     el.innerHTML = '<span><b>Nouvelle version disponible</b><small>Les dernières améliorations sont prêtes.</small></span><button type="button" id="mc-maj-go">Mettre à jour</button>';
-    document.body.appendChild(el); $('mc-maj-go').onclick = () => { el.querySelector('button').disabled = true; location.reload(); };
+    document.body.appendChild(el); $('mc-maj-go').onclick = () => { el.querySelector('button').disabled = true; try { const u = new URL(location.href); u.pathname = u.pathname.replace(/index\.html$/, ''); u.searchParams.set('v', Date.now()); location.replace(u.href); } catch (e) { location.reload(); } };
   }
   // La version gardée sur le téléphone est-elle plus récente que celle affichée ?
   async function verifierVersion() {

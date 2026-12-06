@@ -1,7 +1,7 @@
 /* Main courante technique – ouverture rapide, hors connexion et notifications du téléphone */
 const ICONE = 'icone-180.png';
 const BADGE = 'badge-96.png';
-const APP = 'mc-app-v1';      // la page de l'application (mise à jour en arrière-plan)
+const APP = 'mc-app-v1';      // v2 (06/12/2026) : lecture sans copie intermédiaire      // la page de l'application (mise à jour en arrière-plan)
 const LIBS = 'mc-libs-v1';    // bibliothèques externes (versions figées)
 
 self.addEventListener('install', (e) => {
@@ -26,7 +26,7 @@ async function page(req, e) {
   const cache = await caches.open(APP);
   const garde = await cache.match(pageUrl());
   const ancienTxt = garde ? garde.clone().text() : Promise.resolve(null);
-  const reseau = fetch(pageUrl(), { cache: 'no-store' }).then(async (r) => {
+  const reseau = fetch(pageUrl() + '?sw=' + Date.now(), { cache: 'no-store' }).then(async (r) => {
     if (!r || !r.ok) return r;
     const neuf = await r.clone().text();
     const ancien = await ancienTxt;
