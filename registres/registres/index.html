@@ -4281,6 +4281,27 @@ function renderAcces() {
     S.people[id].sites = sites; toast(sites.length ? 'Accès enregistré' : 'Accès retiré');
   }; });
   remplacements(people);
+  delegErp(people);
+}
+
+// Délégation (déc. 2026) : le responsable de secteur confie l'administration de Conformité ERP à une personne de confiance
+async function delegErp(people) {
+  if (!S.me || S.me.role !== 'secteur') return;
+  const box = document.createElement('section'); box.className = 'paper box'; box.style.marginTop = '16px'; main.appendChild(box);
+  const { data, error } = await S.sb.from('se_delegations').select('user_id').eq('droit', 'erp_admin');
+  if (error) { box.innerHTML = '<div class="sectitle"><h3>Confier l\'administration</h3></div><p class="small muted" style="margin:0">Lancez d\'abord le script 8 dans Supabase.</p>'; return; }
+  const on = new Set((data || []).map((x) => x.user_id));
+  const cand = people.filter((p) => p.role !== 'secteur' && p.id !== S.me.id);
+  box.innerHTML = `<div class="sectitle"><h3>Confier l'administration</h3></div>
+    <p class="small muted" style="margin:0 0 10px">En cas d'absence, de problème ou de départ : la personne cochée a les mêmes droits que vous dans Conformité ERP (tous les sites, accès, réglages). Elle ne peut pas confier ce droit à quelqu'un d'autre. Décochez pour retirer.</p>
+    ${cand.length ? cand.map((p) => `<label class="person" style="cursor:pointer"><span><b>${esc(p.full_name)}</b><span class="small muted" style="display:block">${esc(ROLE[p.role] || '')}</span></span><input type="checkbox" data-erpadm="${p.id}" ${on.has(p.id) ? 'checked' : ''} style="width:26px;height:26px;flex:none"></label>`).join('') : '<div class="empty small">Aucun compte actif.</div>'}`;
+  $$('[data-erpadm]', box).forEach((c) => { c.onchange = async () => {
+    c.disabled = true; const uid = c.dataset.erpadm;
+    const r = c.checked ? await S.sb.from('se_delegations').insert({ user_id: uid, droit: 'erp_admin' }) : await S.sb.from('se_delegations').delete().eq('user_id', uid).eq('droit', 'erp_admin');
+    c.disabled = false;
+    if (r.error) { c.checked = !c.checked; return toast(errMsg(r.error), true); }
+    toast(c.checked ? 'Administration confiée' : 'Administration retirée');
+  }; });
 }
 
 // Remplacements temporaires : un responsable couvre le site d'un collègue absent, jusqu'à une date de fin

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="mc-version" content="5a14f015ec80">
+<meta name="mc-version" content="fdfaa192ec81">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -2021,11 +2021,11 @@ function navItems(){
     {v:'missions',n:'Missions',i:'flag',b:S.missions.filter(m=>mStat(m,today())==='probleme').length,g:0},
     ...(plVoit()?[{v:'planning',n:'Équipes et fiches de poste',i:'users',g:1}]:[]),...(window.mcMoi?.()?.admin?[{v:'lieux',n:'Sites et zones',i:'settings',g:2}]:[]),{v:'clubs',n:'Signalements QR (clubs, écoles…)',i:'users',g:1,b:(S.sigs||[]).filter(x=>x.statut==='nouveau').length},{v:'rondes',n:'Rondes',i:'repeat',g:1},{v:'echeances',n:'Contrôles obligatoires',i:'cal',g:1,b:echItems().filter(x=>x.st==='retard'||x.st==='bientot').length},{v:'archives',n:'Dossiers terminés',i:'check',g:1},{v:'demandes',n:'Demandes CTM / ATAL',i:'clip',b:S.sup?nA+S.demandes.filter(dSaisir).length:0,g:1},{v:'cles',n:'Clés et badges',i:'key',b:S.sup?S.cles.filter(keyLate).length:0,g:1},{v:'passages',n:'Passages d\'entreprises',i:'build',b:S.passages.filter(psOpen).length,g:1},{v:'prets',n:'Prêts de matériel',i:'box',b:S.prets.filter(pLate).length,g:1},{v:'materiel',n:'Matériel sportif',i:'goal',b:S.equip.filter(eqAlert).length,g:1},{v:'evenements',n:'Manifestations',i:'cal',g:1},
     {v:'agenda',n:'Agenda',i:'agenda',b:S.agenda.filter(formAlert).length,g:2},{v:'annuaire',n:'Annuaire',i:'phone',g:2}];
-  if(S.sup)L.push({v:'reunion',n:'Réunion de suivi',i:'meet',g:2},{v:'equipe',n:'Équipe',i:'users',g:2});
+  if(S.sup||droit('reunion'))L.push({v:'reunion',n:'Réunion de suivi',i:'meet',g:2});if(S.sup||droit('equipe'))L.push({v:'equipe',n:'Équipe',i:'users',g:2});
   L.push({v:'pilotage',n:'Pilotage',i:'chart',g:3},{v:'stats',n:'Statistiques',i:'pie',g:3});
   const PM=window.mcMoi?.()||{};if(PM.profil==='agent'){for(let k=L.length-1;k>=0;k--)if(['pilotage','stats'].includes(L[k].v))L.splice(k,1)}
   if(PM.admin)L.push({v:'acces',n:'Accès',i:'key',g:2});
-  if(S.sup)L.push({v:'budget',n:'Budget',i:'euro',g:3},{v:'sauvegarde',n:'Sauvegarde',i:'save',b:backupLate()?1:0,g:3});
+  if(S.sup||droit('budget'))L.push({v:'budget',n:'Budget',i:'euro',g:3});if(S.sup||droit('sauvegarde'))L.push({v:'sauvegarde',n:'Sauvegarde',i:'save',b:backupLate()?1:0,g:3});
   L.push({v:'ecran',n:'Personnaliser mon écran',i:'settings',g:4},{v:'guide',n:"Mode d'emploi",i:'help',g:4});
   L.forEach(x=>{if(['acces','budget','sauvegarde','equipe'].includes(x.v))x.g=5});
   return L.filter(x=>!ecranCache(x.v));
@@ -2051,7 +2051,7 @@ function go(v,opts={}){
   if(v==='remise'&&(!S.kw||S.kw.done||opts.kwNew)){S.kw=opts.kwNew||newKw('remise');}delete opts.kwNew;
   if(!VIEWS.includes(v))v='accueil';
   if(SEUL&&!SEUL_OK[SEUL].includes(v))v=SEUL;
-  if(!S.sup&&['budget','equipe','reunion','sauvegarde'].includes(v))v='accueil';
+  if(!S.sup&&['budget','equipe','reunion','sauvegarde'].includes(v)&&!droit(v))v='accueil';
   if(v==='acces'&&!window.mcMoi?.()?.admin)v='accueil';
   if(v==='acces'){S.comptes=null;window.mcComptes().then(r=>{S.comptes=r;if(S.view==='acces')render()}).catch(e=>{S.comptes=[];S.comptesErr=e.message;if(S.view==='acces')render()})}
   const fresh=opts.fresh;delete opts.fresh;
@@ -3617,7 +3617,11 @@ const ROLES_STOCK={secteur:'Responsable de secteur',responsable:'Responsable d\'
 I.lock='<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
 const DROITS={missions:{nom:'Ordres de mission',refus:"Réservé à l'administrateur : seul le responsable de secteur (ou la personne qu'il désigne) crée et modifie les ordres de mission."},
   planning:{nom:'Planning des équipes',refus:"Réservé à l'administrateur : seul le responsable de secteur (ou la personne qu'il désigne) modifie les plannings."},
-  cles:{nom:'Clés et badges',refus:"Réservé à l'administrateur : seul le responsable de secteur (ou la personne qu'il désigne) gère les clés et les badges."}};
+  cles:{nom:'Clés et badges',refus:"Réservé à l'administrateur : seul le responsable de secteur (ou la personne qu'il désigne) gère les clés et les badges."},
+  budget:{nom:'Budget',refus:"Réservé au responsable de secteur (ou à la personne qu'il désigne)."},
+  equipe:{nom:'Équipe',refus:"Réservé au responsable de secteur (ou à la personne qu'il désigne)."},
+  reunion:{nom:'Réunion de suivi',refus:"Réservé au responsable de secteur (ou à la personne qu'il désigne)."},
+  sauvegarde:{nom:'Sauvegarde',refus:"Réservé au responsable de secteur (ou à la personne qu'il désigne)."}};
 function droitChef(){const P=window.mcMoi?.()||{};return !!(P.admin||P.profil==='secteur')}
 function droit(k){if(droitChef())return true;return ((S.droits||{})[k]||[]).includes(S.myId)}
 function droitDomaine(ds){
@@ -4212,7 +4216,7 @@ function renderAcces(){
         ${sec?'<span class="tag" style="background:var(--brand-soft);color:var(--brand)">Tous les droits</span>':`<label class="switch"><input type="checkbox" data-accon="1" ${c.acces?'checked':''} ${c.active?'':'disabled'} aria-label="Accès de ${esc(c.full_name)}"><span></span><b>${c.acces?'Accès ouvert':'Pas d\'accès'}</b></label>`}</div>
       ${sec?'':`<div class="acc-b" ${c.acces?'':'hidden'}><label class="f">Profil<select data-accprof="1">${opt(PROFILS,c.profil)}</select></label>
         <label class="switch"><input type="checkbox" data-accnotif="1" ${c.notif?'checked':''} aria-label="Notifications de ${esc(c.full_name)}"><span></span><b>Notifications</b></label>
-        <div class="admdroits"><span class="f" style="margin-bottom:6px">${ic('lock')}Droits administrateur</span><div class="daychips">${Object.entries(DROITS).map(([k,d])=>`<label><input type="checkbox" data-droit="${k}" ${((S.droits||{})[k]||[]).includes(c.id)?'checked':''}>${esc(d.nom)}</label>`).join('')}</div></div>
+        <div class="admdroits"><span class="f" style="margin-bottom:6px">${ic('lock')}Rubriques confiées (mêmes droits que vous)</span><div class="daychips">${Object.entries(DROITS).map(([k,d])=>`<label><input type="checkbox" data-droit="${k}" ${((S.droits||{})[k]||[]).includes(c.id)?'checked':''}>${esc(d.nom)}</label>`).join('')}</div></div>
         <div><span class="f" style="margin-bottom:6px">Zones</span><div class="daychips">${ZONES.map(Z=>`<label><input type="checkbox" data-acczone="${esc(Z.id)}" ${z.includes(Z.id)?'checked':''}>${esc(Z.nom)}</label>`).join('')}</div></div></div>`}
     </section>`}).join('')}</div>`;
 }
