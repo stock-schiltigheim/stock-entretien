@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="mc-version" content="a35967efeb54">
+<meta name="mc-version" content="d7f824e63176">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -1248,11 +1248,10 @@ button,.btn,.bul,.tab,.card,.item,.chip,.pill,a.tile,.tile{-webkit-user-select:n
 .acc .acc-card .ep-ic,.acc .acc-omh .ep-ic{background:#fff!important;border:2px solid var(--kf,#085041)!important;box-shadow:none!important}
 .acc .acc-card .ep-ic .ic,.acc .acc-omh .ep-ic .ic{color:var(--kf,#085041)!important;stroke:var(--kf,#085041)!important}
 .acc-omh{--kf:#085041}
-.acc-rds{background:#fff;border:1px solid rgba(122,74,0,.22);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.acc-rdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.acc-rd{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;cursor:pointer;border-radius:14px;padding:12px;min-height:64px;background:#fdf0d8;color:#7a4a00;border:1px solid rgba(122,74,0,.18)}
-.acc-rd .ic{width:26px;height:26px;flex:none;color:currentColor;stroke:currentColor}
-.acc-rd span{display:flex;flex-direction:column;line-height:1.2}.acc-rd b{font-size:1.02rem}.acc-rd small{font-size:.8rem}
+.acc-rdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acc-rd{display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;border-radius:12px;padding:8px 10px;min-height:44px;background:#fdf0d8;color:#7a4a00;border:1px solid rgba(122,74,0,.18)}
+.acc-rd .ic{width:18px;height:18px;flex:none;color:currentColor;stroke:currentColor}
+.acc-rd em{font-style:normal}
 .acc-rd.ok{background:#e3f4ea;color:#17663d;border-color:rgba(23,102,61,.2)}.acc-rd.ko{background:#fde8ea;color:#9e1a2c;border-color:rgba(158,26,44,.2)}
 </style>
 <style id="harmonie">:root{--b1:#5a6fa8;--b2:#2f4275;--bt:#2f4275;--bs:47,66,117}
@@ -3728,10 +3727,9 @@ const ACC_AIDE={atraiter:'Ce qui demande votre attention maintenant.',suivi:'Tou
   guide:"Le mode d'emploi.",ressources:'Toutes les rubriques.'};
 function accRetour(v){if(v==='accueil')return '';const a=ACC_AIDE[v];
   return `<div class="acc-retour"><button type="button" data-view="accueil">${ic('back')}Accueil</button>${a?`<p>${esc(a)}</p>`:''}</div>`}
-function accRondes(){const site=S.rdSite&&SITES.some(x=>x.id===S.rdSite)?S.rdSite:(SITES[0]?.id);if(!site)return '';const x=siteOf(site);
-  const L=['ouverture','fermeture'].map(k=>{const T=RD_TYPES[k],r=rdDuJour(site,k);
-    return `<button type="button" class="acc-rd ${r?(r.nKo?'ko':'ok'):''}" ${r?'data-view="rondes"':`data-accrdgo="${k}" data-accrdsite="${esc(site)}"`}>${ic(T.ic)}<span><b>${esc(T.court)}</b><small>${r?(r.nKo?'● '+r.nKo+' problème'+(r.nKo>1?'s':''):'✔ Faite à '+esc(r.heure||'')):'À faire · appuyez pour commencer'}</small></span></button>`}).join('');
-  return `<section class="acc-rds"><button type="button" class="acc-omh" data-view="rondes" style="--kf:#7a4a00;color:#7a4a00"><span class="ep-ic">${ic('sun')}</span><span class="ep-tx"><b>Rondes du jour</b><small>${esc(x?.court||'')}${SITES.length>1?' · appuyez pour changer de site':''}</small></span>${ic('chev')}</button><div class="acc-rdg">${L}</div></section>`}
+function accRondes(){const site=S.rdSite&&SITES.some(x=>x.id===S.rdSite)?S.rdSite:(SITES[0]?.id);if(!site)return '';
+  return `<div class="acc-rdg">${['ouverture','fermeture'].map(k=>{const T=RD_TYPES[k],r=rdDuJour(site,k);
+    return `<button type="button" class="acc-rd ${r?(r.nKo?'ko':'ok'):''}" ${r?'data-view="rondes"':`data-accrdgo="${k}" data-accrdsite="${esc(site)}"`} title="${r?(r.nKo?r.nKo+' problème(s)':'Faite à '+esc(r.heure||'')):'Pas encore faite'}">${ic(T.ic)}<span>${esc(T.nom)}</span>${r?`<em>${r.nKo?'●':'✔'}</em>`:''}</button>`}).join('')}</div>`}
 function renderAccueil(){ecranAnim();
   if(!S.olKick&&window.mcPrefs){S.olKick=1;setTimeout(()=>olCharger().then(()=>{const ae=document.activeElement;if(S.view==='accueil'&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}).catch(()=>{}),1200)}
   const h=new Date().getHours();const me=(S.names[S.myId]||'').split(' ')[0];const A=aTraiterL();const NB=accBadges();const t=today();
