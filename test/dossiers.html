@@ -60,6 +60,17 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 80px}
 .btns .prim{background:#425a93;border-color:#425a93;color:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(40px);opacity:0;background:#2b3142;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;transition:.25s;z-index:60;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}.toast.bad{background:#b3261e}
+.av.logo{background:#fff;border:1px solid var(--line);overflow:hidden}.av.logo img{width:100%;height:100%;object-fit:contain;padding:3px}
+.petit-av{width:32px;height:32px}
+.logo-zone{display:flex;gap:12px;align-items:center;margin:10px 0}
+#fd-prev{flex:none;width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;overflow:hidden}
+#fd-prev img{width:100%;height:100%;object-fit:contain;padding:4px}.logo-vide{font-size:.75rem;color:var(--muted)}
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tuile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 10px;min-height:170px;justify-content:center}
+.tuile b{font:800 1rem/1.2 Raleway,system-ui;color:var(--b)}.tuile small{color:var(--muted);font-size:.8rem}
+.tuile-av{width:88px;height:88px;font-size:1.6rem}.av.logo.tuile-av img{padding:6px}
+.chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+@media(min-width:640px){.tuiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 </head><body>
@@ -80,7 +91,7 @@ const SITES=[['','Tous les sites / aucun'],['mandela','Nelson Mandela'],['aar','
 const siteNom=k=>(SITES.find(s=>s[0]===k)||['',''])[1];
 const ICO={ball:'<circle cx="12" cy="12" r="9"/><path d="M12 3v4l-3.5 2.5M12 7l3.5 2.5M8.5 9.5 7 14l2.5 3.5h5L17 14l-1.5-4.5"/>',school:'<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/>',build:'<path d="M4 21V5l8-2v18M12 8l8 2v11M3 21h18M8 8v1M8 12v1M8 16v1M16 13v1M16 17v1"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 6l-6 6 6 6"/>',file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
 const ic=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||''}</svg>`;
-const S={sb:null,me:null,dos:[],docs:[],people:[],q:'',annee:{},confirm:null};
+const S={sb:null,me:null,dos:[],docs:[],people:[],q:'',annee:{},confirm:null,logos:{}};
 const main=()=>$('#out');
 function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='toast on'+(bad?' bad':'');clearTimeout(S.tt);S.tt=setTimeout(()=>t.className='toast',3200)}
 function errMsg(e){const m=(e&&e.message)||String(e||'');if(/row-level|policy|permission/i.test(m))return"Vous n'avez pas accès à cette rubrique.";if(/pt_dossiers|pt_documents|does not exist|schema cache|bucket not found/i.test(m))return'La base doit être mise à jour : lancez le script 9 dans Supabase.';if(/exceeded|too large|maximum allowed size/i.test(m))return'Fichier trop lourd : 20 Mo maximum.';if(/mime|not supported/i.test(m))return'Format refusé : PDF, photo, Word ou Excel.';return m}
@@ -89,8 +100,16 @@ const tiroirsDe=D=>[...TIR,...(D.tiroirs||[]).map(t=>[t,t,'📁'])];
 const tirNom=(D,k)=>(tiroirsDe(D).find(t=>t[0]===k)||[k,k,'📁']);
 async function charger(){
   const [a,b]=await Promise.all([S.sb.from('pt_dossiers').select('*').order('nom'),S.sb.from('pt_documents').select('*').order('date_doc',{ascending:false})]);
-  if(a.error)throw a.error;if(b.error)throw b.error;S.dos=a.data;S.docs=b.data;
+  if(a.error)throw a.error;if(b.error)throw b.error;S.dos=a.data;S.docs=b.data;await chargerLogos();
 }
+const logoChemin=id=>id+'/_logo';
+async function chargerLogos(ids){const L=(ids||S.dos.map(d=>d.id));if(!L.length)return;
+  try{const {data}=await S.sb.storage.from('dossiers').createSignedUrls(L.map(logoChemin),3600);(data||[]).forEach(x=>{const id=String(x.path||'').split('/')[0];if(x.signedUrl&&!x.error)S.logos[id]=x.signedUrl;else if(ids)delete S.logos[id]})}catch(_){}}
+function avatar(D,cls=''){const F=famOf(D.famille);const u=S.logos[D.id];
+  return u?`<span class="av logo ${cls}"><img src="${esc(u)}" alt="Logo ${esc(D.nom)}" loading="lazy"></span>`:`<span class="av ${cls}" style="background:${F[3]};color:${F[4]}">${esc(initiales(D.nom))}</span>`}
+function reduireImage(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=320,r=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('Image illisible')),'image/png')};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('Image illisible : choisissez une photo ou une image PNG / JPG.'))};im.src=u})}
+async function poserLogo(id,f){const b=await reduireImage(f);await S.sb.storage.from('dossiers').remove([logoChemin(id)]);const up=await S.sb.storage.from('dossiers').upload(logoChemin(id),b,{contentType:'image/png',upsert:false});if(up.error)throw up.error;await chargerLogos([id])}
+async function retirerLogo(id){const r=await S.sb.storage.from('dossiers').remove([logoChemin(id)]);if(r.error)throw r.error;delete S.logos[id]}
 function route(){const h=location.hash.replace(/^#\/?/,'').split('/');return {v:h[0]||'',a:h[1]||''}}
 function render(){const r=route();window.scrollTo(0,0);
   if(r.v==='f')return renderFamille(r.a);if(r.v==='d')return renderDossier(r.a);if(r.v==='acces')return renderAcces();if(r.v==='q')return renderRecherche();return renderAccueil()}
@@ -105,12 +124,12 @@ function renderAccueil(){
     ${S.secteur?`<a class="acc" href="#acces">${ic('lock')}<span><b>Qui a accès ?</b><small>Vous, et les personnes à qui vous confiez cette rubrique (futur chef de service…)</small></span></a>`:''}`;
   brancherRecherche()}
 function docLigne(d){const D=S.dos.find(x=>x.id===d.dossier_id)||{};const t=tirNom(D,d.tiroir);
-  return `<a class="ligne" href="#d/${D.id}" data-an="${(d.date_doc||'').slice(0,4)}" data-dos="${D.id}"><span class="em">${t[2]}</span><span class="tx"><b>${esc(d.titre)}</b><small>${esc(D.nom||'')} · ${esc(t[1])} · ${fr(d.date_doc)}</small></span></a>`}
+  return `<a class="ligne" href="#d/${D.id}" data-an="${(d.date_doc||'').slice(0,4)}" data-dos="${D.id}">${S.logos[D.id]?avatar(D,'petit-av'):`<span class="em">${t[2]}</span>`}<span class="tx"><b>${esc(d.titre)}</b><small>${esc(D.nom||'')} · ${esc(t[1])} · ${fr(d.date_doc)}</small></span></a>`}
 function renderFamille(k){const F=famOf(k);const L=S.dos.filter(d=>d.famille===F[0]);
   main().innerHTML=`<a class="ret" href="#">${ic('back')}Toutes les familles</a>
     <h2 class="h2" style="color:${F[4]}">${ic(F[2],'h2ic')}${F[1]}</h2>
     <button type="button" class="gros" id="nv-dos">${ic('plus')}Créer un dossier</button>
-    ${L.length?`<div class="list">${L.map(D=>{const n=docsDe(D.id);const last=n[0];return `<a class="ligne" href="#d/${D.id}"><span class="av" style="background:${F[3]};color:${F[4]}">${esc(initiales(D.nom))}</span><span class="tx"><b>${esc(D.nom)}</b><small>${[siteNom(D.site),n.length+' document'+(n.length>1?'s':''),last?'dernier le '+fr(last.date_doc):''].filter(Boolean).join(' · ')}</small></span>${ic('back','chev')}</a>`}).join('')}</div>`:`<div class="vide">Pas encore de dossier ici. Appuyez sur « Créer un dossier » et donnez le nom de la structure.</div>`}`;
+    ${L.length?`<div class="tuiles">${L.map(D=>{const n=docsDe(D.id);return `<a class="tuile" href="#d/${D.id}">${avatar(D,'tuile-av')}<b>${esc(D.nom)}</b><small>${[siteNom(D.site),n.length+' document'+(n.length>1?'s':'')].filter(Boolean).join(' · ')}</small></a>`}).join('')}</div>`:`<div class="vide">Pas encore de dossier ici. Appuyez sur « Créer un dossier » et donnez le nom de la structure.</div>`}`;
   $('#nv-dos').onclick=()=>formDossier(null,F[0])}
 const initiales=n=>String(n||'?').split(/[\s'-]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');
 function renderDossier(id){const D=S.dos.find(x=>x.id===id);if(!D){location.hash='#';return}
@@ -118,7 +137,7 @@ function renderDossier(id){const D=S.dos.find(x=>x.id===id);if(!D){location.hash
   let an=S.annee[id];if(!an||!ans.includes(an))an=ans[0]||String(new Date().getFullYear());S.annee[id]=an;
   const L=all.filter(d=>(d.date_doc||'').startsWith(an));
   main().innerHTML=`<a class="ret" href="#f/${F[0]}">${ic('back')}${F[1]}</a>
-    <div class="dh"><span class="av gros-av" style="background:${F[3]};color:${F[4]}">${esc(initiales(D.nom))}</span><div><h2 class="h2" style="margin:0">${esc(D.nom)}</h2><small class="muted">${esc(F[1].replace(/s$/,''))}${D.site?' · '+esc(siteNom(D.site)):''} · ${all.length} document${all.length>1?'s':''}</small></div></div>
+    <div class="dh">${avatar(D,'gros-av')}<div><h2 class="h2" style="margin:0">${esc(D.nom)}</h2><small class="muted">${esc(F[1].replace(/s$/,''))}${D.site?' · '+esc(siteNom(D.site)):''} · ${all.length} document${all.length>1?'s':''}</small></div></div>
     <button type="button" class="gros" id="nv-doc">${ic('plus')}Ajouter un document ou une note</button>
     ${ans.length?`<div class="ans" role="group" aria-label="Année">${ans.map(a=>`<button type="button" data-an="${a}" aria-pressed="${a===an}">${a} <span>${all.filter(d=>(d.date_doc||'').startsWith(a)).length}</span></button>`).join('')}</div>`:''}
     ${L.length?tiroirsDe(D).map(([k,l,e])=>{const T=L.filter(d=>d.tiroir===k);if(!T.length)return '';return `<section class="tir"><h3>${e} ${esc(l)} <span>${T.length}</span></h3>${T.map(d=>docCarte(D,d)).join('')}</section>`}).join(''):`<div class="vide">Aucun document pour l'instant. Appuyez sur « Ajouter un document ou une note ».</div>`}
@@ -142,16 +161,24 @@ function formDossier(D,fam){const f=D?D.famille:fam;
   feuille(`<h3>${D?'Modifier le dossier':'Nouveau dossier'}</h3>
     <label>Nom de l'association ou de la structure<input id="fd-nom" value="${esc(D?D.nom:'')}" placeholder="Ex. FC Schilick, École du Centre…" maxlength="120"></label>
     <label>Famille<select id="fd-fam">${FAM.map(([k,l])=>`<option value="${k}" ${k===f?'selected':''}>${l}</option>`).join('')}</select></label>
+    <div class="logo-zone"><span id="fd-prev">${D&&S.logos[D.id]?`<img src="${esc(S.logos[D.id])}" alt="">`:'<span class="logo-vide">Logo</span>'}</span>
+      <div><label class="fich" style="margin:0">${ic('file')}<span id="fd-lgn">${D&&S.logos[D.id]?'Changer le logo':'Ajouter le logo (photo ou image)'}</span><input type="file" id="fd-logo" accept="image/png,image/jpeg,image/webp,image/*"></label>
+      ${D&&S.logos[D.id]?'<button type="button" class="lien rouge" id="fd-rmlogo">Retirer le logo</button>':''}<p class="small muted" style="margin:4px 0 0">Facultatif. Vous pouvez photographier le logo sur une affiche ou un courrier.</p></div></div>
     <label>Site<select id="fd-site">${SITES.map(([k,l])=>`<option value="${k}" ${D&&D.site===k?'selected':''}>${l}</option>`).join('')}</select></label>
     ${D?`<label>Mes tiroirs en plus (un par ligne, ex. Plannings, Photos)<textarea id="fd-tir" rows="3">${esc((D.tiroirs||[]).join('\n'))}</textarea></label>`:''}
     <div class="btns"><button type="button" data-close="1">Annuler</button><button type="button" class="prim" id="fd-ok">Enregistrer</button></div>`);
-  $('#fd-nom').focus();
+  $('#fd-nom').focus();let rmLogo=false;
+  $('#fd-logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);$('#fd-prev').innerHTML=`<img src="${u}" alt="">`;$('#fd-lgn').textContent=f.name;rmLogo=false};
+  const rl=$('#fd-rmlogo');if(rl)rl.onclick=()=>{rmLogo=true;$('#fd-logo').value='';$('#fd-prev').innerHTML='<span class="logo-vide">Logo</span>';rl.remove()};
   $('#fd-ok').onclick=async()=>{const nom=$('#fd-nom').value.trim();if(!nom)return toast('Donnez un nom au dossier.',true);
     const row={nom,famille:$('#fd-fam').value,site:$('#fd-site').value||null,maj_le:new Date().toISOString()};
     if(D){const t=$('#fd-tir');if(t)row.tiroirs=[...new Set(t.value.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,12)}
     const r=D?await S.sb.from('pt_dossiers').update(row).eq('id',D.id).select().single():await S.sb.from('pt_dossiers').insert(row).select().single();
     if(r.error)return toast(errMsg(r.error),true);
-    S.dos=S.dos.filter(x=>x.id!==r.data.id).concat(r.data).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));fermer();toast(D?'Dossier modifié':'Dossier créé');
+    S.dos=S.dos.filter(x=>x.id!==r.data.id).concat(r.data).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+    const lf=$('#fd-logo').files[0];
+    try{if(lf){$('#fd-ok').textContent='Envoi du logo…';await poserLogo(r.data.id,lf)}else if(rmLogo)await retirerLogo(r.data.id)}catch(e){toast('Dossier enregistré, mais le logo n\'a pas pu être rangé : '+errMsg(e),true)}
+    fermer();toast(D?'Dossier modifié':'Dossier créé');
     if(D)renderDossier(D.id);else location.hash='#d/'+r.data.id}}
 function formDoc(D){const T=tiroirsDe(D);
   feuille(`<h3>Ajouter dans « ${esc(D.nom)} »</h3>
@@ -178,7 +205,7 @@ function formDoc(D){const T=tiroirsDe(D);
 function renderRecherche(garder){const q=norm(S.q.trim());
   const dos=q?S.dos.filter(D=>norm(D.nom).includes(q)):[];
   const docs=q?S.docs.filter(d=>{const D=S.dos.find(x=>x.id===d.dossier_id)||{};return norm([d.titre,d.texte,d.nom_fichier,D.nom,(d.date_doc||'').slice(0,4),tirNom(D,d.tiroir)[1]].join(' ')).includes(q)}).slice(0,60):[];
-  const html=`${dos.length?`<h3 class="h3">Dossiers</h3><div class="list">${dos.map(D=>{const F=famOf(D.famille);return `<a class="ligne" href="#d/${D.id}"><span class="av" style="background:${F[3]};color:${F[4]}">${esc(initiales(D.nom))}</span><span class="tx"><b>${esc(D.nom)}</b><small>${F[1]}</small></span></a>`}).join('')}</div>`:''}
+  const html=`${dos.length?`<h3 class="h3">Dossiers</h3><div class="list">${dos.map(D=>{const F=famOf(D.famille);return `<a class="ligne" href="#d/${D.id}">${avatar(D)}<span class="tx"><b>${esc(D.nom)}</b><small>${F[1]}</small></span></a>`}).join('')}</div>`:''}
     ${docs.length?`<h3 class="h3">Documents et notes</h3><div class="list">${docs.map(docLigne).join('')}</div>`:''}${q&&!dos.length&&!docs.length?'<div class="vide">Rien trouvé. Essayez un autre mot.</div>':''}`;
   if(garder&&$('#res')){$('#res').innerHTML=html;brancherLignes();return}
   main().innerHTML=`<a class="ret" href="#">${ic('back')}Toutes les familles</a>${barre()}<div id="res">${html}</div>`;
