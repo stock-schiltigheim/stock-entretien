@@ -8284,7 +8284,7 @@ async function afterLogin() {
   if (!me.active) return renderWaiting('pending');
   if (me.role !== 'secteur' && !me.site_id) return renderWaiting('nosite');
   S.me = me;
-  S.droits = new Set(); try { const dg = await S.sb.from('se_delegations').select('droit').eq('user_id', me.id); if (!dg.error) S.droits = new Set((dg.data || []).map((x) => x.droit).filter((d) => d !== 'erp_admin')); } catch (_) {}
+  S.droits = new Set(); try { const dg = await S.sb.from('se_delegations').select('droit').eq('user_id', me.id); if (!dg.error) S.droits = new Set((dg.data || []).map((x) => x.droit).filter((d) => d !== 'erp_admin' && d !== 'dossiers')); } catch (_) {}
   main.innerHTML = '<div class="loading">Chargement…</div>';
   try {
     await loadCore();
