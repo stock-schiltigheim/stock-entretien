@@ -3393,6 +3393,50 @@ function evItem(m){
     <span class="prog">${st}<span class="bar"><i style="width:${pct}%"></i></span><span class="num">${f} sur ${b.length} prêt${f>1?'s':''}</span></span></button>`;
 }
 function checksHTML(b,ro){return b.map((c,k)=>`<li><input type="checkbox" id="mc-${k}" data-mcheck="${k}" ${c.fait?'checked':''} ${ro?'disabled':''}><label for="mc-${k}" class="${c.fait?'done':''}">${esc(c.txt)}</label>${ro?'<span></span>':`<button type="button" data-rmcheck="${k}">Retirer</button>`}</li>`).join('')}
+/* ===== Planning mural des manifestations : le même au portail et dans la Maintenance ===== */
+window.MXG=window.MXG||(()=>{
+  const JL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+  const add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},auj=()=>iso(new Date());
+  const lundi=s=>{const d=new Date((s||auj())+'T12:00');return add(iso(d),-((d.getDay()+6)%7))};
+  const jours=lun=>[...Array(7)].map((_,i)=>add(lun,i));
+  const fin=m=>m.dateFin&&m.dateFin>m.date?m.dateFin:m.date;
+  const cell=(L,site,j)=>L.filter(m=>m.statut!=='annulee'&&m.site===site&&m.date<=j&&fin(m)>=j).sort((a,b)=>(a.heureDebut||'99').localeCompare(b.heureDebut||'99'));
+  function titre(lun){const a=new Date(lun+'T12:00'),b=new Date(add(lun,6)+'T12:00');
+    return 'Semaine du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+ML[a.getMonth()]:'')+(a.getFullYear()!==b.getFullYear()?' '+a.getFullYear():'')+' au '+b.getDate()+' '+ML[b.getMonth()]+' '+b.getFullYear()}
+  function html(L,S,lun,o={}){const t=auj(),J=jours(lun);const n=L.filter(m=>m.statut!=='annulee'&&m.date<=J[6]&&fin(m)>=J[0]&&S.some(s=>s.id===m.site)).length;
+    return `<div class="mxg"><div class="mxg-nav"><button type="button" data-mxgsem="-7" aria-label="Semaine précédente">‹</button><div class="mxg-t"><b>${e(titre(lun))}</b><small>${n?n+' manifestation'+(n>1?'s':''):'Aucune manifestation'}${lun!==lundi(t)?' · <button type="button" class="mxg-auj" data-mxgsem="0">revenir à cette semaine</button>':''}</small></div><button type="button" data-mxgsem="7" aria-label="Semaine suivante">›</button></div>
+    <div class="mxg-g" style="grid-template-columns:minmax(62px,.62fr) repeat(${S.length},minmax(0,1fr))"><div class="mxg-h0"></div>${S.map(s=>`<div class="mxg-h" style="--c:${s.c}">${e(s.nom)}</div>`).join('')}
+    ${J.map(j=>{const d=new Date(j+'T12:00'),we=d.getDay()%6===0,cl=(j===t?' auj':'')+(we?' we':'');
+      return `<div class="mxg-j${cl}"><b>${JL[(d.getDay()+6)%7].slice(0,3)}.</b><span>${d.getDate()}</span></div>${S.map(s=>`<div class="mxg-c${cl}">${cell(L,s.id,j).map(m=>{const tag=o.ouvrir?`button type="button" data-openm="${e(m.id)}"`:'div';
+        return `<${tag} class="mxg-m" style="--c:${s.c}"><b>${e(m.heureDebut||'Journée')}</b><span>${e(m.titre)}</span>${m.organisateur?`<small>${e(m.organisateur)}</small>`:''}</${tag.split(' ')[0]}>`}).join('')}</div>`).join('')}`}).join('')}</div>
+    ${o.pdf?`<button type="button" class="mxg-pdf" data-mxgpdf="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8M7 17H4.5V9.5h15V17H17"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></svg>Planning de la semaine en PDF</button>`:''}</div>`}
+  const rgb=h=>{h=String(h).replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||90)};
+  function pdf(L,S,lun,logo){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});const W=297,M=10,J=jours(lun),t=auj();
+    const cl=s=>String(s||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...');
+    doc.setFillColor(212,44,64);doc.rect(0,0,W,24,'F');if(logo)try{doc.addImage(logo,'PNG',M,3,18,18)}catch(_){}
+    doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Planning des manifestations',M+23,11.5);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(cl(titre(lun))+'  ·  Secteur Est',M+23,18.5);
+    const head=[['',...J.map(j=>{const d=new Date(j+'T12:00');return JL[(d.getDay()+6)%7]+'\n'+d.getDate()+' '+ML[d.getMonth()]})]];
+    const body=S.map(s=>[{content:cl(s.nom),styles:{fontStyle:'bold',textColor:rgb(s.c)}},...J.map(j=>cl(cell(L,s.id,j).map(m=>(m.heureDebut||'Journée')+'  '+m.titre+(m.organisateur?'\n'+m.organisateur:'')).join('\n\n')))]);
+    doc.autoTable({startY:30,margin:{left:M,right:M,bottom:14},head,body,theme:'grid',styles:{font:'helvetica',fontSize:8.6,cellPadding:2.2,valign:'top',lineColor:[200,192,192],lineWidth:.25,textColor:[43,42,42],minCellHeight:28},
+      headStyles:{fillColor:[43,42,42],textColor:255,fontStyle:'bold',halign:'center',minCellHeight:0},columnStyles:{0:{cellWidth:30}},
+      didParseCell:h=>{if(h.section==='body'&&h.column.index>0){const d=new Date(J[h.column.index-1]+'T12:00');if(J[h.column.index-1]===t)h.cell.styles.fillColor=[253,231,234];else if(d.getDay()%6===0)h.cell.styles.fillColor=[246,244,244]}}});
+    doc.setFontSize(8);doc.setTextColor(95,90,91);doc.text('Ville de Schiltigheim · Secteur Est · édité le '+new Date().toLocaleDateString('fr-FR'),M,203);return {doc,nom:'Planning-manifestations-'+lun+'.pdf'}}
+  if(!document.getElementById('mxg-css')){const st=document.createElement('style');st.id='mxg-css';st.textContent=`
+.mxg{display:flex;flex-direction:column;gap:10px}.mxg-nav{display:flex;align-items:center;gap:8px}.mxg-nav>button{min-width:46px;min-height:46px;border-radius:14px;border:1px solid #e4dddd;background:#fff;font:700 1.5rem/1 system-ui,sans-serif;color:#2b2a2a;cursor:pointer;padding:0}
+.mxg-t{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px}.mxg-t b{font-size:1.02rem}.mxg-t small{color:#5f5a5b;font-size:.82rem}.mxg-auj{border:none;background:none;padding:0;min-height:0;color:#d42c40;text-decoration:underline;font:inherit;cursor:pointer}
+.mxg-g{display:grid;gap:3px;background:#e4dddd;border:3px solid #e4dddd;border-radius:16px;overflow:hidden}
+.mxg-h0,.mxg-h,.mxg-j,.mxg-c{background:#fff;padding:7px 6px;min-width:0}.mxg-h{font-weight:800;font-size:.8rem;text-align:center;color:var(--c);border-bottom:3px solid var(--c);line-height:1.15}
+.mxg-j{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#f6f4f4;color:#2b2a2a}.mxg-j b{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}.mxg-j span{font-size:1.25rem;font-weight:800}
+.mxg-j.we,.mxg-c.we{background:#faf8f8}.mxg-j.auj{background:#d42c40;color:#fff}.mxg-c.auj{background:#fff4f5}
+.mxg-c{display:flex;flex-direction:column;gap:4px;min-height:46px}.mxg-m{display:flex;flex-direction:column;gap:1px;text-align:left;border:none;border-left:4px solid var(--c);background:#f6f4f4;border-radius:8px;padding:5px 6px;font:inherit;color:#2b2a2a;width:100%;min-height:0;cursor:pointer}
+.mxg-m b{font-size:.78rem}.mxg-m span{font-size:.82rem;font-weight:600;line-height:1.2;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}.mxg-m small{font-size:.72rem;color:#5f5a5b;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+div.mxg-m{cursor:default}.mxg-pdf{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:14px;border:1px solid #e4dddd;background:#fff;font:700 .95rem system-ui,sans-serif;padding:0 14px;cursor:pointer;color:#2b2a2a}
+.mxg-pdf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+@media (min-width:760px){.mxg-m span{font-size:.9rem}.mxg-h{font-size:.92rem}}`;document.head.appendChild(st)}
+  return {html,pdf,lundi,add,auj};
+})();
 /* ===== Manifestations : tableau, import (GMA, plannings), diffusion (impression, télé, clé USB, texte) ===== */
 I.tv=I.tv||'<rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/>';
 I.imp=I.imp||'<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4 16.5V20h16v-3.5"/>';
@@ -3422,14 +3466,13 @@ function mxCarte(m){const x=siteOf(m.site),n=(m.moyens||[]).length,T=mxTotaux(m,
     <span class="mx-ch num"><b>${esc(m.heureDebut||'Journée')}</b>${m.heureFin?`<small>${esc(m.heureFin)}</small>`:''}</span>
     <span class="mx-cb"><b>${esc(m.titre||'')}</b><small><i class="mx-dot" style="background:${x?.c}"></i>${esc([mxLieu(m),m.organisateur].filter(Boolean).join(' · '))}${multi?' · jusqu\'au '+esc(fr(m.dateFin).slice(0,5)):''}</small></span>
     <span class="mx-cd ${n?'ok':''}">${n?(T.tot?esc(euro(T.tot)):n+' besoin'+(n>1?'s':'')):'Dossier à remplir'}</span></button>`}
-function renderEvents(){mxChargerTarifs();const t=today();const pas=S.mFilter==='passees';
-  const L=S.manifs.filter(m=>m.statut!=='annulee'&&(pas?mxFin(m)<t:mxFin(m)>=t)).sort((a,b)=>(a.date+(a.heureDebut||'')).localeCompare(b.date+(b.heureDebut||''))*(pas?-1:1));
-  const J={};L.forEach(m=>{(J[m.date]=J[m.date]||[]).push(m)});
+function mxSitesG(){return SITES.map(x=>({id:x.id,nom:x.court,c:mxCol(x.c)}))}
+function renderEvents(){mxChargerTarifs();S.mxLun=S.mxLun||MXG.lundi();
   return `<div class="sechead"><h2>Manifestations</h2></div>
   <div class="mx-big">${S.canWrite?`<button type="button" class="go mx-ph" data-mxphoto="1">${ic('camera')}<span>Photo ou PDF des matchs</span></button><button type="button" data-newm="1">${ic('plus')}<span>Ajouter à la main</span></button>`:''}<button type="button" data-mxbilan="1">${ic('euro')}<span>Bilan des clubs</span></button></div>
-  ${Object.keys(J).length?Object.entries(J).map(([j,M])=>`<section class="mx-j"><h3 class="${j===t?'auj':''}">${esc(mxJour(j))}${j===t?' · aujourd\'hui':''}</h3>${M.map(mxCarte).join('')}</section>`).join('')
-    :`<div class="card empty">${ic('cal')}<span>${pas?'Aucune manifestation passée.':'Aucune manifestation à venir. Touchez « Photo ou PDF des matchs » et choisissez l\'affiche ou la capture des matchs.'}</span></div>`}
-  <div class="mx-pied"><button type="button" class="link" data-mf="${pas?'avenir':'passees'}">${pas?'Voir les manifestations à venir':'Voir les manifestations passées'}</button><button type="button" class="link" data-mxdiff="1">${ic('tv')}Afficher sur la télé ou imprimer</button></div>`}
+  ${MXG.html(S.manifs,mxSitesG(),S.mxLun,{ouvrir:true,pdf:true})}
+  <div class="mx-pied"><button type="button" class="link" data-mxdiff="1">${ic('tv')}Afficher sur la télé</button></div>`}
+async function mxGrillePdf(){try{await needLib('pdf')}catch(e){toast('Connexion nécessaire pour préparer le PDF.');return}const {doc,nom}=MXG.pdf(S.manifs,mxSitesG(),S.mxLun,LOGO_BLANC_MC);if(!(await saveFile(nom,doc.output('blob'))))try{doc.save(nom)}catch(_){}}
 
 /* ---------- tarifs (valorisation des avantages en nature) ---------- */
 const MX_TYPES={mat:{n:'Matériel prêté',u:'€ / unité',ex:['Barrières','Tables','Chaises','Podium','Sonorisation','Barnum','Grilles d\'exposition','Bancs']},
@@ -3580,6 +3623,8 @@ function mxPhRender(){const P=S.mxPh;const n=P.L.filter(o=>o.pris&&o.titre&&o.da
     <label class="f">Site<select id="mx-psite">${opt(SITES.map(s=>[s.id,s.court]),P.site)}</select></label></div>`;
   let body;
   if(P.etat==='choix')body=`${haut}<label class="mx-drop"><input type="file" id="mx-photo" accept="image/*,application/pdf" hidden>${ic('camera')}<b>Prendre ou choisir une photo, ou un PDF</b><small>L'affiche des matchs, une capture des réseaux sociaux, un calendrier</small></label>
+    <label class="f full">Ou collez le texte de la publication (le plus fiable)<textarea id="mx-coll" rows="4" placeholder="Samedi 19 décembre&#10;10h00 U11 FCS – Racing&#10;15h00 R2 FCS – Hoenheim"></textarea></label>
+    <button type="button" data-mxpcoll="1">Lire le texte collé</button>
     <p class="small muted" style="margin:0">L'application lit le texte, puis vous montre les matchs trouvés. Vous corrigez si besoin, et vous validez.</p>`;
   else if(P.etat==='lecture')body=`${haut}<div class="card mx-lect"><b>Lecture de ${esc(P.nom||'la photo')}…</b><div class="bar"><i style="width:${P.pc||3}%"></i></div><small>${P.pc?P.pc+' %':'Préparation (la première fois, cela peut prendre une minute)'}</small></div>`;
   else body=`${haut}<p style="margin:0">${P.L.length?`<b>${P.L.length}</b> match${P.L.length>1?'s':''} trouvé${P.L.length>1?'s':''}. Vérifiez le nom, la date et l'heure, puis validez.`:'Aucun match reconnu automatiquement. Ajoutez-les ci-dessous, ou corrigez le texte lu puis touchez « Relire ».'}</p>
@@ -3590,7 +3635,7 @@ function mxPhRender(){const P=S.mxPh;const n=P.L.filter(o=>o.pris&&o.titre&&o.da
     <button type="button" data-mxpplus="1">+ Ajouter une ligne</button>
     <details class="mx-txt"><summary>Voir le texte lu</summary><textarea id="mx-ptxt" rows="8">${esc(P.txt)}</textarea><button type="button" data-mxprelire="1">Relire ce texte</button></details>`;
   const foot=P.etat==='fini'?`<button type="button" data-mxpautre="1">Autre photo</button><button type="button" class="primary" data-mxpgo="1" ${n?'':'disabled'}>Ajouter ${n} match${n>1?'s':''}</button>`:'';
-  shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('camera')}</span>`,kicker:'Manifestations',title:'Ajouter depuis une photo',body,foot});
+  shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('camera')}</span>`,kicker:'Manifestations',title:'Ajouter des matchs',body,foot});
   $('mx-club')?.addEventListener('input',e=>P.club=e.target.value);$('mx-psite')?.addEventListener('change',e=>{P.site=e.target.value;P.siteChoisi=true});
   $('mx-photo')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)mxPhLire(f)});}
 async function mxPhLire(f){const P=S.mxPh;P.etat='lecture';P.nom=f.name||'';P.pc=0;mxPhRender();
@@ -3606,6 +3651,7 @@ async function mxPhGo(){const P=S.mxPh;const L=P.L.filter(o=>o.pris&&o.titre.tri
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||S.drawer?.kind!=='mxphoto')return;const ds=t.dataset,P=S.mxPh;
   if(ds.mxpgo){mxPhGo();return}if(ds.mxpautre){P.etat='choix';P.L=[];P.txt='';mxPhRender();return}
   if(ds.mxpplus){P.L.push({titre:'',date:P.L[P.L.length-1]?.date||'',heureDebut:'',heureFin:'',pris:true});mxPhRender();return}
+  if(ds.mxpcoll){const v=$('mx-coll')?.value||'';if(!v.trim()){toast('Collez d\'abord le texte de la publication.');return}P.txt=v;P.L=mxParse(v);if(!P.siteChoisi){const st=mxSiteDe(v);if(st)P.site=st}P.etat='fini';mxPhRender();return}
   if(ds.mxprelire){P.txt=$('mx-ptxt').value;P.L=mxParse(P.txt);mxPhRender();return}});
 document.addEventListener('input',e=>{const t=e.target;if(S.drawer?.kind!=='mxphoto'||t.dataset?.mxpf===undefined)return;const o=S.mxPh.L[+t.dataset.k];if(o)o[t.dataset.mxpf]=t.value;
   const n=S.mxPh.L.filter(o=>o.pris&&o.titre&&o.date).length;const b=$('overlay').querySelector('[data-mxpgo]');if(b){b.disabled=!n;b.textContent='Ajouter '+n+' match'+(n>1?'s':'')}});
@@ -3734,6 +3780,8 @@ function mxTvStop(){const st=mxTvEtat;if(!st)return;mxTvEtat=null;clearTimeout(s
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
   if(ds.mxphoto){openMxPhoto();return}
+  if(ds.mxgsem!==undefined){S.mxLun=+ds.mxgsem?MXG.add(S.mxLun,+ds.mxgsem):MXG.lundi();render();return}
+  if(ds.mxgpdf){mxGrillePdf();return}
   if(ds.mxbilan){openMxBilan();return}if(ds.mxan){S.mxAn=+ds.mxan;openMxBilan();return}if(ds.mxbilanpdf){mxBilanPdf();return}
   if(ds.mxtarifs){openMxTarifs();return}if(ds.mxtarok){mxTarifsOk();return}
   if(ds.mxadd&&S.drawer?.kind==='manif'){const t2=ds.mxadd;S.drawer.data.moyens=[...(S.drawer.data.moyens||[]),{t:t2,nom:ds.nom,qte:t2==='loc'?null:1,h:t2==='mat'?null:(()=>{const a=$('m-hd')?.value,b=$('m-hf')?.value;if(a&&b&&b>a){const[h1,m1]=a.split(':'),[h2,m2]=b.split(':');return Math.round(((h2*60+ +m2)-(h1*60+ +m1))/30)/2}return null})()}];mxDosMaj();return}
