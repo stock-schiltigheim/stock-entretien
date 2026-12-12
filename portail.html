@@ -402,11 +402,101 @@ body .apps-big .ic.ic-app svg{stroke:#fff!important;width:32px!important;height:
   <div id="msg"></div>
   <div id="push"></div>
   <div id="sauv"></div>
+  <section class="sec" id="mxg-sec" hidden><h3>Manifestations</h3><div id="mxg"></div></section>
   <section class="sec"><h3>Dernières alertes</h3><div id="feed"><div class="empty">Chargement…</div></div></section>
   <button type="button" class="install" id="install">Installer le portail sur l'écran d'accueil</button>
   <p class="pushfoot" id="pushfoot"></p>
-  <footer>Ville de Schiltigheim · Secteur Est · Nelson Mandela · Stade de l'Aar · Stade du Canal<br><span data-version="2026.12.06">Version du 6 décembre 2026 · <a href="nouveautes.html" style="color:inherit">voir les nouveautés</a></span></footer>
+  <footer>Ville de Schiltigheim · Secteur Est · Nelson Mandela · Stade de l'Aar · Stade du Canal<br><span data-version="2026.12.12">Version du 12 décembre 2026 · <a href="nouveautes.html" style="color:inherit">voir les nouveautés</a></span></footer>
 </main>
+<script>
+/* ===== Planning des manifestations par salle et par terrain : le même au portail et dans la Maintenance ===== */
+window.MXG=(()=>{
+  const ZONES=[{id:'mandela',nom:'Nelson Mandela',c:'#2f5fa7',bg:'#e8eef8'},{id:'aar',nom:"Complexe de l'Aar",c:'#b5581a',bg:'#fbeee4'}];
+  const ESP=[{id:'omni-a',z:'mandela',site:'mandela',nom:'Salle Omni A',ic:'omni'},{id:'omni-b',z:'mandela',site:'mandela',nom:'Salle Omni B',ic:'omni'},
+    {id:'dojo',z:'mandela',site:'mandela',nom:'Dojo',ic:'dojo'},{id:'escalade',z:'mandela',site:'mandela',nom:"Salle d'escalade",ic:'esc'},
+    {id:'tt',z:'mandela',site:'mandela',nom:'Salle de tennis de table',ic:'tt'},{id:'danse',z:'mandela',site:'mandela',nom:'Salle de danse',ic:'danse'},
+    {id:'aar-herbe',z:'aar',site:'aar',nom:"Stade de l'Aar · terrain en herbe",court:'Terrain en herbe',ic:'terrain'},{id:'aar-synth',z:'aar',site:'aar',nom:"Stade de l'Aar · terrain synthétique",court:'Terrain synthétique',ic:'terrain'},
+    {id:'cecifoot',z:'aar',site:'aar',nom:'Terrain de cécifoot',ic:'ceci'},{id:'canal',z:'aar',site:'canal',nom:'Stade du Canal',ic:'terrain'},
+    {id:'reunion',z:'mandela',site:'mandela',nom:'Salle de réunion',ic:'conv',g:'conv'},{id:'hall',z:'mandela',site:'mandela',nom:'Hall festif',ic:'conv',g:'conv'},
+    {id:'conv-basket',z:'mandela',site:'mandela',nom:'Salle de convivialité du basket',court:'Convivialité du basket',ic:'conv',g:'conv'},{id:'conv-tt',z:'mandela',site:'mandela',nom:'Salle de convivialité du tennis de table',court:'Convivialité du tennis de table',ic:'conv',g:'conv'},
+    {id:'weller',z:'aar',site:'aar',nom:'Salon Weller',ic:'conv',g:'conv'},{id:'clubhouse-canal',z:'aar',site:'canal',nom:'Club-house du Stade du Canal',ic:'conv',g:'conv'}];
+  const ICS={omni:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4v16M6.3 6.3c3.2 3 3.2 8.4 0 11.4M17.7 6.3c-3.2 3-3.2 8.4 0 11.4"/>',dojo:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 12h16M12 4v16"/>',
+    esc:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="16" cy="6" r="1.6"/>',tt:'<circle cx="10" cy="10" r="6"/><path d="M14.2 14.2l5.3 5.3"/><circle cx="18.5" cy="6" r="1.6"/>',
+    danse:'<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',terrain:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.6"/>',
+    ceci:'<circle cx="12" cy="12" r="7"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2"/><circle cx="12" cy="12" r="1.5"/>',autre:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/>',conv:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M11 3.5v2.5M14 3.5v2.5"/>'};
+  const JL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],JC=['L','M','M','J','V','S','D'],ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+  const add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},auj=()=>iso(new Date());
+  const lundi=s=>{const d=new Date((s||auj())+'T12:00');return add(iso(d),-((d.getDay()+6)%7))};
+  const fin=m=>m.dateFin&&m.dateFin>m.date?m.dateFin:m.date;
+  const jourTxt=(j,an)=>{const d=new Date(j+'T12:00');const t=JL[d.getDay()]+' '+(d.getDate()===1?'1er':d.getDate())+' '+ML[d.getMonth()]+(an?' '+d.getFullYear():'');return t[0].toUpperCase()+t.slice(1)};
+  const zoneDuSite=s=>s==='mandela'?'mandela':(s==='aar'||s==='canal')?'aar':s;
+  const espDe=m=>ESP.find(x=>x.id===m.salle)||(m.site==='canal'?ESP.find(x=>x.id==='canal'):null);
+  const zoneDe=m=>{const x=espDe(m);return x?x.z:zoneDuSite(m.site)};
+  const actives=L=>L.filter(m=>m.statut!=='annulee');
+  const duJour=(L,j)=>actives(L).filter(m=>m.date<=j&&fin(m)>=j).sort((a,b)=>(a.heureDebut||'00').localeCompare(b.heureDebut||'00'));
+  const ic=(k,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:${c}">${ICS[k]||ICS.autre}</svg>`;
+  function lignes(L,z,j){const J=duJour(L,j).filter(m=>zoneDe(m)===z);const R=ESP.filter(x=>x.z===z).map(x=>({x,M:J.filter(m=>espDe(m)?.id===x.id)}));
+    const sans=J.filter(m=>!espDe(m));if(sans.length)R.push({x:{id:'',z,nom:'Espace à préciser',ic:'autre'},M:sans});return R}
+  function html(L,st,o={}){const Z=ZONES.find(x=>x.id===st.z)||ZONES[0],j=st.j,t=auj(),lun=lundi(j);const R=lignes(L,Z.id,j);const n=R.reduce((a,r)=>a+r.M.length,0),libres=R.filter(r=>r.x.id&&!r.M.length).length;
+    const blk=m=>{const tag=o.ouvrir?`button type="button" data-openm="${e(m.id)}"`:'div';return `<${tag} class="mxg-b"><span class="mxg-h">${e(m.heureDebut||'Journée')}${m.heureFin?' – '+e(m.heureFin):''}</span><b>${e(m.titre)}</b>${m.organisateur?`<small>${e(m.organisateur)}</small>`:''}</${tag.split(' ')[0]}>`};
+    return `<div class="mxg" style="--zc:${Z.c};--zb:${Z.bg}">
+    <div class="mxg-z" role="tablist">${ZONES.map(x=>`<button type="button" role="tab" data-mxgz="${x.id}" aria-selected="${x.id===Z.id}" style="--zc:${x.c}">${e(x.nom)}</button>`).join('')}</div>
+    <div class="mxg-sem">${[...Array(7)].map((_,i)=>{const d=add(lun,i);const k=duJour(L,d).filter(m=>zoneDe(m)===Z.id).length;return `<button type="button" data-mxgjour="${d}" class="${d===j?'sel':''} ${d===t?'auj':''}"><small>${JC[i]}</small><b>${new Date(d+'T12:00').getDate()}</b><i>${k?'●'.repeat(Math.min(k,3)):''}</i></button>`}).join('')}</div>
+    <div class="mxg-nav"><button type="button" data-mxgj="-1" aria-label="Jour précédent">‹</button><div class="mxg-t"><b>${e(jourTxt(j))}${j===t?' · aujourd\'hui':''}</b><small>${n?n+' manifestation'+(n>1?'s':''):'Aucune manifestation'}${libres?' · '+libres+' espace'+(libres>1?'s':'')+' libre'+(libres>1?'s':''):''}${j!==t?' · <button type="button" class="mxg-auj" data-mxgj="0">aujourd\'hui</button>':''}</small></div><button type="button" data-mxgj="1" aria-label="Jour suivant">›</button></div>
+    <div class="mxg-l">${R.map((r,k)=>`${r.x.g==='conv'&&R[k-1]?.x.g!=='conv'?'<div class="mxg-g">Salles de convivialité</div>':''}<div class="mxg-r ${r.M.length?'':'vide'}"><div class="mxg-s">${ic(r.x.ic,r.M.length?Z.c:'#8a8585')}<span>${e(r.x.court||r.x.nom)}</span></div><div class="mxg-e">${r.M.length?r.M.map(blk).join(''):'<span class="mxg-libre">Libre</span>'}</div></div>`).join('')}</div>
+    ${o.pdf?`<button type="button" class="mxg-pdf" data-mxgpdf="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8M7 17H4.5V9.5h15V17H17"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></svg>Planning de la semaine en PDF</button>`:''}</div>`}
+  const rgb=h=>{h=String(h).replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+  function pdf(L,st,logo){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});const W=297,M=10,lun=lundi(st.j),J=[...Array(7)].map((_,i)=>add(lun,i)),t=auj();
+    const cl=s=>String(s||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/●/g,'');
+    const zs=ZONES.filter(z=>!st.toutes?z.id===st.z:true);
+    zs.forEach((Z,zi)=>{if(zi)doc.addPage();const zc=rgb(Z.c);doc.setFillColor(...zc);doc.rect(0,0,W,24,'F');if(logo)try{doc.addImage(logo,'PNG',M,3,18,18)}catch(_){}
+      const a=new Date(lun+'T12:00'),b=new Date(J[6]+'T12:00');
+      doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text(cl('Manifestations · '+Z.nom),M+(logo?23:0),11.5);doc.setFont('helvetica','normal');doc.setFontSize(11);
+      doc.text(cl('Semaine du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+ML[a.getMonth()]:'')+' au '+b.getDate()+' '+ML[b.getMonth()]+' '+b.getFullYear()),M+(logo?23:0),18.5);
+      const esp=ESP.filter(x=>x.z===Z.id);const sans=J.some(j=>duJour(L,j).some(m=>zoneDe(m)===Z.id&&!espDe(m)));
+      const rows=[...esp.map(x=>({x,f:m=>espDe(m)?.id===x.id})),...(sans?[{x:{nom:'Espace à préciser'},f:m=>!espDe(m)}]:[])];
+      const body=rows.map(r=>[{content:cl(r.x.nom),styles:{fontStyle:'bold',textColor:zc}},...J.map(j=>cl(duJour(L,j).filter(m=>zoneDe(m)===Z.id&&r.f(m)).map(m=>(m.heureDebut||'Journée')+(m.heureFin?'-'+m.heureFin:'')+'\n'+m.titre+(m.organisateur?'\n'+m.organisateur:'')).join('\n\n')))]);
+      doc.autoTable({startY:29,margin:{left:M,right:M,bottom:12},head:[['',...J.map(j=>{const d=new Date(j+'T12:00');const s=JL[d.getDay()];return s[0].toUpperCase()+s.slice(1)+'\n'+d.getDate()+' '+ML[d.getMonth()]})]],body,theme:'grid',
+        styles:{font:'helvetica',fontSize:rows.length>8?7.4:8.2,cellPadding:rows.length>8?1.2:1.8,valign:'top',lineColor:[200,192,192],lineWidth:.25,textColor:[43,42,42],minCellHeight:Math.max(9,Math.min(26,150/rows.length))},
+        headStyles:{fillColor:[43,42,42],textColor:255,fontStyle:'bold',halign:'center',minCellHeight:0},columnStyles:Object.fromEntries([[0,{cellWidth:38}],...J.map((_,i)=>[i+1,{cellWidth:(W-2*M-38)/7}])]),
+        didParseCell:h=>{if(h.section==='body'&&h.column.index>0){const j=J[h.column.index-1];const d=new Date(j+'T12:00');if(h.cell.raw)h.cell.styles.fillColor=rgb(Z.bg);else if(j===t)h.cell.styles.fillColor=[253,231,234];else if(d.getDay()%6===0)h.cell.styles.fillColor=[246,244,244]}}});
+      doc.setFontSize(8);doc.setTextColor(95,90,91);doc.text('Ville de Schiltigheim · Secteur Est · édité le '+new Date().toLocaleDateString('fr-FR'),M,203)});
+    return {doc,nom:'Planning-manifestations-'+(st.toutes?'Secteur-Est':Z0(st.z))+'-'+lun+'.pdf'}}
+  const Z0=z=>z==='aar'?'Complexe-Aar':'Nelson-Mandela';
+  if(!document.getElementById('mxg-css')){const s=document.createElement('style');s.id='mxg-css';s.textContent=`
+.mxg{display:flex;flex-direction:column;gap:10px}.mxg button{font-family:inherit;cursor:pointer}
+.mxg-z{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#efeaea;border-radius:16px}.mxg-z button{min-height:48px;border:none;border-radius:12px;background:transparent;font-weight:800;font-size:.98rem;color:#5f5a5b}
+.mxg-z button[aria-selected=true]{background:#fff;color:var(--zc);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mxg-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.mxg-sem button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 4px;border:1px solid #e4dddd;background:#fff;border-radius:12px;color:#2b2a2a;min-height:0}
+.mxg-sem small{font-size:.7rem;color:#5f5a5b;font-weight:700}.mxg-sem b{font-size:1.05rem}.mxg-sem i{font-style:normal;font-size:.5rem;letter-spacing:1px;color:var(--zc);height:9px;line-height:9px}
+.mxg-sem button.auj{border-color:#d42c40}.mxg-sem button.sel{background:var(--zc);border-color:var(--zc);color:#fff}.mxg-sem button.sel small,.mxg-sem button.sel i{color:#fff}
+.mxg-nav{display:flex;align-items:center;gap:8px}.mxg-nav>button{min-width:46px;min-height:46px;border-radius:14px;border:1px solid #e4dddd;background:#fff;font:700 1.5rem/1 system-ui,sans-serif;color:#2b2a2a;padding:0}
+.mxg-t{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px}.mxg-t b{font-size:1.1rem}.mxg-t small{color:#5f5a5b;font-size:.82rem}.mxg-auj{border:none;background:none;padding:0;min-height:0;color:#d42c40;text-decoration:underline;font:inherit}
+.mxg-l{display:flex;flex-direction:column;gap:6px}.mxg-g{margin:8px 2px 0;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5f5a5b}.mxg-r{display:grid;grid-template-columns:minmax(96px,30%) minmax(0,1fr);gap:10px;align-items:start;background:#fff;border:1px solid #e4dddd;border-radius:16px;padding:10px 12px}
+.mxg-r.vide{background:#faf8f8;align-items:center}.mxg-s{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.86rem;line-height:1.2;color:#2b2a2a}.mxg-s svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mxg-r.vide .mxg-s{flex-direction:row;align-items:center;color:#5f5a5b}.mxg-e{display:flex;flex-direction:column;gap:5px;min-width:0}.mxg-libre{color:#8a8585;font-size:.9rem}
+.mxg-b{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:1px;text-align:left!important;border:none;background:var(--zb);border-radius:10px;padding:7px 10px;color:#2b2a2a;width:100%;min-height:0;font:inherit}
+.mxg-b .mxg-h{font-size:.8rem;font-weight:700;color:var(--zc)}.mxg-b b{font-size:.95rem;line-height:1.2;overflow-wrap:break-word;hyphens:auto}.mxg-b small{font-size:.78rem;color:#5f5a5b}div.mxg-b{cursor:default}
+.mxg-pdf{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:14px;border:1px solid #e4dddd;background:#fff;font-weight:700;font-size:.95rem;padding:0 14px;color:#2b2a2a}
+.mxg-pdf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}`;document.head.appendChild(s)}
+  return {html,pdf,lundi,add,auj,ZONES,ESP,espDe,zoneDe,zoneDuSite};
+})();
+(function(){
+  let L=[];const st={z:'mandela',j:MXG.auj()};const sec=document.getElementById('mxg-sec'),box=document.getElementById('mxg');
+  const draw=()=>{box.innerHTML=MXG.html(L,st,{pdf:true})+'<a class="mxg-lien" href="main-courante/?seul=agenda#agenda">Ajouter ou modifier dans l\'Agenda ›</a>'};
+  window.mxgPortail=async(sb)=>{try{const r=await sb.from('mc_docs').select('id,data').eq('col','manifestations');if(r.error)return;
+    L=(r.data||[]).map((x)=>({id:x.id,...x.data}));sec.hidden=false;draw()}catch(e){}};
+  const charge=(u)=>new Promise((ok,ko)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+  box.addEventListener('click',async(e)=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.mxgz){st.z=d.mxgz;draw();return}if(d.mxgjour){st.j=d.mxgjour;draw();return}if(d.mxgj!==undefined){st.j=+d.mxgj?MXG.add(st.j,+d.mxgj):MXG.auj();draw();return}
+    if(d.mxgpdf){b.disabled=true;try{await charge('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await charge('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+      const {doc,nom}=MXG.pdf(L,st,null);const u=URL.createObjectURL(doc.output('blob'));const a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+      catch(err){b.textContent='Connexion nécessaire pour le PDF'}finally{b.disabled=false}}});
+  const css=document.createElement('style');css.textContent='#mxg-sec .mxg-lien{display:inline-block;margin-top:8px;font-weight:700;color:#d42c40;text-decoration:none}';document.head.appendChild(css);
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -534,6 +624,7 @@ async function start() {
   }
   const uid = session.user.id;
   drawPush(sb, uid);
+  try { if (window.mxgPortail) window.mxgPortail(sb); } catch (e) { /* planning facultatif */ }
   const prof = await sb.from('profiles').select('full_name').eq('id', uid).maybeSingle();
   try { const m = await sb.rpc('mc_moi'); const d = m.data; if (d && d.actif !== false && (d.admin || d.profil === 'secteur' || d.profil === 'responsable')) { const rh = document.getElementById('outil-rh'); if (rh) rh.hidden = false; const tb = document.getElementById('outil-tb'); if (tb) tb.hidden = false; prDemarrer(sb, uid); } } catch (e) { /* pas d'accès */ }
   try { const sp = await sb.rpc('se_peut', { d: 'dossiers' }); if (sp && sp.data === true) { const od = document.getElementById('outil-dos'); if (od) od.hidden = false; } } catch (e) { /* pas d'accès */ }
