@@ -3426,10 +3426,9 @@ function renderEvents(){mxChargerTarifs();const t=today();const pas=S.mFilter===
   const L=S.manifs.filter(m=>m.statut!=='annulee'&&(pas?mxFin(m)<t:mxFin(m)>=t)).sort((a,b)=>(a.date+(a.heureDebut||'')).localeCompare(b.date+(b.heureDebut||''))*(pas?-1:1));
   const J={};L.forEach(m=>{(J[m.date]=J[m.date]||[]).push(m)});
   return `<div class="sechead"><h2>Manifestations</h2></div>
-  <div class="mx-big">${S.canWrite?`<button type="button" class="go" data-newm="1">${ic('plus')}<span>Ajouter</span></button>`:''}<button type="button" data-mxbilan="1">${ic('euro')}<span>Bilan des clubs</span></button></div>
-  <p class="mx-astuce">📷 Envoyez à Claude la photo ou le PDF des matchs : ils s'ajoutent ici tout seuls. Touchez ensuite une manifestation pour remplir son dossier.</p>
+  <div class="mx-big">${S.canWrite?`<button type="button" class="go mx-ph" data-mxphoto="1">${ic('camera')}<span>Photo ou PDF des matchs</span></button><button type="button" data-newm="1">${ic('plus')}<span>Ajouter à la main</span></button>`:''}<button type="button" data-mxbilan="1">${ic('euro')}<span>Bilan des clubs</span></button></div>
   ${Object.keys(J).length?Object.entries(J).map(([j,M])=>`<section class="mx-j"><h3 class="${j===t?'auj':''}">${esc(mxJour(j))}${j===t?' · aujourd\'hui':''}</h3>${M.map(mxCarte).join('')}</section>`).join('')
-    :`<div class="card empty">${ic('cal')}<span>${pas?'Aucune manifestation passée.':'Aucune manifestation à venir. Touchez « Ajouter », ou envoyez la photo des matchs à Claude.'}</span></div>`}
+    :`<div class="card empty">${ic('cal')}<span>${pas?'Aucune manifestation passée.':'Aucune manifestation à venir. Touchez « Photo ou PDF des matchs » et choisissez l\'affiche ou la capture des matchs.'}</span></div>`}
   <div class="mx-pied"><button type="button" class="link" data-mf="${pas?'avenir':'passees'}">${pas?'Voir les manifestations à venir':'Voir les manifestations passées'}</button><button type="button" class="link" data-mxdiff="1">${ic('tv')}Afficher sur la télé ou imprimer</button></div>`}
 
 /* ---------- tarifs (valorisation des avantages en nature) ---------- */
@@ -3534,6 +3533,84 @@ async function mxAuto(){if(S.mxAutoFait||!S.db||!S.canWrite||!S.loaded?.m)return
   try{await S.db.collection('reglages').doc('manifauto').set({refs:[...new Set([...vus,...L.map(o=>o.ref)])].slice(-3000),le:now})}catch(e){}
   if(n){toast(n+' manifestation'+(n>1?'s ajoutées':' ajoutée')+' depuis vos photos');if(S.view==='evenements')render()}}
 setTimeout(function mxAutoAttente(){if(S.db&&S.loaded?.m)mxAuto();else setTimeout(mxAutoAttente,1500)},2500);
+
+/* ---------- ajout depuis une photo ou un PDF : lecture du texte sur le téléphone, sans service payant ---------- */
+const MX_OCR={tess:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',worker:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',core:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+  lang:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra@1.0.0/4.0.0_best_int',pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',pdfw:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'};
+function mxHeures(v){const s=String(v??'').toLowerCase();return [...s.matchAll(/(?:^|[^\da-z])(\d{1,2})\s*(?:h|:)\s*(\d{2})?(?![\d])/g)].map(m=>m[1].padStart(2,'0')+':'+(m[2]||'00')).filter(h=>Number(h.slice(0,2))<24&&Number(h.slice(3))<60)}
+const MX_MC=['janv','fevr','mars','avr','mai','juin','juil','aout','sept','oct','nov','dec'];
+const mxBas=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function mxAnPour(j,m){const t=today(),y0=+t.slice(0,4);for(const y of [y0-1,y0,y0+1]){const iso=y+'-'+String(m).padStart(2,'0')+'-'+String(j).padStart(2,'0');if(iso>=addDays(t,-45))return iso}return y0+'-'+String(m).padStart(2,'0')+'-'+String(j).padStart(2,'0')}
+function mxDateTxt(l){const b=mxBas(l);let m=b.match(/(?:^|[^\d])(\d{1,2})\s*[\/.]\s*(\d{1,2})(?:\s*[\/.]\s*(\d{2,4}))?(?![\d:h])/);
+  if(m&&+m[1]>=1&&+m[1]<=31&&+m[2]>=1&&+m[2]<=12){const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):null;return {iso:y?y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):mxAnPour(+m[1],+m[2]),txt:m[0]}}
+  m=b.match(/(\d{1,2})(?:er)?\s+(janv|fevr|fev|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?/);
+  if(m){const k=MX_MC.findIndex(x=>x.startsWith(m[2].slice(0,3)))+1;if(k&&+m[1]>=1&&+m[1]<=31)return {iso:m[3]?m[3]+'-'+String(k).padStart(2,'0')+'-'+m[1].padStart(2,'0'):mxAnPour(+m[1],k),txt:m[0]}}return null}
+function mxParse(txt){const R=[];let dCtx=null,hAtt=null;const L=String(txt||'').split(/\r?\n/).map(l=>l.replace(/[|_~*«»"]+/g,' ').replace(/\s+/g,' ').trim()).filter(l=>l.length>1);
+  const VS=/\s(-|–|—|vs\.?|v\/s|contre|\/|x)\s/i;
+  for(let i=0;i<L.length;i++){let l=L[i];const d=mxDateTxt(l);const h=mxHeures(mxBas(l).replace(/(\d{1,2})\s*[\/.]\s*(\d{1,2})(\s*[\/.]\s*\d{2,4})?/g,' '));
+    let t=mxBas(l)===l.toLowerCase()?l:l;if(d)t=t.replace(new RegExp(d.txt.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ');
+    t=t.replace(/\b(\d{1,2})\s*[hH:]\s*(\d{2})?\b/g,' ').replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lun|mar|mer|jeu|ven|sam|dim)\b\.?/gi,' ')
+      .replace(/\b(janvier|fevrier|février|mars|avril|mai|juin|juillet|aout|août|septembre|octobre|novembre|decembre|décembre)\b/gi,' ').replace(/^[\s\-–—:•·,.>]+|[\s\-–—:•·,.<]+$/g,'').replace(/\s+/g,' ').trim();
+    if(/^(vs\.?|contre|-|–)$/i.test(l)&&R.length&&L[i+1]){R[R.length-1].titre+=' – '+L[i+1];i++;continue}
+    if(d&&!h.length&&t.length<4){dCtx=d.iso;continue}
+    if(d&&!h.length&&!VS.test(' '+t+' ')){dCtx=d.iso;continue}
+    if(h.length&&t.length<3){hAtt=h;if(d)dCtx=d.iso;continue}
+    if(!h.length&&!hAtt&&mxSiteDe(t))continue;
+    if(h.length||VS.test(' '+t+' ')||hAtt){const hh=h.length?h:(hAtt||[]);hAtt=null;if(t.length<3)continue;
+      R.push({titre:t.replace(/\s+(?:-|–|—|vs\.?|v\/s|contre)\s*(?=\S)/i,' – '),date:(d&&d.iso)||dCtx||'',heureDebut:hh[0]||'',heureFin:hh[1]||'',pris:true})}}
+  const vu=new Set();return R.filter(o=>{const k=o.date+'|'+mxNorm(o.titre);if(vu.has(k))return false;vu.add(k);return true})}
+async function mxImageCanvas(src){const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+  const k=Math.min(3,Math.max(1,2000/Math.max(im.width,im.height)));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);const D=x.getImageData(0,0,c.width,c.height),p=D.data;let sum=0;
+  for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
+  if(sum/(p.length/4)<120)for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=255-p[i]}
+  x.putImageData(D,0,0);return c}
+async function mxOcr(canvases,prog){await loadScript(MX_OCR.tess);const w=await Tesseract.createWorker('fra',1,{workerPath:MX_OCR.worker,corePath:MX_OCR.core,langPath:MX_OCR.lang,
+    logger:m=>{if(m.status==='recognizing text')prog(Math.round(m.progress*100))}});
+  try{let t='';for(const c of canvases){const r=await w.recognize(c);t+=r.data.text+'\n'}return t}finally{try{await w.terminate()}catch(e){}}}
+async function mxPdfTexte(file,prog){await loadScript(MX_OCR.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=MX_OCR.pdfw;const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  let t='';const C=[];for(let n=1;n<=Math.min(pdf.numPages,6);n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();const lignes={};
+    for(const it of tc.items){const y=Math.round(it.transform[5]/3);(lignes[y]=lignes[y]||[]).push([it.transform[4],it.str])}
+    const tx=Object.keys(lignes).map(Number).sort((a,b)=>b-a).map(y=>lignes[y].sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join(' ')).join('\n');
+    if(tx.replace(/\s/g,'').length>20)t+=tx+'\n';else{const v=pg.getViewport({scale:2.2});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;C.push(await mxImageCanvas(c.toDataURL('image/png')))}}
+  if(C.length)t+=await mxOcr(C,prog);return t}
+function openMxPhoto(){S.mxPh={etat:'choix',L:[],txt:'',club:'',site:S.mxSite||SITES[0]?.id};S.drawer={kind:'mxphoto',id:null};mxPhRender()}
+function mxPhRender(){const P=S.mxPh;const n=P.L.filter(o=>o.pris&&o.titre&&o.date).length;
+  const haut=`<div class="grid2"><label class="f">Club<input id="mx-club" value="${esc(P.club)}" list="mx-clubs2" placeholder="Ex. FC Schiltigheim"><datalist id="mx-clubs2">${[...new Set(S.manifs.map(x=>(x.organisateur||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+    <label class="f">Site<select id="mx-psite">${opt(SITES.map(s=>[s.id,s.court]),P.site)}</select></label></div>`;
+  let body;
+  if(P.etat==='choix')body=`${haut}<label class="mx-drop"><input type="file" id="mx-photo" accept="image/*,application/pdf" hidden>${ic('camera')}<b>Prendre ou choisir une photo, ou un PDF</b><small>L'affiche des matchs, une capture des réseaux sociaux, un calendrier</small></label>
+    <p class="small muted" style="margin:0">L'application lit le texte, puis vous montre les matchs trouvés. Vous corrigez si besoin, et vous validez.</p>`;
+  else if(P.etat==='lecture')body=`${haut}<div class="card mx-lect"><b>Lecture de ${esc(P.nom||'la photo')}…</b><div class="bar"><i style="width:${P.pc||3}%"></i></div><small>${P.pc?P.pc+' %':'Préparation (la première fois, cela peut prendre une minute)'}</small></div>`;
+  else body=`${haut}<p style="margin:0">${P.L.length?`<b>${P.L.length}</b> match${P.L.length>1?'s':''} trouvé${P.L.length>1?'s':''}. Vérifiez le nom, la date et l'heure, puis validez.`:'Aucun match reconnu automatiquement. Ajoutez-les ci-dessous, ou corrigez le texte lu puis touchez « Relire ».'}</p>
+    <div class="mx-impl">${P.L.map((o,k)=>`<div class="card mx-pl ${o.pris?'':'off'}"><input type="checkbox" data-mxpk="${k}" ${o.pris?'checked':''} aria-label="Garder ce match">
+      <input class="mx-pt" data-mxpf="titre" data-k="${k}" value="${esc(o.titre)}" placeholder="Match">
+      <span class="mx-pd"><input type="date" data-mxpf="date" data-k="${k}" value="${esc(o.date)}"><input type="time" data-mxpf="heureDebut" data-k="${k}" value="${esc(o.heureDebut)}"></span>
+      ${S.manifs.some(m=>m.date===o.date&&mxNorm(m.titre)===mxNorm(o.titre))?'<small class="mx-deja">Déjà dans le tableau</small>':''}</div>`).join('')}</div>
+    <button type="button" data-mxpplus="1">+ Ajouter une ligne</button>
+    <details class="mx-txt"><summary>Voir le texte lu</summary><textarea id="mx-ptxt" rows="8">${esc(P.txt)}</textarea><button type="button" data-mxprelire="1">Relire ce texte</button></details>`;
+  const foot=P.etat==='fini'?`<button type="button" data-mxpautre="1">Autre photo</button><button type="button" class="primary" data-mxpgo="1" ${n?'':'disabled'}>Ajouter ${n} match${n>1?'s':''}</button>`:'';
+  shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('camera')}</span>`,kicker:'Manifestations',title:'Ajouter depuis une photo',body,foot});
+  $('mx-club')?.addEventListener('input',e=>P.club=e.target.value);$('mx-psite')?.addEventListener('change',e=>{P.site=e.target.value;P.siteChoisi=true});
+  $('mx-photo')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)mxPhLire(f)});}
+async function mxPhLire(f){const P=S.mxPh;P.etat='lecture';P.nom=f.name||'';P.pc=0;mxPhRender();
+  const prog=pc=>{if(S.mxPh!==P||P.etat!=='lecture')return;P.pc=pc;const b=$('overlay').querySelector('.mx-lect');if(b){b.querySelector('i').style.width=Math.max(3,pc)+'%';b.querySelector('small').textContent=pc+' %'}};
+  try{let t;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))t=await mxPdfTexte(f,prog);
+    else{const u=URL.createObjectURL(f);try{t=await mxOcr([await mxImageCanvas(u)],prog)}finally{URL.revokeObjectURL(u)}}
+    if(S.mxPh!==P)return;P.txt=t;P.L=mxParse(t);if(!P.siteChoisi){const st=mxSiteDe(t);if(st)P.site=st}P.etat='fini';mxPhRender()}
+  catch(e){if(S.mxPh!==P)return;P.etat='choix';mxPhRender();toast(navigator.onLine?'Cette image ne peut pas être lue. Essayez une photo plus nette.':'Connexion nécessaire la première fois pour lire les photos.')}}
+async function mxPhGo(){const P=S.mxPh;const L=P.L.filter(o=>o.pris&&o.titre.trim()&&o.date);if(!L.length||S.busy)return;S.busy=true;const now=new Date().toISOString();let n=0;
+  try{for(const o of L){if(S.manifs.some(m=>m.date===o.date&&mxNorm(m.titre)===mxNorm(o.titre)))continue;
+      await S.db.collection('manifestations').add({titre:o.titre.trim(),organisateur:(P.club||'').trim(),site:P.site,date:o.date,heureDebut:o.heureDebut||'',heureFin:o.heureFin||'',lieu:'',statut:'prevue',moyens:[],besoins:[],source:'photo',creeLe:now,creePar:S.myId,majLe:now,majPar:S.myId});n++}
+    toast(n?n+' match'+(n>1?'s ajoutés':' ajouté')+' au tableau':'Ces matchs sont déjà dans le tableau');closeOverlay();S.mFilter='avenir';render()}catch(e){toast(errMsg(e))}finally{S.busy=false}}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||S.drawer?.kind!=='mxphoto')return;const ds=t.dataset,P=S.mxPh;
+  if(ds.mxpgo){mxPhGo();return}if(ds.mxpautre){P.etat='choix';P.L=[];P.txt='';mxPhRender();return}
+  if(ds.mxpplus){P.L.push({titre:'',date:P.L[P.L.length-1]?.date||'',heureDebut:'',heureFin:'',pris:true});mxPhRender();return}
+  if(ds.mxprelire){P.txt=$('mx-ptxt').value;P.L=mxParse(P.txt);mxPhRender();return}});
+document.addEventListener('input',e=>{const t=e.target;if(S.drawer?.kind!=='mxphoto'||t.dataset?.mxpf===undefined)return;const o=S.mxPh.L[+t.dataset.k];if(o)o[t.dataset.mxpf]=t.value;
+  const n=S.mxPh.L.filter(o=>o.pris&&o.titre&&o.date).length;const b=$('overlay').querySelector('[data-mxpgo]');if(b){b.disabled=!n;b.textContent='Ajouter '+n+' match'+(n>1?'s':'')}});
+document.addEventListener('change',e=>{const t=e.target;if(S.drawer?.kind!=='mxphoto'||t.dataset?.mxpk===undefined)return;const o=S.mxPh.L[+t.dataset.mxpk];if(o){o.pris=t.checked;t.closest('.mx-pl')?.classList.toggle('off',!t.checked)}
+  const n=S.mxPh.L.filter(o=>o.pris&&o.titre&&o.date).length;const b=$('overlay').querySelector('[data-mxpgo]');if(b){b.disabled=!n;b.textContent='Ajouter '+n+' match'+(n>1?'s':'')}});
 
 /* ---------- diffusion ---------- */
 const MX_PER=[['7j','Les 7 prochains jours'],['mois','Ce mois-ci'],['moisp','Mois prochain']];
@@ -3656,6 +3733,7 @@ function mxTvStop(){const st=mxTvEtat;if(!st)return;mxTvEtat=null;clearTimeout(s
 /* ---------- événements ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+  if(ds.mxphoto){openMxPhoto();return}
   if(ds.mxbilan){openMxBilan();return}if(ds.mxan){S.mxAn=+ds.mxan;openMxBilan();return}if(ds.mxbilanpdf){mxBilanPdf();return}
   if(ds.mxtarifs){openMxTarifs();return}if(ds.mxtarok){mxTarifsOk();return}
   if(ds.mxadd&&S.drawer?.kind==='manif'){const t2=ds.mxadd;S.drawer.data.moyens=[...(S.drawer.data.moyens||[]),{t:t2,nom:ds.nom,qte:t2==='loc'?null:1,h:t2==='mat'?null:(()=>{const a=$('m-hd')?.value,b=$('m-hf')?.value;if(a&&b&&b>a){const[h1,m1]=a.split(':'),[h2,m2]=b.split(':');return Math.round(((h2*60+ +m2)-(h1*60+ +m1))/30)/2}return null})()}];mxDosMaj();return}
@@ -3687,6 +3765,12 @@ document.addEventListener('input',e=>{const t=e.target;const d=S.drawer?.data;if
 .mx-outs{display:flex;flex-direction:column;gap:8px}.mx-outs .ep-l{text-align:left;width:100%}
 
 .mx-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.mx-big button{min-height:64px;font-size:1.05rem;font-weight:700;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.mx-big .mx-ph{grid-column:1/-1;min-height:76px;font-size:1.15rem}
+.mx-lect{display:flex;flex-direction:column;gap:8px;padding:16px}.mx-lect .bar{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden}.mx-lect .bar i{display:block;height:100%;background:var(--brand);transition:width .3s}.mx-lect small{color:var(--muted)}
+.mx-pl{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;padding:10px 12px}.mx-pl.off{opacity:.5}.mx-pl input[type=checkbox]{width:22px;height:22px;accent-color:var(--brand)}
+.mx-pt{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit;font-weight:700;min-width:0}
+.mx-pd{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}.mx-pd input{min-height:42px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font:inherit}
+.mx-deja{grid-column:2;color:var(--bad);font-weight:600}.mx-txt textarea{width:100%;margin:8px 0;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:.85rem;padding:8px}
 .mx-astuce{margin:0;padding:12px 14px;border-radius:14px;background:var(--brand-soft);color:var(--ink);font-size:.92rem}
 .mx-j{display:flex;flex-direction:column;gap:8px}.mx-j h3{margin:8px 0 0;font-size:1.05rem}.mx-j h3.auj{color:var(--brand)}
 .mx-c{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-left:6px solid var(--sc);font:inherit;color:inherit;cursor:pointer}
