@@ -3393,49 +3393,79 @@ function evItem(m){
     <span class="prog">${st}<span class="bar"><i style="width:${pct}%"></i></span><span class="num">${f} sur ${b.length} prêt${f>1?'s':''}</span></span></button>`;
 }
 function checksHTML(b,ro){return b.map((c,k)=>`<li><input type="checkbox" id="mc-${k}" data-mcheck="${k}" ${c.fait?'checked':''} ${ro?'disabled':''}><label for="mc-${k}" class="${c.fait?'done':''}">${esc(c.txt)}</label>${ro?'<span></span>':`<button type="button" data-rmcheck="${k}">Retirer</button>`}</li>`).join('')}
-/* ===== Planning mural des manifestations : le même au portail et dans la Maintenance ===== */
-window.MXG=window.MXG||(()=>{
-  const JL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+/* ===== Planning des manifestations par salle et par terrain : le même au portail et dans la Maintenance ===== */
+window.MXG=(()=>{
+  const ZONES=[{id:'mandela',nom:'Nelson Mandela',c:'#2f5fa7',bg:'#e8eef8'},{id:'aar',nom:"Complexe de l'Aar",c:'#b5581a',bg:'#fbeee4'}];
+  const ESP=[{id:'omni-a',z:'mandela',site:'mandela',nom:'Salle Omni A',ic:'omni'},{id:'omni-b',z:'mandela',site:'mandela',nom:'Salle Omni B',ic:'omni'},
+    {id:'dojo',z:'mandela',site:'mandela',nom:'Dojo',ic:'dojo'},{id:'escalade',z:'mandela',site:'mandela',nom:"Salle d'escalade",ic:'esc'},
+    {id:'tt',z:'mandela',site:'mandela',nom:'Salle de tennis de table',ic:'tt'},{id:'danse',z:'mandela',site:'mandela',nom:'Salle de danse',ic:'danse'},
+    {id:'aar-herbe',z:'aar',site:'aar',nom:"Stade de l'Aar · terrain en herbe",court:'Terrain en herbe',ic:'terrain'},{id:'aar-synth',z:'aar',site:'aar',nom:"Stade de l'Aar · terrain synthétique",court:'Terrain synthétique',ic:'terrain'},
+    {id:'cecifoot',z:'aar',site:'aar',nom:'Terrain de cécifoot',ic:'ceci'},{id:'canal',z:'aar',site:'canal',nom:'Stade du Canal',ic:'terrain'},
+    {id:'reunion',z:'mandela',site:'mandela',nom:'Salle de réunion',ic:'conv',g:'conv'},{id:'hall',z:'mandela',site:'mandela',nom:'Hall festif',ic:'conv',g:'conv'},
+    {id:'conv-basket',z:'mandela',site:'mandela',nom:'Salle de convivialité du basket',court:'Convivialité du basket',ic:'conv',g:'conv'},{id:'conv-tt',z:'mandela',site:'mandela',nom:'Salle de convivialité du tennis de table',court:'Convivialité du tennis de table',ic:'conv',g:'conv'},
+    {id:'weller',z:'aar',site:'aar',nom:'Salon Weller',ic:'conv',g:'conv'},{id:'clubhouse-canal',z:'aar',site:'canal',nom:'Club-house du Stade du Canal',ic:'conv',g:'conv'}];
+  const ICS={omni:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4v16M6.3 6.3c3.2 3 3.2 8.4 0 11.4M17.7 6.3c-3.2 3-3.2 8.4 0 11.4"/>',dojo:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 12h16M12 4v16"/>',
+    esc:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="16" cy="6" r="1.6"/>',tt:'<circle cx="10" cy="10" r="6"/><path d="M14.2 14.2l5.3 5.3"/><circle cx="18.5" cy="6" r="1.6"/>',
+    danse:'<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',terrain:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.6"/>',
+    ceci:'<circle cx="12" cy="12" r="7"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2"/><circle cx="12" cy="12" r="1.5"/>',autre:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/>',conv:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M11 3.5v2.5M14 3.5v2.5"/>'};
+  const JL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],JC=['L','M','M','J','V','S','D'],ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
   const add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},auj=()=>iso(new Date());
   const lundi=s=>{const d=new Date((s||auj())+'T12:00');return add(iso(d),-((d.getDay()+6)%7))};
-  const jours=lun=>[...Array(7)].map((_,i)=>add(lun,i));
   const fin=m=>m.dateFin&&m.dateFin>m.date?m.dateFin:m.date;
-  const cell=(L,site,j)=>L.filter(m=>m.statut!=='annulee'&&m.site===site&&m.date<=j&&fin(m)>=j).sort((a,b)=>(a.heureDebut||'99').localeCompare(b.heureDebut||'99'));
-  function titre(lun){const a=new Date(lun+'T12:00'),b=new Date(add(lun,6)+'T12:00');
-    return 'Semaine du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+ML[a.getMonth()]:'')+(a.getFullYear()!==b.getFullYear()?' '+a.getFullYear():'')+' au '+b.getDate()+' '+ML[b.getMonth()]+' '+b.getFullYear()}
-  function html(L,S,lun,o={}){const t=auj(),J=jours(lun);const n=L.filter(m=>m.statut!=='annulee'&&m.date<=J[6]&&fin(m)>=J[0]&&S.some(s=>s.id===m.site)).length;
-    return `<div class="mxg"><div class="mxg-nav"><button type="button" data-mxgsem="-7" aria-label="Semaine précédente">‹</button><div class="mxg-t"><b>${e(titre(lun))}</b><small>${n?n+' manifestation'+(n>1?'s':''):'Aucune manifestation'}${lun!==lundi(t)?' · <button type="button" class="mxg-auj" data-mxgsem="0">revenir à cette semaine</button>':''}</small></div><button type="button" data-mxgsem="7" aria-label="Semaine suivante">›</button></div>
-    <div class="mxg-g" style="grid-template-columns:minmax(62px,.62fr) repeat(${S.length},minmax(0,1fr))"><div class="mxg-h0"></div>${S.map(s=>`<div class="mxg-h" style="--c:${s.c}">${e(s.nom)}</div>`).join('')}
-    ${J.map(j=>{const d=new Date(j+'T12:00'),we=d.getDay()%6===0,cl=(j===t?' auj':'')+(we?' we':'');
-      return `<div class="mxg-j${cl}"><b>${JL[(d.getDay()+6)%7].slice(0,3)}.</b><span>${d.getDate()}</span></div>${S.map(s=>`<div class="mxg-c${cl}">${cell(L,s.id,j).map(m=>{const tag=o.ouvrir?`button type="button" data-openm="${e(m.id)}"`:'div';
-        return `<${tag} class="mxg-m" style="--c:${s.c}"><b>${e(m.heureDebut||'Journée')}</b><span>${e(m.titre)}</span>${m.organisateur?`<small>${e(m.organisateur)}</small>`:''}</${tag.split(' ')[0]}>`}).join('')}</div>`).join('')}`}).join('')}</div>
+  const jourTxt=(j,an)=>{const d=new Date(j+'T12:00');const t=JL[d.getDay()]+' '+(d.getDate()===1?'1er':d.getDate())+' '+ML[d.getMonth()]+(an?' '+d.getFullYear():'');return t[0].toUpperCase()+t.slice(1)};
+  const zoneDuSite=s=>s==='mandela'?'mandela':(s==='aar'||s==='canal')?'aar':s;
+  const espDe=m=>ESP.find(x=>x.id===m.salle)||(m.site==='canal'?ESP.find(x=>x.id==='canal'):null);
+  const zoneDe=m=>{const x=espDe(m);return x?x.z:zoneDuSite(m.site)};
+  const actives=L=>L.filter(m=>m.statut!=='annulee');
+  const duJour=(L,j)=>actives(L).filter(m=>m.date<=j&&fin(m)>=j).sort((a,b)=>(a.heureDebut||'00').localeCompare(b.heureDebut||'00'));
+  const ic=(k,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:${c}">${ICS[k]||ICS.autre}</svg>`;
+  function lignes(L,z,j){const J=duJour(L,j).filter(m=>zoneDe(m)===z);const R=ESP.filter(x=>x.z===z).map(x=>({x,M:J.filter(m=>espDe(m)?.id===x.id)}));
+    const sans=J.filter(m=>!espDe(m));if(sans.length)R.push({x:{id:'',z,nom:'Espace à préciser',ic:'autre'},M:sans});return R}
+  function html(L,st,o={}){const Z=ZONES.find(x=>x.id===st.z)||ZONES[0],j=st.j,t=auj(),lun=lundi(j);const R=lignes(L,Z.id,j);const n=R.reduce((a,r)=>a+r.M.length,0),libres=R.filter(r=>r.x.id&&!r.M.length).length;
+    const blk=m=>{const tag=o.ouvrir?`button type="button" data-openm="${e(m.id)}"`:'div';return `<${tag} class="mxg-b"><span class="mxg-h">${e(m.heureDebut||'Journée')}${m.heureFin?' – '+e(m.heureFin):''}</span><b>${e(m.titre)}</b>${m.organisateur?`<small>${e(m.organisateur)}</small>`:''}</${tag.split(' ')[0]}>`};
+    return `<div class="mxg" style="--zc:${Z.c};--zb:${Z.bg}">
+    <div class="mxg-z" role="tablist">${ZONES.map(x=>`<button type="button" role="tab" data-mxgz="${x.id}" aria-selected="${x.id===Z.id}" style="--zc:${x.c}">${e(x.nom)}</button>`).join('')}</div>
+    <div class="mxg-sem">${[...Array(7)].map((_,i)=>{const d=add(lun,i);const k=duJour(L,d).filter(m=>zoneDe(m)===Z.id).length;return `<button type="button" data-mxgjour="${d}" class="${d===j?'sel':''} ${d===t?'auj':''}"><small>${JC[i]}</small><b>${new Date(d+'T12:00').getDate()}</b><i>${k?'●'.repeat(Math.min(k,3)):''}</i></button>`}).join('')}</div>
+    <div class="mxg-nav"><button type="button" data-mxgj="-1" aria-label="Jour précédent">‹</button><div class="mxg-t"><b>${e(jourTxt(j))}${j===t?' · aujourd\'hui':''}</b><small>${n?n+' manifestation'+(n>1?'s':''):'Aucune manifestation'}${libres?' · '+libres+' espace'+(libres>1?'s':'')+' libre'+(libres>1?'s':''):''}${j!==t?' · <button type="button" class="mxg-auj" data-mxgj="0">aujourd\'hui</button>':''}</small></div><button type="button" data-mxgj="1" aria-label="Jour suivant">›</button></div>
+    <div class="mxg-l">${R.map((r,k)=>`${r.x.g==='conv'&&R[k-1]?.x.g!=='conv'?'<div class="mxg-g">Salles de convivialité</div>':''}<div class="mxg-r ${r.M.length?'':'vide'}"><div class="mxg-s">${ic(r.x.ic,r.M.length?Z.c:'#8a8585')}<span>${e(r.x.court||r.x.nom)}</span></div><div class="mxg-e">${r.M.length?r.M.map(blk).join(''):'<span class="mxg-libre">Libre</span>'}</div></div>`).join('')}</div>
     ${o.pdf?`<button type="button" class="mxg-pdf" data-mxgpdf="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8M7 17H4.5V9.5h15V17H17"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></svg>Planning de la semaine en PDF</button>`:''}</div>`}
-  const rgb=h=>{h=String(h).replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||90)};
-  function pdf(L,S,lun,logo){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});const W=297,M=10,J=jours(lun),t=auj();
-    const cl=s=>String(s||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...');
-    doc.setFillColor(212,44,64);doc.rect(0,0,W,24,'F');if(logo)try{doc.addImage(logo,'PNG',M,3,18,18)}catch(_){}
-    doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Planning des manifestations',M+23,11.5);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(cl(titre(lun))+'  ·  Secteur Est',M+23,18.5);
-    const head=[['',...J.map(j=>{const d=new Date(j+'T12:00');return JL[(d.getDay()+6)%7]+'\n'+d.getDate()+' '+ML[d.getMonth()]})]];
-    const body=S.map(s=>[{content:cl(s.nom),styles:{fontStyle:'bold',textColor:rgb(s.c)}},...J.map(j=>cl(cell(L,s.id,j).map(m=>(m.heureDebut||'Journée')+'  '+m.titre+(m.organisateur?'\n'+m.organisateur:'')).join('\n\n')))]);
-    doc.autoTable({startY:30,margin:{left:M,right:M,bottom:14},head,body,theme:'grid',styles:{font:'helvetica',fontSize:8.6,cellPadding:2.2,valign:'top',lineColor:[200,192,192],lineWidth:.25,textColor:[43,42,42],minCellHeight:28},
-      headStyles:{fillColor:[43,42,42],textColor:255,fontStyle:'bold',halign:'center',minCellHeight:0},columnStyles:{0:{cellWidth:30}},
-      didParseCell:h=>{if(h.section==='body'&&h.column.index>0){const d=new Date(J[h.column.index-1]+'T12:00');if(J[h.column.index-1]===t)h.cell.styles.fillColor=[253,231,234];else if(d.getDay()%6===0)h.cell.styles.fillColor=[246,244,244]}}});
-    doc.setFontSize(8);doc.setTextColor(95,90,91);doc.text('Ville de Schiltigheim · Secteur Est · édité le '+new Date().toLocaleDateString('fr-FR'),M,203);return {doc,nom:'Planning-manifestations-'+lun+'.pdf'}}
-  if(!document.getElementById('mxg-css')){const st=document.createElement('style');st.id='mxg-css';st.textContent=`
-.mxg{display:flex;flex-direction:column;gap:10px}.mxg-nav{display:flex;align-items:center;gap:8px}.mxg-nav>button{min-width:46px;min-height:46px;border-radius:14px;border:1px solid #e4dddd;background:#fff;font:700 1.5rem/1 system-ui,sans-serif;color:#2b2a2a;cursor:pointer;padding:0}
-.mxg-t{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px}.mxg-t b{font-size:1.02rem}.mxg-t small{color:#5f5a5b;font-size:.82rem}.mxg-auj{border:none;background:none;padding:0;min-height:0;color:#d42c40;text-decoration:underline;font:inherit;cursor:pointer}
-.mxg-g{display:grid;gap:3px;background:#e4dddd;border:3px solid #e4dddd;border-radius:16px;overflow:hidden}
-.mxg-h0,.mxg-h,.mxg-j,.mxg-c{background:#fff;padding:7px 6px;min-width:0}.mxg-h{font-weight:800;font-size:.8rem;text-align:center;color:var(--c);border-bottom:3px solid var(--c);line-height:1.15}
-.mxg-j{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#f6f4f4;color:#2b2a2a}.mxg-j b{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}.mxg-j span{font-size:1.25rem;font-weight:800}
-.mxg-j.we,.mxg-c.we{background:#faf8f8}.mxg-j.auj{background:#d42c40;color:#fff}.mxg-c.auj{background:#fff4f5}
-.mxg-c{display:flex;flex-direction:column;gap:4px;min-height:46px}.mxg-m{display:flex;flex-direction:column;gap:1px;text-align:left;border:none;border-left:4px solid var(--c);background:#f6f4f4;border-radius:8px;padding:5px 6px;font:inherit;color:#2b2a2a;width:100%;min-height:0;cursor:pointer}
-.mxg-m b{font-size:.78rem}.mxg-m span{font-size:.82rem;font-weight:600;line-height:1.2;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}.mxg-m small{font-size:.72rem;color:#5f5a5b;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
-div.mxg-m{cursor:default}.mxg-pdf{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:14px;border:1px solid #e4dddd;background:#fff;font:700 .95rem system-ui,sans-serif;padding:0 14px;cursor:pointer;color:#2b2a2a}
-.mxg-pdf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
-@media (min-width:760px){.mxg-m span{font-size:.9rem}.mxg-h{font-size:.92rem}}`;document.head.appendChild(st)}
-  return {html,pdf,lundi,add,auj};
+  const rgb=h=>{h=String(h).replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+  function pdf(L,st,logo){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});const W=297,M=10,lun=lundi(st.j),J=[...Array(7)].map((_,i)=>add(lun,i)),t=auj();
+    const cl=s=>String(s||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/●/g,'');
+    const zs=ZONES.filter(z=>!st.toutes?z.id===st.z:true);
+    zs.forEach((Z,zi)=>{if(zi)doc.addPage();const zc=rgb(Z.c);doc.setFillColor(...zc);doc.rect(0,0,W,24,'F');if(logo)try{doc.addImage(logo,'PNG',M,3,18,18)}catch(_){}
+      const a=new Date(lun+'T12:00'),b=new Date(J[6]+'T12:00');
+      doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text(cl('Manifestations · '+Z.nom),M+(logo?23:0),11.5);doc.setFont('helvetica','normal');doc.setFontSize(11);
+      doc.text(cl('Semaine du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+ML[a.getMonth()]:'')+' au '+b.getDate()+' '+ML[b.getMonth()]+' '+b.getFullYear()),M+(logo?23:0),18.5);
+      const esp=ESP.filter(x=>x.z===Z.id);const sans=J.some(j=>duJour(L,j).some(m=>zoneDe(m)===Z.id&&!espDe(m)));
+      const rows=[...esp.map(x=>({x,f:m=>espDe(m)?.id===x.id})),...(sans?[{x:{nom:'Espace à préciser'},f:m=>!espDe(m)}]:[])];
+      const body=rows.map(r=>[{content:cl(r.x.nom),styles:{fontStyle:'bold',textColor:zc}},...J.map(j=>cl(duJour(L,j).filter(m=>zoneDe(m)===Z.id&&r.f(m)).map(m=>(m.heureDebut||'Journée')+(m.heureFin?'-'+m.heureFin:'')+'\n'+m.titre+(m.organisateur?'\n'+m.organisateur:'')).join('\n\n')))]);
+      doc.autoTable({startY:29,margin:{left:M,right:M,bottom:12},head:[['',...J.map(j=>{const d=new Date(j+'T12:00');const s=JL[d.getDay()];return s[0].toUpperCase()+s.slice(1)+'\n'+d.getDate()+' '+ML[d.getMonth()]})]],body,theme:'grid',
+        styles:{font:'helvetica',fontSize:rows.length>8?7.4:8.2,cellPadding:rows.length>8?1.2:1.8,valign:'top',lineColor:[200,192,192],lineWidth:.25,textColor:[43,42,42],minCellHeight:Math.max(9,Math.min(26,150/rows.length))},
+        headStyles:{fillColor:[43,42,42],textColor:255,fontStyle:'bold',halign:'center',minCellHeight:0},columnStyles:Object.fromEntries([[0,{cellWidth:38}],...J.map((_,i)=>[i+1,{cellWidth:(W-2*M-38)/7}])]),
+        didParseCell:h=>{if(h.section==='body'&&h.column.index>0){const j=J[h.column.index-1];const d=new Date(j+'T12:00');if(h.cell.raw)h.cell.styles.fillColor=rgb(Z.bg);else if(j===t)h.cell.styles.fillColor=[253,231,234];else if(d.getDay()%6===0)h.cell.styles.fillColor=[246,244,244]}}});
+      doc.setFontSize(8);doc.setTextColor(95,90,91);doc.text('Ville de Schiltigheim · Secteur Est · édité le '+new Date().toLocaleDateString('fr-FR'),M,203)});
+    return {doc,nom:'Planning-manifestations-'+(st.toutes?'Secteur-Est':Z0(st.z))+'-'+lun+'.pdf'}}
+  const Z0=z=>z==='aar'?'Complexe-Aar':'Nelson-Mandela';
+  if(!document.getElementById('mxg-css')){const s=document.createElement('style');s.id='mxg-css';s.textContent=`
+.mxg{display:flex;flex-direction:column;gap:10px}.mxg button{font-family:inherit;cursor:pointer}
+.mxg-z{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#efeaea;border-radius:16px}.mxg-z button{min-height:48px;border:none;border-radius:12px;background:transparent;font-weight:800;font-size:.98rem;color:#5f5a5b}
+.mxg-z button[aria-selected=true]{background:#fff;color:var(--zc);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mxg-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.mxg-sem button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 4px;border:1px solid #e4dddd;background:#fff;border-radius:12px;color:#2b2a2a;min-height:0}
+.mxg-sem small{font-size:.7rem;color:#5f5a5b;font-weight:700}.mxg-sem b{font-size:1.05rem}.mxg-sem i{font-style:normal;font-size:.5rem;letter-spacing:1px;color:var(--zc);height:9px;line-height:9px}
+.mxg-sem button.auj{border-color:#d42c40}.mxg-sem button.sel{background:var(--zc);border-color:var(--zc);color:#fff}.mxg-sem button.sel small,.mxg-sem button.sel i{color:#fff}
+.mxg-nav{display:flex;align-items:center;gap:8px}.mxg-nav>button{min-width:46px;min-height:46px;border-radius:14px;border:1px solid #e4dddd;background:#fff;font:700 1.5rem/1 system-ui,sans-serif;color:#2b2a2a;padding:0}
+.mxg-t{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px}.mxg-t b{font-size:1.1rem}.mxg-t small{color:#5f5a5b;font-size:.82rem}.mxg-auj{border:none;background:none;padding:0;min-height:0;color:#d42c40;text-decoration:underline;font:inherit}
+.mxg-l{display:flex;flex-direction:column;gap:6px}.mxg-g{margin:8px 2px 0;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5f5a5b}.mxg-r{display:grid;grid-template-columns:minmax(96px,30%) minmax(0,1fr);gap:10px;align-items:start;background:#fff;border:1px solid #e4dddd;border-radius:16px;padding:10px 12px}
+.mxg-r.vide{background:#faf8f8;align-items:center}.mxg-s{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.86rem;line-height:1.2;color:#2b2a2a}.mxg-s svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mxg-r.vide .mxg-s{flex-direction:row;align-items:center;color:#5f5a5b}.mxg-e{display:flex;flex-direction:column;gap:5px;min-width:0}.mxg-libre{color:#8a8585;font-size:.9rem}
+.mxg-b{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:1px;text-align:left!important;border:none;background:var(--zb);border-radius:10px;padding:7px 10px;color:#2b2a2a;width:100%;min-height:0;font:inherit}
+.mxg-b .mxg-h{font-size:.8rem;font-weight:700;color:var(--zc)}.mxg-b b{font-size:.95rem;line-height:1.2;overflow-wrap:break-word;hyphens:auto}.mxg-b small{font-size:.78rem;color:#5f5a5b}div.mxg-b{cursor:default}
+.mxg-pdf{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:14px;border:1px solid #e4dddd;background:#fff;font-weight:700;font-size:.95rem;padding:0 14px;color:#2b2a2a}
+.mxg-pdf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}`;document.head.appendChild(s)}
+  return {html,pdf,lundi,add,auj,ZONES,ESP,espDe,zoneDe,zoneDuSite};
 })();
 /* ===== Manifestations : tableau, import (GMA, plannings), diffusion (impression, télé, clé USB, texte) ===== */
 I.tv=I.tv||'<rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/>';
@@ -3455,7 +3485,9 @@ const mxH=m=>[m.heureDebut,m.heureFin].filter(Boolean).join(' – ');
 const mxNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const mxLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 function mxCol(c){c=String(c||'');const m=c.match(/var\((--[^)]+)\)/);if(m){const v=getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim();return v||'#5f5a5b'}return c||'#5f5a5b'}
-function mxLieu(m){const x=siteOf(m.site);return [x?.court,m.lieu].filter(Boolean).join(' · ')}
+function mxLieu(m){const e=MXG.espDe(m);if(e)return e.nom;const x=siteOf(m.site);return [x?.court,m.lieu].filter(Boolean).join(' · ')}
+function mxEspDe(t){const n=' '+mxNorm(t)+' ';const K=[['aar-synth',/synth/],['aar-herbe',/ herbe /],['cecifoot',/cecifoot/],['dojo',/ dojo /],['escalade',/escalade/],['tt',/tennis de table| ping /],['danse',/ danse /],['omni-a',/omni a /],['omni-b',/omni b /],['weller',/weller/],['clubhouse-canal',/club ?house/],['hall',/ hall /],['reunion',/salle de reunion/],['canal',/ canal /]];const k=K.find(([,r])=>r.test(n));return k?k[0]:''}
+function mxEspOpt(v){return MXG.ZONES.map(z=>[[z.nom,x=>x.z===z.id&&!x.g],[z.nom+' · convivialité',x=>x.z===z.id&&x.g==='conv']].map(([lab,f])=>`<optgroup label="${esc(lab)}">${MXG.ESP.filter(f).map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.nom)}</option>`).join('')}</optgroup>`).join('')).join('')}
 
 /* ---------- tableau visuel ---------- */
 function mxVal(l,T){const pu=l.pu!=null&&l.pu!==''?Number(l.pu):mxTarif(l.t,l.nom,T);if(pu==null||isNaN(pu))return null;
@@ -3466,13 +3498,13 @@ function mxCarte(m){const x=siteOf(m.site),n=(m.moyens||[]).length,T=mxTotaux(m,
     <span class="mx-ch num"><b>${esc(m.heureDebut||'Journée')}</b>${m.heureFin?`<small>${esc(m.heureFin)}</small>`:''}</span>
     <span class="mx-cb"><b>${esc(m.titre||'')}</b><small><i class="mx-dot" style="background:${x?.c}"></i>${esc([mxLieu(m),m.organisateur].filter(Boolean).join(' · '))}${multi?' · jusqu\'au '+esc(fr(m.dateFin).slice(0,5)):''}</small></span>
     <span class="mx-cd ${n?'ok':''}">${n?(T.tot?esc(euro(T.tot)):n+' besoin'+(n>1?'s':'')):'Dossier à remplir'}</span></button>`}
-function mxSitesG(){return SITES.map(x=>({id:x.id,nom:x.court,c:mxCol(x.c)}))}
-function renderEvents(){mxChargerTarifs();S.mxLun=S.mxLun||MXG.lundi();
+function mxEtat(){if(!S.mxSt){const z=MXG.zoneDuSite(SITES[0]?.id)||'mandela';S.mxSt={z:MXG.ZONES.some(x=>x.id===z)?z:'mandela',j:MXG.auj()}}return S.mxSt}
+function renderEvents(){mxChargerTarifs();
   return `<div class="sechead"><h2>Manifestations</h2></div>
   <div class="mx-big">${S.canWrite?`<button type="button" class="go mx-ph" data-mxphoto="1">${ic('camera')}<span>Photo ou PDF des matchs</span></button><button type="button" data-newm="1">${ic('plus')}<span>Ajouter à la main</span></button>`:''}<button type="button" data-mxbilan="1">${ic('euro')}<span>Bilan des clubs</span></button></div>
-  ${MXG.html(S.manifs,mxSitesG(),S.mxLun,{ouvrir:true,pdf:true})}
+  ${MXG.html(S.manifs,mxEtat(),{ouvrir:true,pdf:true})}
   <div class="mx-pied"><button type="button" class="link" data-mxdiff="1">${ic('tv')}Afficher sur la télé</button></div>`}
-async function mxGrillePdf(){try{await needLib('pdf')}catch(e){toast('Connexion nécessaire pour préparer le PDF.');return}const {doc,nom}=MXG.pdf(S.manifs,mxSitesG(),S.mxLun,LOGO_BLANC_MC);if(!(await saveFile(nom,doc.output('blob'))))try{doc.save(nom)}catch(_){}}
+async function mxGrillePdf(){try{await needLib('pdf')}catch(e){toast('Connexion nécessaire pour préparer le PDF.');return}const {doc,nom}=MXG.pdf(S.manifs,mxEtat(),LOGO_BLANC_MC);if(!(await saveFile(nom,doc.output('blob'))))try{doc.save(nom)}catch(_){}}
 
 /* ---------- tarifs (valorisation des avantages en nature) ---------- */
 const MX_TYPES={mat:{n:'Matériel prêté',u:'€ / unité',ex:['Barrières','Tables','Chaises','Podium','Sonorisation','Barnum','Grilles d\'exposition','Bancs']},
@@ -3527,20 +3559,20 @@ async function mxBilanPdf(){const y=S.mxAn,B=mxBilanData(y);try{await needLib('p
 /* ---------- fiche : la manifestation et son dossier ---------- */
 function openManif(id){mxChargerTarifs();
   const m=id?S.manifs.find(x=>x.id===id):null;if(id&&!m)return;
-  const d=m?{...m,moyens:(m.moyens||[]).map(l=>({...l}))}:{site:SITES[0]?.id,date:today(),statut:'prevue',moyens:[]};
+  const st0=mxEtat();const d=m?{...m,moyens:(m.moyens||[]).map(l=>({...l}))}:{salle:MXG.ESP.find(x=>x.z===st0.z)?.id,site:MXG.ESP.find(x=>x.z===st0.z)?.site,date:st0.j>=today()?st0.j:today(),statut:'prevue',moyens:[]};
   S.drawer={kind:'manif',id:m?.id||null,isNew:!m,data:d};const ro=!S.canWrite,dis=ro?'disabled':'';
   const body=`<div class="grid2">
       <label class="f full">Manifestation ou match<input id="m-titre" name="titre" value="${esc(d.titre||'')}" placeholder="Ex. FCS – AS Hoenheim" ${dis}></label>
       <label class="f full">Club ou organisateur<input id="m-org" name="organisateur" value="${esc(d.organisateur||'')}" list="mx-clubs" ${dis}><datalist id="mx-clubs">${[...new Set(S.manifs.map(x=>(x.organisateur||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
       <label class="f">Date<input type="date" id="m-date" name="date" value="${esc(d.date||'')}" ${dis}></label>
-      <label class="f">Site<select id="m-site" name="site" ${dis}>${opt(SITES.map(s=>[s.id,s.court]),d.site)}</select></label>
+      <label class="f">Salle ou terrain<select id="m-salle" name="salle" ${dis}>${MXG.espDe(d)?'':'<option value="">À préciser</option>'}${mxEspOpt(MXG.espDe(d)?.id)}</select></label>
       <label class="f">Début<input type="time" id="m-hd" name="heureDebut" value="${esc(d.heureDebut||'')}" ${dis}></label>
       <label class="f">Fin<input type="time" id="m-hf" name="heureFin" value="${esc(d.heureFin||'')}" ${dis}></label>
-      <label class="f full">Lieu précis <span class="small muted" style="font-weight:400">(facultatif)</span><input id="m-lieu" name="lieu" value="${esc(d.lieu||'')}" placeholder="Ex. Gymnase A, terrain synthétique" ${dis}></label></div>
+</div>
     <div id="mx-dos">${mxDosHTML(d,ro)}</div>
     ${m?`<label class="f full mx-chk"><input type="checkbox" id="m-annul" ${d.statut==='annulee'?'checked':''} ${dis}><span>Manifestation annulée</span></label>`:''}`;
   const foot=ro?'':`<span id="delZone">${m?`<button type="button" class="danger" data-del="manif">Supprimer</button>`:''}</span><button type="button" class="primary" data-save="manif">${m?'Enregistrer':'Créer'}</button>`;
-  shell({icon:`<span class="mt" style="--dc:${siteOf(d.site).c}">${ic('cal')}</span>`,kicker:'Manifestation',title:m?m.titre:'Nouvelle manifestation',body,foot});
+  shell({icon:`<span class="mt" style="--dc:${siteOf(d.site)?.c||'var(--brand)'}">${ic('cal')}</span>`,kicker:'Manifestation',title:m?m.titre:'Nouvelle manifestation',body,foot});
 }
 function mxDosHTML(d,ro){const T=mxTotaux(d,S.mxTarifs);
   return `<section class="sec mx-dos"><h4>Le dossier : ce que la Ville met à disposition</h4>
@@ -3556,7 +3588,8 @@ function mxDosMaj(){const d=S.drawer?.data;if(d&&$('mx-dos'))$('mx-dos').innerHT
 async function saveManif(){
   if(S.busy)return;const f=readForm();if(!f.titre.trim()){toast('Donnez un nom à la manifestation.');return}if(!f.date){toast('Indiquez la date.');return}
   const mo=(S.drawer.data.moyens||[]).filter(l=>l.nom).map(l=>({t:l.t,nom:l.nom,qte:l.qte===''||l.qte==null?null:Number(l.qte),h:l.h===''||l.h==null?null:Number(l.h)}));
-  const data={titre:f.titre.trim(),organisateur:f.organisateur.trim(),site:f.site,date:f.date,heureDebut:f.heureDebut,heureFin:f.heureFin,lieu:(f.lieu||'').trim(),moyens:mo,
+  const es=MXG.ESP.find(x=>x.id===f.salle);if(!es&&!S.drawer.data.site){toast('Choisissez la salle ou le terrain.');return}
+  const data={titre:f.titre.trim(),organisateur:f.organisateur.trim(),salle:es?es.id:(S.drawer.data.salle||''),site:es?es.site:S.drawer.data.site,date:f.date,heureDebut:f.heureDebut,heureFin:f.heureFin,moyens:mo,
     statut:$('m-annul')?.checked?'annulee':(S.drawer.data.statut==='annulee'?'prevue':(S.drawer.data.statut||'prevue')),majLe:new Date().toISOString(),majPar:S.myId};
   S.busy=true;try{if(S.drawer.isNew)await S.db.collection('manifestations').add({...data,besoins:[],creeLe:new Date().toISOString(),creePar:S.myId});else await S.db.collection('manifestations').doc(S.drawer.id).update(data);
     toast('Manifestation enregistrée');closeOverlay();render()}catch(e){toast(errMsg(e))}finally{S.busy=false}
@@ -3617,10 +3650,10 @@ async function mxPdfTexte(file,prog){await loadScript(MX_OCR.pdf);pdfjsLib.Globa
     const tx=Object.keys(lignes).map(Number).sort((a,b)=>b-a).map(y=>lignes[y].sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join(' ')).join('\n');
     if(tx.replace(/\s/g,'').length>20)t+=tx+'\n';else{const v=pg.getViewport({scale:2.2});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;C.push(await mxImageCanvas(c.toDataURL('image/png')))}}
   if(C.length)t+=await mxOcr(C,prog);return t}
-function openMxPhoto(){S.mxPh={etat:'choix',L:[],txt:'',club:'',site:S.mxSite||SITES[0]?.id};S.drawer={kind:'mxphoto',id:null};mxPhRender()}
+function openMxPhoto(){const st=mxEtat();S.mxPh={etat:'choix',L:[],txt:'',club:'',salle:MXG.ESP.find(x=>x.z===st.z)?.id};S.drawer={kind:'mxphoto',id:null};mxPhRender()}
 function mxPhRender(){const P=S.mxPh;const n=P.L.filter(o=>o.pris&&o.titre&&o.date).length;
   const haut=`<div class="grid2"><label class="f">Club<input id="mx-club" value="${esc(P.club)}" list="mx-clubs2" placeholder="Ex. FC Schiltigheim"><datalist id="mx-clubs2">${[...new Set(S.manifs.map(x=>(x.organisateur||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
-    <label class="f">Site<select id="mx-psite">${opt(SITES.map(s=>[s.id,s.court]),P.site)}</select></label></div>`;
+    <label class="f">Salle ou terrain<select id="mx-psite">${mxEspOpt(P.salle)}</select></label></div>`;
   let body;
   if(P.etat==='choix')body=`${haut}<label class="mx-drop"><input type="file" id="mx-photo" accept="image/*,application/pdf" hidden>${ic('camera')}<b>Prendre ou choisir une photo, ou un PDF</b><small>L'affiche des matchs, une capture des réseaux sociaux, un calendrier</small></label>
     <label class="f full">Ou collez le texte de la publication (le plus fiable)<textarea id="mx-coll" rows="4" placeholder="Samedi 19 décembre&#10;10h00 U11 FCS – Racing&#10;15h00 R2 FCS – Hoenheim"></textarea></label>
@@ -3636,22 +3669,22 @@ function mxPhRender(){const P=S.mxPh;const n=P.L.filter(o=>o.pris&&o.titre&&o.da
     <details class="mx-txt"><summary>Voir le texte lu</summary><textarea id="mx-ptxt" rows="8">${esc(P.txt)}</textarea><button type="button" data-mxprelire="1">Relire ce texte</button></details>`;
   const foot=P.etat==='fini'?`<button type="button" data-mxpautre="1">Autre photo</button><button type="button" class="primary" data-mxpgo="1" ${n?'':'disabled'}>Ajouter ${n} match${n>1?'s':''}</button>`:'';
   shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('camera')}</span>`,kicker:'Manifestations',title:'Ajouter des matchs',body,foot});
-  $('mx-club')?.addEventListener('input',e=>P.club=e.target.value);$('mx-psite')?.addEventListener('change',e=>{P.site=e.target.value;P.siteChoisi=true});
+  $('mx-club')?.addEventListener('input',e=>P.club=e.target.value);$('mx-psite')?.addEventListener('change',e=>{P.salle=e.target.value;P.siteChoisi=true});
   $('mx-photo')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)mxPhLire(f)});}
 async function mxPhLire(f){const P=S.mxPh;P.etat='lecture';P.nom=f.name||'';P.pc=0;mxPhRender();
   const prog=pc=>{if(S.mxPh!==P||P.etat!=='lecture')return;P.pc=pc;const b=$('overlay').querySelector('.mx-lect');if(b){b.querySelector('i').style.width=Math.max(3,pc)+'%';b.querySelector('small').textContent=pc+' %'}};
   try{let t;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))t=await mxPdfTexte(f,prog);
     else{const u=URL.createObjectURL(f);try{t=await mxOcr([await mxImageCanvas(u)],prog)}finally{URL.revokeObjectURL(u)}}
-    if(S.mxPh!==P)return;P.txt=t;P.L=mxParse(t);if(!P.siteChoisi){const st=mxSiteDe(t);if(st)P.site=st}P.etat='fini';mxPhRender()}
+    if(S.mxPh!==P)return;P.txt=t;P.L=mxParse(t);if(!P.siteChoisi){const es=mxEspDe(t);if(es)P.salle=es}P.etat='fini';mxPhRender()}
   catch(e){if(S.mxPh!==P)return;P.etat='choix';mxPhRender();toast(navigator.onLine?'Cette image ne peut pas être lue. Essayez une photo plus nette.':'Connexion nécessaire la première fois pour lire les photos.')}}
 async function mxPhGo(){const P=S.mxPh;const L=P.L.filter(o=>o.pris&&o.titre.trim()&&o.date);if(!L.length||S.busy)return;S.busy=true;const now=new Date().toISOString();let n=0;
   try{for(const o of L){if(S.manifs.some(m=>m.date===o.date&&mxNorm(m.titre)===mxNorm(o.titre)))continue;
-      await S.db.collection('manifestations').add({titre:o.titre.trim(),organisateur:(P.club||'').trim(),site:P.site,date:o.date,heureDebut:o.heureDebut||'',heureFin:o.heureFin||'',lieu:'',statut:'prevue',moyens:[],besoins:[],source:'photo',creeLe:now,creePar:S.myId,majLe:now,majPar:S.myId});n++}
+      await S.db.collection('manifestations').add({titre:o.titre.trim(),organisateur:(P.club||'').trim(),salle:P.salle,site:MXG.ESP.find(x=>x.id===P.salle)?.site||SITES[0]?.id,date:o.date,heureDebut:o.heureDebut||'',heureFin:o.heureFin||'',lieu:'',statut:'prevue',moyens:[],besoins:[],source:'photo',creeLe:now,creePar:S.myId,majLe:now,majPar:S.myId});n++}
     toast(n?n+' match'+(n>1?'s ajoutés':' ajouté')+' au tableau':'Ces matchs sont déjà dans le tableau');closeOverlay();S.mFilter='avenir';render()}catch(e){toast(errMsg(e))}finally{S.busy=false}}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||S.drawer?.kind!=='mxphoto')return;const ds=t.dataset,P=S.mxPh;
   if(ds.mxpgo){mxPhGo();return}if(ds.mxpautre){P.etat='choix';P.L=[];P.txt='';mxPhRender();return}
   if(ds.mxpplus){P.L.push({titre:'',date:P.L[P.L.length-1]?.date||'',heureDebut:'',heureFin:'',pris:true});mxPhRender();return}
-  if(ds.mxpcoll){const v=$('mx-coll')?.value||'';if(!v.trim()){toast('Collez d\'abord le texte de la publication.');return}P.txt=v;P.L=mxParse(v);if(!P.siteChoisi){const st=mxSiteDe(v);if(st)P.site=st}P.etat='fini';mxPhRender();return}
+  if(ds.mxpcoll){const v=$('mx-coll')?.value||'';if(!v.trim()){toast('Collez d\'abord le texte de la publication.');return}P.txt=v;P.L=mxParse(v);if(!P.siteChoisi){const es=mxEspDe(v);if(es)P.salle=es}P.etat='fini';mxPhRender();return}
   if(ds.mxprelire){P.txt=$('mx-ptxt').value;P.L=mxParse(P.txt);mxPhRender();return}});
 document.addEventListener('input',e=>{const t=e.target;if(S.drawer?.kind!=='mxphoto'||t.dataset?.mxpf===undefined)return;const o=S.mxPh.L[+t.dataset.k];if(o)o[t.dataset.mxpf]=t.value;
   const n=S.mxPh.L.filter(o=>o.pris&&o.titre&&o.date).length;const b=$('overlay').querySelector('[data-mxpgo]');if(b){b.disabled=!n;b.textContent='Ajouter '+n+' match'+(n>1?'s':'')}});
@@ -3780,7 +3813,8 @@ function mxTvStop(){const st=mxTvEtat;if(!st)return;mxTvEtat=null;clearTimeout(s
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
   if(ds.mxphoto){openMxPhoto();return}
-  if(ds.mxgsem!==undefined){S.mxLun=+ds.mxgsem?MXG.add(S.mxLun,+ds.mxgsem):MXG.lundi();render();return}
+  if(ds.mxgz){mxEtat().z=ds.mxgz;render();return}if(ds.mxgjour){mxEtat().j=ds.mxgjour;render();return}
+  if(ds.mxgj!==undefined){const st=mxEtat();st.j=+ds.mxgj?MXG.add(st.j,+ds.mxgj):MXG.auj();render();return}
   if(ds.mxgpdf){mxGrillePdf();return}
   if(ds.mxbilan){openMxBilan();return}if(ds.mxan){S.mxAn=+ds.mxan;openMxBilan();return}if(ds.mxbilanpdf){mxBilanPdf();return}
   if(ds.mxtarifs){openMxTarifs();return}if(ds.mxtarok){mxTarifsOk();return}
