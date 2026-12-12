@@ -3400,7 +3400,6 @@ I.prt=I.prt||'<path d="M7 8V3.5h10V8M7 17H4.5V9.5h15V17H17"/><rect x="7" y="14" 
 I.usb=I.usb||'<rect x="8" y="9" width="8" height="12" rx="1.5"/><path d="M9.5 9V3.5h5V9M11 6h.01M13 6h.01"/>';
 I.shr=I.shr||'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>';
 I.grid=I.grid||'<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>';
-['Convention ou demande de mise à disposition reçue',"Attestation d'assurance reçue"].reverse().forEach(t=>{if(!CHECK_DEFAUT.includes(t))CHECK_DEFAUT.unshift(t)});
 const MX_CAT=[['competition','Compétition'],['tournoi','Tournoi'],['manifestation','Manifestation'],['scolaire','Scolaire'],['reunion','Réunion, AG'],['autre','Autre']];
 const mxCat=id=>(MX_CAT.find(c=>c[0]===id)||[0,''])[1];
 const MX_JL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -3414,150 +3413,130 @@ const mxLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStor
 function mxCol(c){c=String(c||'');const m=c.match(/var\((--[^)]+)\)/);if(m){const v=getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim();return v||'#5f5a5b'}return c||'#5f5a5b'}
 function mxLieu(m){const x=siteOf(m.site);return [x?.court,m.lieu].filter(Boolean).join(' · ')}
 
-/* ---------- liste et tableau ---------- */
-function mxListe(){const t=today();let L=S.manifs.filter(m=>!S.mxSite||m.site===S.mxSite);
-  return S.mFilter==='avenir'?L.filter(m=>mxFin(m)>=t).sort((a,b)=>(a.date+(a.heureDebut||'')).localeCompare(b.date+(b.heureDebut||''))):L.filter(m=>mxFin(m)<t).sort((a,b)=>(b.date+(b.heureDebut||'')).localeCompare(a.date+(a.heureDebut||'')))}
-function mxEtat(m){const b=m.besoins||[];const f=b.filter(c=>c.fait).length;const pct=b.length?Math.round(f/b.length*100):0;
-  return {f,n:b.length,pct,pill:m.statut==='annulee'?'<span class="pill p-refusee">Annulée</span>':m.statut==='terminee'?'<span class="pill p-terminee">Terminée</span>':(pct===100?'<span class="pill p-terminee">Prête</span>':'<span class="pill p-planifiee">À préparer</span>')}}
-function mxTableau(L){
-  return `<div class="card tablewrap mx-tab"><table><thead><tr><th>Date</th><th>Manifestation</th><th>Horaires</th><th>Site</th><th>Organisateur</th><th class="r">Public</th><th>Préparation</th><th class="c">Docs</th></tr></thead><tbody>
-  ${L.map(m=>{const x=siteOf(m.site),e=mxEtat(m);return `<tr data-mxopen="${esc(m.id)}" tabindex="0">
-    <td class="num nw">${esc(fr(m.date).slice(0,5))}${m.dateFin&&m.dateFin>m.date?' → '+esc(fr(m.dateFin).slice(0,5)):''}<small>${esc(mxJour(m.date).split(' ')[0])}</small></td>
-    <td class="mx-tt"><b>${esc(m.titre||'')}</b>${m.categorie?`<small>${esc(mxCat(m.categorie))}</small>`:''}</td>
-    <td class="num nw">${esc(mxH(m)||'—')}</td>
-    <td><span class="mx-site"><i style="background:${x?.c}"></i>${esc(x?.court||'')}</span>${m.lieu?`<small>${esc(m.lieu)}</small>`:''}</td>
-    <td>${esc(m.organisateur||'')}</td><td class="r num">${m.public??''}</td>
-    <td class="nw">${e.pill} <span class="small muted num">${e.f}/${e.n}</span></td><td class="c num">${(m.pdfs||[]).length||''}</td></tr>`}).join('')}</tbody></table></div>`}
-function renderEvents(){
-  if(!S.mxVue)S.mxVue=mxLs('mx-vue')||'cartes';const L=mxListe();
-  const sites=SITES.length>1?`<select class="mx-sel" data-mxsite="1" aria-label="Site"><option value="">Tous les sites</option>${SITES.map(x=>`<option value="${esc(x.id)}" ${S.mxSite===x.id?'selected':''}>${esc(x.court)}</option>`).join('')}</select>`:'';
-  return `<div class="sechead"><h2>Manifestations</h2><div class="mx-acts">${S.canWrite?`<button type="button" class="go" data-newm="1">${ic('plus')}Nouvelle</button><button type="button" data-mximp="1">${ic('imp')}Importer</button>`:''}<button type="button" data-mxdiff="1">${ic('tv')}Diffuser</button></div></div>
-  <div class="mx-bar"><div class="seg" role="group" aria-label="Période"><button type="button" data-mf="avenir" aria-pressed="${S.mFilter==='avenir'}">À venir</button><button type="button" data-mf="passees" aria-pressed="${S.mFilter==='passees'}">Passées</button></div>
-    <div class="seg" role="group" aria-label="Affichage"><button type="button" data-mxvue="cartes" aria-pressed="${S.mxVue==='cartes'}">Cartes</button><button type="button" data-mxvue="tableau" aria-pressed="${S.mxVue==='tableau'}">Tableau</button></div>${sites}</div>
-  ${L.length?(S.mxVue==='tableau'?mxTableau(L):`<div class="items">${L.map(evItem).join('')}</div>`):`<div class="card empty">${ic('cal')}<span>${S.mFilter==='avenir'?'Aucune manifestation prévue. Créez-la, ou importez un planning (export GMA, fichier Excel). Chaque manifestation a son dossier : documents et liste de préparation à cocher.':'Aucune manifestation passée.'}</span></div>`}`;
-}
+/* ---------- tableau visuel ---------- */
+function mxVal(l,T){const pu=l.pu!=null&&l.pu!==''?Number(l.pu):mxTarif(l.t,l.nom,T);if(pu==null||isNaN(pu))return null;
+  return l.t==='mat'?(Number(l.qte)||0)*pu:l.t==='loc'?(Number(l.h)||0)*pu:(Number(l.qte)||0)*(Number(l.h)||0)*pu}
+function mxTotaux(m,T){const o={mat:0,loc:0,pers:0,h:0,manque:false};for(const l of m.moyens||[]){const v=mxVal(l,T);if(v==null)o.manque=true;else o[l.t]+=v;if(l.t==='pers')o.h+=(Number(l.qte)||0)*(Number(l.h)||0)}o.tot=o.mat+o.loc+o.pers;return o}
+function mxCarte(m){const x=siteOf(m.site),n=(m.moyens||[]).length,T=mxTotaux(m,S.mxTarifs);const multi=m.dateFin&&m.dateFin>m.date;
+  return `<button type="button" class="card mx-c" style="--sc:${x?.c}" data-openm="${esc(m.id)}">
+    <span class="mx-ch num"><b>${esc(m.heureDebut||'Journée')}</b>${m.heureFin?`<small>${esc(m.heureFin)}</small>`:''}</span>
+    <span class="mx-cb"><b>${esc(m.titre||'')}</b><small><i class="mx-dot" style="background:${x?.c}"></i>${esc([mxLieu(m),m.organisateur].filter(Boolean).join(' · '))}${multi?' · jusqu\'au '+esc(fr(m.dateFin).slice(0,5)):''}</small></span>
+    <span class="mx-cd ${n?'ok':''}">${n?(T.tot?esc(euro(T.tot)):n+' besoin'+(n>1?'s':'')):'Dossier à remplir'}</span></button>`}
+function renderEvents(){mxChargerTarifs();const t=today();const pas=S.mFilter==='passees';
+  const L=S.manifs.filter(m=>m.statut!=='annulee'&&(pas?mxFin(m)<t:mxFin(m)>=t)).sort((a,b)=>(a.date+(a.heureDebut||'')).localeCompare(b.date+(b.heureDebut||''))*(pas?-1:1));
+  const J={};L.forEach(m=>{(J[m.date]=J[m.date]||[]).push(m)});
+  return `<div class="sechead"><h2>Manifestations</h2></div>
+  <div class="mx-big">${S.canWrite?`<button type="button" class="go" data-newm="1">${ic('plus')}<span>Ajouter</span></button>`:''}<button type="button" data-mxbilan="1">${ic('euro')}<span>Bilan des clubs</span></button></div>
+  <p class="mx-astuce">📷 Envoyez à Claude la photo ou le PDF des matchs : ils s'ajoutent ici tout seuls. Touchez ensuite une manifestation pour remplir son dossier.</p>
+  ${Object.keys(J).length?Object.entries(J).map(([j,M])=>`<section class="mx-j"><h3 class="${j===t?'auj':''}">${esc(mxJour(j))}${j===t?' · aujourd\'hui':''}</h3>${M.map(mxCarte).join('')}</section>`).join('')
+    :`<div class="card empty">${ic('cal')}<span>${pas?'Aucune manifestation passée.':'Aucune manifestation à venir. Touchez « Ajouter », ou envoyez la photo des matchs à Claude.'}</span></div>`}
+  <div class="mx-pied"><button type="button" class="link" data-mf="${pas?'avenir':'passees'}">${pas?'Voir les manifestations à venir':'Voir les manifestations passées'}</button><button type="button" class="link" data-mxdiff="1">${ic('tv')}Afficher sur la télé ou imprimer</button></div>`}
 
-/* ---------- fiche ---------- */
-function openManif(id){
+/* ---------- tarifs (valorisation des avantages en nature) ---------- */
+const MX_TYPES={mat:{n:'Matériel prêté',u:'€ / unité',ex:['Barrières','Tables','Chaises','Podium','Sonorisation','Barnum','Grilles d\'exposition','Bancs']},
+  loc:{n:'Locaux et terrains',u:'€ / heure',ex:['Gymnase','Dojo','Terrain synthétique','Terrain d\'honneur','Salle de réunion','Vestiaires']},
+  pers:{n:'Personnel de la Ville',u:'€ / heure',ex:['Agent d\'entretien','Gardien','Agent technique']}};
+function mxChargerTarifs(){if(S.mxTarifsVu||!S.db)return;S.mxTarifsVu=true;try{S.db.collection('reglages').doc('tarifs').onSnapshot(d=>{S.mxTarifs=d.exists?{...d.data()}:{};if(S.view==='evenements'&&!$('overlay').innerHTML)render()},()=>{})}catch(e){}}
+function mxTarif(t,nom,T){T=T||S.mxTarifs||{};const v=(T[t]||{})[mxNorm(nom)];return v==null||v===''?null:Number(v)}
+function mxNoms(t){const T=(S.mxTarifs||{}).noms||{};return [...new Set([...MX_TYPES[t].ex,...((T[t])||[])])]}
+function openMxTarifs(){const T=S.mxTarifs||{};S.drawer={kind:'mxtarifs',id:null};
+  const body=`<p style="margin:0">Indiquez la valeur de chaque élément, par exemple d'après la délibération des tarifs de la Ville. Elle sert à calculer les avantages en nature de chaque club. Laissez vide ce que vous ne connaissez pas encore.</p>
+    ${Object.entries(MX_TYPES).map(([t,o])=>`<section class="sec" style="gap:8px"><h4>${o.n} <span class="small muted" style="font-weight:400;text-transform:none;letter-spacing:0">(${o.u})</span></h4>
+      ${mxNoms(t).map(nm=>`<label class="mx-tl"><span>${esc(nm)}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-mxtar="${t}" data-nom="${esc(nm)}" value="${esc((T[t]||{})[mxNorm(nm)]??'')}" placeholder="—"></label>`).join('')}</section>`).join('')}`;
+  shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('euro')}</span>`,kicker:'Manifestations',title:'Tarifs de valorisation',body,foot:S.canWrite?`<span></span><button type="button" class="primary" data-mxtarok="1">Enregistrer</button>`:''})}
+async function mxTarifsOk(){const T={...(S.mxTarifs||{})};for(const t of Object.keys(MX_TYPES))T[t]={...(T[t]||{})};
+  document.querySelectorAll('[data-mxtar]').forEach(i=>{const k=mxNorm(i.dataset.nom);if(i.value==='')delete T[i.dataset.mxtar][k];else T[i.dataset.mxtar][k]=Number(i.value)});
+  try{await S.db.collection('reglages').doc('tarifs').set(T);S.mxTarifs=T;toast('Tarifs enregistrés');openMxBilan()}catch(e){toast(errMsg(e))}}
+
+/* ---------- bilan par club ---------- */
+function mxBilanData(y){const T=S.mxTarifs;const C={};
+  for(const m of S.manifs.filter(m=>m.statut!=='annulee'&&String(m.date||'').startsWith(String(y)))){const k=(m.organisateur||'').trim()||'Sans organisateur';const c=C[mxNorm(k)]=C[mxNorm(k)]||{nom:k,n:0,mat:0,loc:0,pers:0,h:0,tot:0,manque:false,L:[]};
+    const o=mxTotaux(m,T);c.n++;c.mat+=o.mat;c.loc+=o.loc;c.pers+=o.pers;c.h+=o.h;c.tot+=o.tot;c.manque=c.manque||o.manque;c.L.push(m)}
+  return Object.values(C).sort((a,b)=>b.tot-a.tot||b.n-a.n)}
+const mxHtxt=h=>(Math.round(h*10)/10).toLocaleString('fr-FR')+' h';
+function openMxBilan(){S.mxAn=S.mxAn||new Date().getFullYear();S.drawer={kind:'mxbilan',id:null};const y=S.mxAn,B=mxBilanData(y);
+  const tot=B.reduce((a,c)=>({tot:a.tot+c.tot,h:a.h+c.h,n:a.n+c.n}),{tot:0,h:0,n:0});const manque=B.some(c=>c.manque);
+  const body=`<div class="seg" role="group" aria-label="Année">${[y-1,y,y+1].map(k=>`<button type="button" data-mxan="${k}" aria-pressed="${k===y}">${k}</button>`).join('')}</div>
+    <div class="kpis"><div class="card kpi"><b class="num">${esc(euro(tot.tot))}</b><span>avantages en nature ${y}</span></div><div class="card kpi"><b class="num">${esc(mxHtxt(tot.h))}</b><span>de main-d'œuvre</span></div><div class="card kpi"><b class="num">${tot.n}</b><span>manifestations</span></div></div>
+    ${manque?`<p class="small" style="margin:0;color:var(--bad)">Certains éléments n'ont pas encore de tarif : leur valeur n'est pas comptée. <button type="button" class="link" data-mxtarifs="1">Compléter les tarifs</button></p>`:''}
+    ${B.length?`<div class="items">${B.map(c=>`<details class="card mx-bc"><summary><b>${esc(c.nom)}</b><span class="num">${esc(euro(c.tot))}</span><small>${c.n} manifestation${c.n>1?'s':''} · ${esc(mxHtxt(c.h))} d'agents</small></summary>
+      <div class="kv num" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span><b>${esc(euro(c.mat))}</b>matériel</span><span><b>${esc(euro(c.loc))}</b>locaux</span><span><b>${esc(euro(c.pers))}</b>personnel</span></div>
+      ${c.L.sort((a,b)=>a.date.localeCompare(b.date)).map(m=>`<button type="button" class="link mx-bl" data-openm="${esc(m.id)}">${esc(fr(m.date).slice(0,5))} · ${esc(m.titre)} · ${esc(euro(mxTotaux(m,S.mxTarifs).tot))}</button>`).join('')}</details>`).join('')}</div>`
+      :`<div class="card empty">${ic('euro')}<span>Aucune manifestation en ${y}.</span></div>`}
+    <button type="button" class="link" data-mxtarifs="1">${ic('edit')}Tarifs de valorisation</button>`;
+  shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('euro')}</span>`,kicker:'Avantages en nature et moyens humains',title:'Bilan des clubs '+y,body,foot:`<span></span><button type="button" class="primary" data-mxbilanpdf="1" ${B.length?'':'disabled'}>Bilan en PDF</button>`})}
+async function mxBilanPdf(){const y=S.mxAn,B=mxBilanData(y);try{await needLib('pdf')}catch(e){toast('Connexion nécessaire pour préparer le PDF.');return}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,M=12;const e=n=>(Math.round(n)||0).toLocaleString('fr-FR').replace(/[  ]/g,' ')+' EUR';const cl=s=>String(s||'').replace(/[’‘]/g,"'").replace(/[–—]/g,'-');
+  doc.setFillColor(212,44,64);doc.rect(0,0,W,30,'F');try{doc.addImage(LOGO_BLANC_MC,'PNG',M,5,20,20)}catch(_){}
+  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Avantages en nature et moyens humains '+y,M+25,14);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.text('Manifestations sur les installations du Secteur Est',M+25,21.5);
+  const tot=B.reduce((a,c)=>[a[0]+c.n,a[1]+c.mat,a[2]+c.loc,a[3]+c.h,a[4]+c.pers,a[5]+c.tot],[0,0,0,0,0,0]);
+  doc.autoTable({startY:36,margin:{left:M,right:M},head:[['Club ou organisateur','Manif.','Matériel','Locaux','Heures agents','Personnel','Total']],
+    body:B.map(c=>[cl(c.nom),c.n,e(c.mat),e(c.loc),mxHtxt(c.h),e(c.pers),{content:e(c.tot),styles:{fontStyle:'bold'}}]),
+    foot:[['Total',tot[0],e(tot[1]),e(tot[2]),mxHtxt(tot[3]),e(tot[4]),e(tot[5])]],theme:'grid',
+    styles:{fontSize:9,cellPadding:2.4,lineColor:[228,221,221],lineWidth:.2},headStyles:{fillColor:[43,42,42]},footStyles:{fillColor:[253,231,234],textColor:[43,42,42],fontStyle:'bold'},
+    columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'}}});
+  let yy=doc.lastAutoTable.finalY+8;doc.setFontSize(12);doc.setTextColor(43,42,42);doc.setFont('helvetica','bold');doc.text('Détail par manifestation',M,yy);
+  const T=S.mxTarifs;const D=[];for(const c of B)for(const m of c.L){const o=mxTotaux(m,T);D.push([fr(m.date),cl(c.nom),cl(m.titre),cl((m.moyens||[]).map(l=>l.t==='mat'?l.qte+' '+l.nom:l.t==='loc'?l.nom+' '+(l.h||0)+' h':(l.qte||0)+' x '+l.nom+' '+(l.h||0)+' h').join(', ')),e(o.tot)])}
+  doc.autoTable({startY:yy+3,margin:{left:M,right:M,bottom:16},head:[['Date','Club','Manifestation','Moyens mis à disposition','Valeur']],body:D,theme:'grid',styles:{fontSize:8.5,cellPadding:2,lineColor:[228,221,221],lineWidth:.2},headStyles:{fillColor:[43,42,42]},columnStyles:{0:{cellWidth:20},4:{halign:'right',cellWidth:22}}});
+  if(B.some(c=>c.manque)){doc.setFontSize(8.5);doc.setTextColor(150,30,45);doc.text('Certains éléments n\'ont pas de tarif renseigné : leur valeur n\'est pas comptée.',M,doc.lastAutoTable.finalY+6)}
+  const np=doc.internal.getNumberOfPages();for(let p=1;p<=np;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(95,90,91);doc.text('Ville de Schiltigheim · Secteur Est · édité le '+fr(today()),M,289);if(np>1)doc.text('Page '+p+' / '+np,W-M,289,{align:'right'})}
+  const nom='Bilan-avantages-en-nature-'+y+'.pdf';if(!(await saveFile(nom,doc.output('blob'))))try{doc.save(nom)}catch(_){}}
+
+/* ---------- fiche : la manifestation et son dossier ---------- */
+function openManif(id){mxChargerTarifs();
   const m=id?S.manifs.find(x=>x.id===id):null;if(id&&!m)return;
-  const d=m?{...m,besoins:(m.besoins||[]).map(b=>({...b}))}:{site:S.mxSite||SITES[0]?.id,date:addDays(today(),14),statut:'prevue',categorie:'competition',besoins:CHECK_DEFAUT.map(t=>({txt:t,fait:false}))};
+  const d=m?{...m,moyens:(m.moyens||[]).map(l=>({...l}))}:{site:SITES[0]?.id,date:today(),statut:'prevue',moyens:[]};
   S.drawer={kind:'manif',id:m?.id||null,isNew:!m,data:d};const ro=!S.canWrite,dis=ro?'disabled':'';
   const body=`<div class="grid2">
-      <label class="f full">Nom de la manifestation<input id="m-titre" name="titre" value="${esc(d.titre||'')}" placeholder="Ex. Tournoi régional U13" ${dis}></label>
-      <label class="f">Type<select id="m-cat" name="categorie" ${dis}><option value="">—</option>${opt(MX_CAT,d.categorie||'')}</select></label>
-      <label class="f">Site<select id="m-site" name="site" ${dis}>${opt(SITES.map(s=>[s.id,s.nom]),d.site)}</select></label>
+      <label class="f full">Manifestation ou match<input id="m-titre" name="titre" value="${esc(d.titre||'')}" placeholder="Ex. FCS – AS Hoenheim" ${dis}></label>
+      <label class="f full">Club ou organisateur<input id="m-org" name="organisateur" value="${esc(d.organisateur||'')}" list="mx-clubs" ${dis}><datalist id="mx-clubs">${[...new Set(S.manifs.map(x=>(x.organisateur||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
       <label class="f">Date<input type="date" id="m-date" name="date" value="${esc(d.date||'')}" ${dis}></label>
-      <label class="f">Jusqu'au <span class="small muted" style="font-weight:400">(sur plusieurs jours)</span><input type="date" id="m-dfin" name="dateFin" value="${esc(d.dateFin||'')}" ${dis}></label>
+      <label class="f">Site<select id="m-site" name="site" ${dis}>${opt(SITES.map(s=>[s.id,s.court]),d.site)}</select></label>
       <label class="f">Début<input type="time" id="m-hd" name="heureDebut" value="${esc(d.heureDebut||'')}" ${dis}></label>
       <label class="f">Fin<input type="time" id="m-hf" name="heureFin" value="${esc(d.heureFin||'')}" ${dis}></label>
-      <label class="f full">Lieu précis<input id="m-lieu" name="lieu" value="${esc(d.lieu||'')}" placeholder="Ex. Gymnase A, terrain synthétique" ${dis}></label>
-      <label class="f">Organisateur<input id="m-org" name="organisateur" value="${esc(d.organisateur||'')}" ${dis}></label>
-      <label class="f">Contact<input id="m-contact" name="contact" value="${esc(d.contact||'')}" placeholder="Nom et téléphone" ${dis}></label>
-      <label class="f">Public attendu<input type="number" min="0" id="m-public" name="public" value="${esc(d.public??'')}" ${dis}></label>
-      <label class="f">État<select id="m-statut" name="statut" ${dis}>${opt([['prevue','Prévue'],['terminee','Terminée'],['annulee','Annulée']],d.statut)}</select></label>
-      <label class="f full mx-chk"><input type="checkbox" id="m-diff" ${d.diffuser===false?'':'checked'} ${dis}><span>Afficher sur le planning diffusé (télé, impression, partage)</span></label>
-      <label class="f full">Besoins, lieux utilisés, remarques<textarea id="m-notes" name="notes" ${dis}>${esc(d.notes||'')}</textarea></label></div>
-    ${d.source?`<p class="small muted" style="margin:0">Importée le ${esc(fr((d.creeLe||'').slice(0,10)))}${d.source==='import'?'':' depuis '+esc(d.source)}.</p>`:''}
-    <section class="sec" style="gap:10px"><h4>Préparation et documents à réunir : cochez quand c'est prêt</h4><ul class="checks" id="mchecks">${checksHTML(d.besoins,ro)}</ul>
-      ${ro?'':`<div class="addrow"><input id="m-newcheck" placeholder="Ajouter : 40 chaises, 2 barnums, plan de sécurité…" aria-label="Nouveau besoin"><button type="button" data-addcheck="1">Ajouter</button></div>`}</section>
-    ${m?'':'<p class="small muted" style="margin:0">Après la création, vous pourrez joindre les documents (convention, assurance, arrêté, plan…) dans le dossier de la manifestation.</p>'}`;
+      <label class="f full">Lieu précis <span class="small muted" style="font-weight:400">(facultatif)</span><input id="m-lieu" name="lieu" value="${esc(d.lieu||'')}" placeholder="Ex. Gymnase A, terrain synthétique" ${dis}></label></div>
+    <div id="mx-dos">${mxDosHTML(d,ro)}</div>
+    ${m?`<label class="f full mx-chk"><input type="checkbox" id="m-annul" ${d.statut==='annulee'?'checked':''} ${dis}><span>Manifestation annulée</span></label>`:''}`;
   const foot=ro?'':`<span id="delZone">${m?`<button type="button" class="danger" data-del="manif">Supprimer</button>`:''}</span><button type="button" class="primary" data-save="manif">${m?'Enregistrer':'Créer'}</button>`;
-  shell({icon:`<span class="mt" style="--dc:${siteOf(d.site).c}">${ic('cal')}</span>`,kicker:'Manifestation'+(d.categorie?' · '+mxCat(d.categorie):''),title:m?m.titre:'Nouvelle manifestation',body,foot});
+  shell({icon:`<span class="mt" style="--dc:${siteOf(d.site).c}">${ic('cal')}</span>`,kicker:'Manifestation',title:m?m.titre:'Nouvelle manifestation',body,foot});
 }
+function mxDosHTML(d,ro){const T=mxTotaux(d,S.mxTarifs);
+  return `<section class="sec mx-dos"><h4>Le dossier : ce que la Ville met à disposition</h4>
+  ${Object.entries(MX_TYPES).map(([t,o])=>{const L=(d.moyens||[]).map((l,k)=>[l,k]).filter(([l])=>l.t===t);
+    return `<div class="mx-grp"><b>${o.n}${T[t]?` <span class="num">· ${esc(euro(T[t]))}</span>`:''}</b>
+    ${L.map(([l,k])=>`<div class="mx-ln"><span class="mx-nm">${esc(l.nom)}</span>
+      ${t!=='loc'?`<label><input type="number" min="0" inputmode="numeric" data-mxq="${k}" value="${esc(l.qte??'')}" ${ro?'disabled':''}><small>${t==='pers'?'agent(s)':'unité(s)'}</small></label>`:''}
+      ${t!=='mat'?`<label><input type="number" min="0" step="0.5" inputmode="decimal" data-mxh="${k}" value="${esc(l.h??'')}" ${ro?'disabled':''}><small>heure(s)</small></label>`:''}
+      ${ro?'':`<button type="button" class="mx-x" data-mxrm="${k}" aria-label="Retirer ${esc(l.nom)}">✕</button>`}</div>`).join('')}
+    ${ro?'':`<div class="mx-add">${mxNoms(t).filter(n=>!L.some(([l])=>l.nom===n)).map(n=>`<button type="button" data-mxadd="${t}" data-nom="${esc(n)}">+ ${esc(n)}</button>`).join('')}<button type="button" data-mxautre="${t}">+ Autre…</button></div>`}</div>`}).join('')}
+  <div class="mx-tot"><span>Valeur totale pour le club</span><b class="num">${esc(euro(T.tot))}</b>${T.h?`<small>${esc(mxHtxt(T.h))} de travail des agents</small>`:''}${T.manque?`<small style="color:var(--bad)">Des éléments n'ont pas de tarif : <button type="button" class="link" data-mxtarifs="1">compléter les tarifs</button></small>`:''}</div></section>`}
+function mxDosMaj(){const d=S.drawer?.data;if(d&&$('mx-dos'))$('mx-dos').innerHTML=mxDosHTML(d,!S.canWrite)}
 async function saveManif(){
   if(S.busy)return;const f=readForm();if(!f.titre.trim()){toast('Donnez un nom à la manifestation.');return}if(!f.date){toast('Indiquez la date.');return}
-  if(f.dateFin&&f.dateFin<f.date){toast('La date de fin est avant la date de début.');return}
-  const data={titre:f.titre.trim(),categorie:f.categorie||'',site:f.site,date:f.date,dateFin:f.dateFin&&f.dateFin>f.date?f.dateFin:'',heureDebut:f.heureDebut,heureFin:f.heureFin,lieu:(f.lieu||'').trim(),
-    organisateur:f.organisateur.trim(),contact:f.contact.trim(),public:f.public===''?null:Number(f.public),statut:f.statut,diffuser:!!$('m-diff')?.checked,
-    notes:f.notes.trim(),besoins:S.drawer.data.besoins,majLe:new Date().toISOString(),majPar:S.myId};
-  S.busy=true;try{if(S.drawer.isNew){const ref=await S.db.collection('manifestations').add({...data,creeLe:new Date().toISOString(),creePar:S.myId});toast('Manifestation créée : joignez maintenant ses documents');closeOverlay();render();if(ref?.id)setTimeout(()=>openManif(ref.id),350)}
-    else{await S.db.collection('manifestations').doc(S.drawer.id).update(data);toast('Manifestation enregistrée');closeOverlay();render()}}catch(e){toast(errMsg(e))}finally{S.busy=false}
+  const mo=(S.drawer.data.moyens||[]).filter(l=>l.nom).map(l=>({t:l.t,nom:l.nom,qte:l.qte===''||l.qte==null?null:Number(l.qte),h:l.h===''||l.h==null?null:Number(l.h)}));
+  const data={titre:f.titre.trim(),organisateur:f.organisateur.trim(),site:f.site,date:f.date,heureDebut:f.heureDebut,heureFin:f.heureFin,lieu:(f.lieu||'').trim(),moyens:mo,
+    statut:$('m-annul')?.checked?'annulee':(S.drawer.data.statut==='annulee'?'prevue':(S.drawer.data.statut||'prevue')),majLe:new Date().toISOString(),majPar:S.myId};
+  S.busy=true;try{if(S.drawer.isNew)await S.db.collection('manifestations').add({...data,besoins:[],creeLe:new Date().toISOString(),creePar:S.myId});else await S.db.collection('manifestations').doc(S.drawer.id).update(data);
+    toast('Manifestation enregistrée');closeOverlay();render()}catch(e){toast(errMsg(e))}finally{S.busy=false}
 }
-
-/* ---------- import : export GMA, Excel, CSV, tableau collé, fichier préparé par Claude ---------- */
-const MX_COLS={titre:['titre','manifestation','evenement','nom de la manifestation','intitule','objet','activite','libelle','nom','evenements','manifestations'],
-  date:['date','jour','date debut','date de debut','debut le','du','date manifestation','le'],dateFin:['date fin','date de fin','fin le','au','jusqu au'],
-  heureDebut:['heure debut','heure de debut','horaire debut','debut','de','heure','h debut','ouverture'],heureFin:['heure fin','heure de fin','horaire fin','fin','a','h fin','fermeture'],
-  horaires:['horaires','horaire','creneau','creneaux','heures','plage horaire'],site:['site','installation','equipement','equipement sportif','batiment','complexe','structure'],
-  lieu:['lieu','salle','espace','terrain','lieu precis','salles','espaces'],organisateur:['organisateur','association','club','demandeur','organisme','utilisateur','beneficiaire','structure organisatrice'],
-  contact:['contact','telephone','tel','responsable','referent','mail','email'],public:['public','public attendu','participants','nombre','effectif','spectateurs','nb personnes','nombre de personnes'],
-  categorie:['type','categorie','nature','type de manifestation'],notes:['remarques','notes','observations','commentaire','commentaires','besoins','materiel','description']};
-function mxMap(head){const H=head.map(mxNorm);const map={};const pris=new Set();
-  const pose=(k,j)=>{if(j>=0&&!pris.has(j)&&map[k]===undefined){map[k]=j;pris.add(j)}};
-  for(const [k,syn] of Object.entries(MX_COLS))pose(k,H.findIndex(h=>syn.includes(h)));
-  for(const [k,syn] of Object.entries(MX_COLS))pose(k,H.findIndex((h,j)=>!pris.has(j)&&h&&syn.some(s=>s.length>3&&(h.startsWith(s+' ')||h.endsWith(' '+s)))));
-  return map}
-function mxDate(v){if(v==null||v==='')return '';if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
-  let s=String(v).trim();if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(Number(s))*864e5);return d.toISOString().slice(0,10)}
-  let m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
-  m=s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m){let y=m[3];if(y.length===2)y='20'+y;return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
-  const n=mxNorm(s);m=n.match(/(\d{1,2})(?:er)? ([a-z]+)(?: (\d{4}))?/);if(m){const k=MX_ML.findIndex(x=>mxNorm(x).startsWith(m[2].slice(0,3)));if(k>=0){let y=m[3]?Number(m[3]):new Date().getFullYear();
-    const iso=y+'-'+String(k+1).padStart(2,'0')+'-'+m[1].padStart(2,'0');if(!m[3]&&iso<addDays(today(),-60))y++;return y+'-'+String(k+1).padStart(2,'0')+'-'+m[1].padStart(2,'0')}}
-  return ''}
-function mxHv(v){if(v instanceof Date){const d=new Date(v.getTime()+30000);return (d.getHours()||d.getMinutes())?[String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')]:[]}return mxHeures(v)}
-function mxHeures(v){const s=String(v??'').toLowerCase();const L=[...s.matchAll(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/g)].map(m=>m[1].padStart(2,'0')+':'+(m[2]||'00')).filter(h=>Number(h.slice(0,2))<24);
-  if(!L.length&&/^\d{1,2}$/.test(s.trim()))L.push(s.trim().padStart(2,'0')+':00');return L}
+/* ---------- ajout automatique : les matchs lus par Claude sur vos photos et PDF ---------- */
 function mxSiteDe(...vals){const t=' '+mxNorm(vals.join(' '))+' ';if(!t.trim())return '';const VIDE=['stade','centre','sportif','complexe','salle','gymnase','du','de','la','le','des'];
   let best='',sc=0;for(const x of SITES){for(const w of [x.id,...mxNorm(x.court+' '+x.nom).split(' ')]){if(!w||w.length<3||VIDE.includes(w))continue;if(t.includes(' '+w+' ')&&w.length>sc){best=x.id;sc=w.length}}}return best}
-function mxLignes(rows){
-  rows=rows.filter(r=>r&&r.some(c=>String(c??'').trim()));if(!rows.length)return [];
-  let hi=rows.slice(0,8).findIndex(r=>{const m=mxMap(r);return (m.date!==undefined||m.heureDebut!==undefined)&&(m.titre!==undefined||m.organisateur!==undefined)});if(hi<0)hi=0;
-  const map=mxMap(rows[hi]);const g=(r,k)=>map[k]===undefined?'':(r[map[k]]instanceof Date?r[map[k]]:String(r[map[k]]??'').trim());
-  return rows.slice(hi+1).map(r=>{const o={};for(const k of Object.keys(MX_COLS))o[k]=g(r,k);
-    const dv=o.date;o.date=mxDate(dv);o.dateFin=mxDate(o.dateFin);
-    if(!o.date&&mxDate(o.heureDebut)){o.date=mxDate(o.heureDebut);const f=mxDate(o.heureFin);if(f&&f>o.date&&!o.dateFin)o.dateFin=f}
-    const sansDate=v=>v instanceof Date?v:String(v??'').replace(/^.*?\d{2,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}/,'');
-    let H=[...mxHeures(o.horaires)];if(!H.length){const dh=mxHv(sansDate(dv));const a=mxHv(sansDate(o.heureDebut)),b=mxHv(sansDate(o.heureFin));H=[a[0]||dh[0]||'',b[0]||a[1]||dh[1]||''];}
-    o.heureDebut=H[0]||'';o.heureFin=H[1]||'';
-    const st=mxSiteDe(o.site)||mxSiteDe(o.lieu)||mxSiteDe(o.titre,o.notes);
-    if(o.site&&!mxSiteDe(o.site)&&!o.lieu)o.lieu=o.site;o.site=st;
-    const c=mxNorm(o.categorie);o.categorie=MX_CAT.find(x=>c&&(c===x[0]||mxNorm(x[1]).startsWith(c.slice(0,5))||c.startsWith(mxNorm(x[1]).slice(0,5))))?.[0]||(/match|champ|coupe|competi|rencontre/.test(mxNorm(o.titre))?'competition':/tournoi/.test(mxNorm(o.titre))?'tournoi':'');
-    o.public=String(o.public).match(/\d+/)?Number(String(o.public).match(/\d+/)[0]):null;
-    if(!o.titre)o.titre=o.organisateur?('Manifestation · '+o.organisateur):'';
-    if(o.dateFin&&o.dateFin<=o.date)o.dateFin='';
-    o.doublon=!!S.manifs.find(m=>m.date===o.date&&(!o.site||!m.site||m.site===o.site)&&mxNorm(m.titre)===mxNorm(o.titre));
-    o.ok=!!(o.date&&o.titre);o.pris=o.ok&&!o.doublon;delete o.horaires;return o}).filter(o=>o.date||o.titre)}
-function mxCsv(txt){txt=txt.replace(/^﻿/,'');const l1=txt.split(/\r?\n/)[0]||'';const sep=[['\t',(l1.match(/\t/g)||[]).length],[';',(l1.match(/;/g)||[]).length],[',',(l1.match(/,/g)||[]).length]].sort((a,b)=>b[1]-a[1])[0][0];
-  const R=[];let row=[],cell='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];
-    if(q){if(c==='"'){if(txt[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
-    else if(c==='"')q=true;else if(c===sep){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(cell);R.push(row);row=[];cell=''}else cell+=c}
-  if(cell||row.length){row.push(cell);R.push(row)}return R}
-async function mxLireFichier(file){const nom=(file.name||'').toLowerCase();
-  if(/\.(xlsx|xls|ods)$/.test(nom)){await needLib('xlsx');const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});let R=[];
-    for(const sn of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});const L=mxLignes(r);if(L.length>R.length)R=L}return R}
-  const buf=await file.arrayBuffer();let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1252').decode(buf)}
-  if(/\.json$/.test(nom)||/^\s*[\[{]/.test(txt)){let j=JSON.parse(txt);if(!Array.isArray(j))j=j.manifestations||j.lignes||[];const keys=[...new Set(j.flatMap(o=>Object.keys(o)))];return mxLignes([keys,...j.map(o=>keys.map(k=>o[k]??''))])}
-  return mxLignes(mxCsv(txt))}
-function openMxImport(){S.mxImp={L:null,nom:''};S.drawer={kind:'mximp',id:null};mxImpRender()}
-function mxImpRender(){const P=S.mxImp;const L=P.L;
-  const body=!L?`<p style="margin:0">Choisissez un fichier : l'export de <b>GMA</b> (Excel ou CSV), un tableau Excel, ou le fichier que Claude vous a préparé à partir de vos PDF et des plannings des clubs.</p>
-    <label class="mx-drop"><input type="file" id="mx-file" accept=".csv,.txt,.xlsx,.xls,.ods,.json" hidden>${ic('imp')}<b>Choisir le fichier</b><small>Excel, CSV ou JSON</small></label>
-    <label class="f full">Ou collez ici des lignes copiées depuis Excel (avec la ligne des titres)<textarea id="mx-coll" rows="5" placeholder="Date	Horaires	Installation	Manifestation	Organisateur"></textarea></label>
-    <button type="button" data-mxcoll="1">Lire les lignes collées</button>
-    <p class="small muted" style="margin:0">Colonnes reconnues : date, jusqu'au, horaires (ou début et fin), site ou installation, salle, manifestation, type, organisateur, contact, public, remarques. L'ordre n'a pas d'importance.</p>`
-  :`<p style="margin:0"><b>${L.filter(o=>o.pris).length}</b> manifestation${L.filter(o=>o.pris).length>1?'s':''} à créer sur ${L.length} ligne${L.length>1?'s':''} lue${L.length>1?'s':''}${P.nom?' dans « '+esc(P.nom)+' »':''}. Vérifiez le site de chaque ligne, puis validez.</p>
-    ${L.some(o=>o.doublon)?'<p class="small muted" style="margin:0">Les lignes marquées « déjà là » existent déjà dans l\'application : elles sont décochées.</p>':''}
-    <div class="mx-impl">${L.map((o,k)=>`<div class="card mx-il ${o.ok?'':'ko'}"><input type="checkbox" data-mxpris="${k}" ${o.pris?'checked':''} ${o.ok?'':'disabled'} aria-label="Importer cette ligne">
-      <div class="mx-ilt"><b>${esc(o.titre||'Sans nom')}</b><small class="num">${o.date?esc(mxJour(o.date,true)):'<span style="color:var(--bad)">date illisible</span>'}${o.dateFin?' → '+esc(fr(o.dateFin)):''}${mxH(o)?' · '+esc(mxH(o)):''}${o.organisateur?' · '+esc(o.organisateur):''}${o.lieu?' · '+esc(o.lieu):''}</small>
-      ${o.doublon?'<span class="pill p-refusee">déjà là</span>':''}</div>
-      <select data-mxisite="${k}" aria-label="Site">${o.site?'':'<option value="">Site ?</option>'}${SITES.map(x=>`<option value="${esc(x.id)}" ${o.site===x.id?'selected':''}>${esc(x.court)}</option>`).join('')}</select></div>`).join('')}</div>`;
-  const n=L?L.filter(o=>o.pris).length:0;
-  const foot=L?`<button type="button" data-mximpreset="1">Autre fichier</button><button type="button" class="primary" data-mximpgo="1" ${n?'':'disabled'}>Créer ${n} manifestation${n>1?'s':''}</button>`:'';
-  shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('imp')}</span>`,kicker:'Manifestations',title:'Importer un planning',body,foot});
-  $('mx-file')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const L2=await mxLireFichier(f);if(!L2.length){toast("Aucune manifestation trouvée dans ce fichier. Vérifiez qu'il a une colonne date et une colonne nom.");return}S.mxImp={L:L2,nom:f.name};mxImpRender()}catch(err){toast('Ce fichier ne peut pas être lu.')}});
-}
-async function mxImpGo(){const L=(S.mxImp?.L||[]).filter(o=>o.pris);if(!L.length||S.busy)return;
-  if(L.some(o=>!o.site)){toast('Choisissez le site des lignes où il manque.');return}
-  S.busy=true;let n=0;const now=new Date().toISOString();const b=$('overlay').querySelector('[data-mximpgo]');
-  try{for(const o of L){if(b)b.textContent='Création… '+(n+1)+' / '+L.length;
-      await S.db.collection('manifestations').add({titre:o.titre,categorie:o.categorie,site:o.site,date:o.date,dateFin:o.dateFin||'',heureDebut:o.heureDebut,heureFin:o.heureFin,lieu:o.lieu||'',
-        organisateur:o.organisateur||'',contact:o.contact||'',public:o.public,statut:'prevue',diffuser:true,notes:o.notes||'',besoins:CHECK_DEFAUT.map(t=>({txt:t,fait:false})),
-        source:'import',creeLe:now,creePar:S.myId,majLe:now,majPar:S.myId});n++}
-    toast(n+' manifestation'+(n>1?'s':'')+' importée'+(n>1?'s':''));S.mFilter='avenir';closeOverlay();render()}
-  catch(e){toast((n?n+' créées, puis erreur : ':'')+errMsg(e));mxImpRender()}finally{S.busy=false}}
+async function mxAuto(){if(S.mxAutoFait||!S.db||!S.canWrite||!S.loaded?.m)return;S.mxAutoFait=true;
+  let L;try{const r=await fetch('manifestations-a-ajouter.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;L=await r.json()}catch(e){return}
+  L=(Array.isArray(L)?L:(L.manifestations||[])).filter(o=>o&&o.ref&&o.date&&o.titre);if(!L.length)return;
+  let vus;try{const d=await S.db.collection('reglages').doc('manifauto').get();vus=d.exists?(d.data().refs||[]):[]}catch(e){S.mxAutoFait=false;return}
+  const now=new Date().toISOString();let n=0;
+  for(const o of L){if(vus.includes(o.ref)||S.manifs.some(m=>m.id===o.ref||(m.date===o.date&&mxNorm(m.titre)===mxNorm(o.titre))))continue;
+    try{await S.db.collection('manifestations').doc(o.ref).set({titre:String(o.titre),organisateur:o.organisateur||'',site:mxSiteDe(o.site)||(SITES.some(x=>x.id===o.site)?o.site:SITES[0]?.id),lieu:o.lieu||'',
+      date:o.date,dateFin:o.dateFin||'',heureDebut:o.heureDebut||'',heureFin:o.heureFin||'',categorie:o.categorie||'',statut:'prevue',moyens:[],besoins:[],source:'photo',
+      creeLe:now,creePar:S.myId,majLe:now,majPar:S.myId});n++}catch(e){}}
+  try{await S.db.collection('reglages').doc('manifauto').set({refs:[...new Set([...vus,...L.map(o=>o.ref)])].slice(-3000),le:now})}catch(e){}
+  if(n){toast(n+' manifestation'+(n>1?'s ajoutées':' ajoutée')+' depuis vos photos');if(S.view==='evenements')render()}}
+setTimeout(function mxAutoAttente(){if(S.db&&S.loaded?.m)mxAuto();else setTimeout(mxAutoAttente,1500)},2500);
 
 /* ---------- diffusion ---------- */
-const MX_PER=[['7j','Les 7 prochains jours'],['sem','Cette semaine'],['semp','Semaine prochaine'],['mois','Ce mois-ci'],['moisp','Mois prochain'],['choix','Dates choisies']];
+const MX_PER=[['7j','Les 7 prochains jours'],['mois','Ce mois-ci'],['moisp','Mois prochain']];
 function mxPeriode(D){const t=today(),d=mxD(t),lun=addDays(t,-((d.getDay()+6)%7));const m1=(y,m)=>y+'-'+String(m+1).padStart(2,'0')+'-01';
   const finMois=s=>addDays(m1(mxD(s).getMonth()===11?mxD(s).getFullYear()+1:mxD(s).getFullYear(),(mxD(s).getMonth()+1)%12),-1);
   switch(D.per){case 'sem':return [lun,addDays(lun,6)];case 'semp':return [addDays(lun,7),addDays(lun,13)];
@@ -3566,26 +3545,24 @@ function mxPeriode(D){const t=today(),d=mxD(t),lun=addDays(t,-((d.getDay()+6)%7)
 function mxPerTxt(a,b){if(a===b)return mxJour(a,true);const A=mxD(a),B=mxD(b);
   if(A.getDate()===1&&addDays(b,1).slice(8)==='01'&&A.getMonth()===B.getMonth()){const t=MX_ML[A.getMonth()]+' '+A.getFullYear();return t[0].toUpperCase()+t.slice(1)}
   return 'Du '+mxJour(a).toLowerCase()+' au '+mxJour(b,true).toLowerCase()}
-function mxSel(D){const [a,b]=mxPeriode(D);const L=S.manifs.filter(m=>m.statut!=='annulee'&&m.diffuser!==false&&(!D.sites||D.sites.includes(m.site))&&m.date<=b&&mxFin(m)>=a);
+function mxSel(D){const [a,b]=mxPeriode(D);const L=S.manifs.filter(m=>m.statut!=='annulee'&&m.diffuser!==false&&m.date<=b&&mxFin(m)>=a);
   const J={};for(const m of L){for(let s=m.date>a?m.date:a;s<=mxFin(m)&&s<=b;s=addDays(s,1))(J[s]=J[s]||[]).push(m)}
   const jours=Object.keys(J).sort().map(j=>({j,L:J[j].sort((x,y)=>(x.heureDebut||'99').localeCompare(y.heureDebut||'99')||(x.titre||'').localeCompare(y.titre||''))}));
   return {a,b,txt:mxPerTxt(a,b),jours,n:L.length}}
 function mxSitesTxt(D){return !D.sites||D.sites.length===SITES.length?'Tous les sites du Secteur Est':D.sites.map(id=>siteOf(id)?.court).join(' · ')}
-function openMxDiff(){S.mxD=S.mxD||(()=>{let o=null;try{o=JSON.parse(mxLs('mx-diff')||'null')}catch(e){}return o||{per:'7j'}})();if(S.mxD.sites)S.mxD.sites=S.mxD.sites.filter(id=>SITES.some(x=>x.id===id));if(!S.mxD.sites?.length)S.mxD.sites=SITES.map(x=>x.id);
+function openMxDiff(){S.mxD=S.mxD||(()=>{let o=null;try{o=JSON.parse(mxLs('mx-diff')||'null')}catch(e){}return o&&MX_PER.some(p=>p[0]===o.per)?{per:o.per}:{per:'7j'}})();
   S.drawer={kind:'mxdiff',id:null};mxDiffRender()}
 function mxDiffRender(){const D=S.mxD,R=mxSel(D);mxLs('mx-diff',JSON.stringify(D));
   const body=`<section class="sec" style="gap:8px"><h4>Quelle période ?</h4><div class="mx-pers">${MX_PER.map(([k,n])=>`<button type="button" data-mxper="${k}" aria-pressed="${D.per===k}">${n}</button>`).join('')}</div>
-      ${D.per==='choix'?`<div class="grid2"><label class="f">Du<input type="date" id="mx-du" value="${esc(D.du||today())}"></label><label class="f">Au<input type="date" id="mx-au" value="${esc(D.au||addDays(today(),6))}"></label></div>`:''}</section>
-    ${SITES.length>1?`<section class="sec" style="gap:8px"><h4>Quels sites ?</h4><div class="mx-pers">${SITES.map(x=>`<button type="button" data-mxds="${esc(x.id)}" aria-pressed="${D.sites.includes(x.id)}"><i class="mx-dot" style="background:${x.c}"></i>${esc(x.court)}</button>`).join('')}</div></section>`:''}
+</section>
     <div class="card mx-resume"><b>${esc(R.txt)}</b><span>${R.n?`${R.n} manifestation${R.n>1?'s':''} sur ${R.jours.length} jour${R.jours.length>1?'s':''}`:'Aucune manifestation sur cette période'}</span>${R.jours.slice(0,4).map(j=>`<small>${esc(mxJour(j.j))} : ${j.L.map(m=>esc(m.titre)).join(', ')}</small>`).join('')}${R.jours.length>4?`<small>… et ${R.jours.length-4} autre${R.jours.length-4>1?'s':''} jour${R.jours.length-4>1?'s':''}</small>`:''}</div>
     <div class="mx-outs">
-      <button type="button" class="ep-l" data-mxtv="1"><span class="ep-ic">${ic('tv')}</span><span class="ep-tx"><b>Diaporama pour la télé</b><small>Plein écran, défile tout seul et se met à jour. Pour une télé connectée, un ordinateur ou une tablette branchée.</small></span></button>
-      <button type="button" class="ep-l" data-mxusb="1"><span class="ep-ic">${ic('usb')}</span><span class="ep-tx"><b>Images pour clé USB</b><small>Des images JPG en grand format, à copier sur une clé pour le diaporama photo de la télé.</small></span></button>
-      <button type="button" class="ep-l" data-mxpdf="1"><span class="ep-ic">${ic('prt')}</span><span class="ep-tx"><b>Planning à imprimer (PDF)</b><small>Une feuille A4 claire, à afficher ou à envoyer par mail.</small></span></button>
-      <button type="button" class="ep-l" data-mxtxt="1"><span class="ep-ic">${ic('shr')}</span><span class="ep-tx"><b>Partager en texte</b><small>Pour un mail, un SMS ou WhatsApp : la liste prête à coller.</small></span></button></div>
-    <p class="small muted" style="margin:0">Les manifestations annulées, ou décochées « Afficher sur le planning diffusé », n'apparaissent pas.</p>`;
-  shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('tv')}</span>`,kicker:'Manifestations',title:'Diffuser le planning',body,foot:''});
-  ['mx-du','mx-au'].forEach(id=>$(id)?.addEventListener('change',()=>{S.mxD.du=$('mx-du').value;S.mxD.au=$('mx-au').value;mxDiffRender()}));
+      <button type="button" class="ep-l" data-mxtv="1"><span class="ep-ic">${ic('tv')}</span><span class="ep-tx"><b>Sur la télé</b><small>Plein écran, défile tout seul et se met à jour (télé connectée, ordinateur ou tablette branchée).</small></span></button>
+      <button type="button" class="ep-l" data-mxusb="1"><span class="ep-ic">${ic('usb')}</span><span class="ep-tx"><b>Sur une clé USB</b><small>Des images à copier sur la clé, pour le diaporama photo de la télé.</small></span></button>
+      <button type="button" class="ep-l" data-mxpdf="1"><span class="ep-ic">${ic('prt')}</span><span class="ep-tx"><b>Sur papier</b><small>Le planning en PDF, à imprimer ou à envoyer par mail.</small></span></button>
+</div>
+    `;
+  shell({icon:`<span class="mt" style="--dc:var(--brand)">${ic('tv')}</span>`,kicker:'Manifestations',title:'Afficher le planning',body,foot:''});
 }
 /* texte */
 function mxTexte(R,D){const L=[`Manifestations sur nos installations`,R.txt+' · '+mxSitesTxt(D),''];
@@ -3678,24 +3655,20 @@ function mxTvStop(){const st=mxTvEtat;if(!st)return;mxTvEtat=null;clearTimeout(s
 
 /* ---------- événements ---------- */
 document.addEventListener('click',e=>{
-  const tr=e.target.closest('tr[data-mxopen]');if(tr){openManif(tr.dataset.mxopen);return}
   const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
-  if(ds.mxvue){S.mxVue=ds.mxvue;mxLs('mx-vue',ds.mxvue);render();return}
-  if(ds.mximp){if(!S.canWrite){toast("Vous consultez l'application en lecture seule.");return}openMxImport();return}
-  if(ds.mximpreset){openMxImport();return}
-  if(ds.mximpgo){mxImpGo();return}
-  if(ds.mxcoll){const v=$('mx-coll')?.value||'';const L=mxLignes(mxCsv(v.includes('\t')||v.includes(';')?v:v.replace(/ {2,}/g,'\t')));if(!L.length){toast('Aucune ligne lisible : copiez aussi la ligne des titres de colonnes.');return}S.mxImp={L,nom:''};mxImpRender();return}
+  if(ds.mxbilan){openMxBilan();return}if(ds.mxan){S.mxAn=+ds.mxan;openMxBilan();return}if(ds.mxbilanpdf){mxBilanPdf();return}
+  if(ds.mxtarifs){openMxTarifs();return}if(ds.mxtarok){mxTarifsOk();return}
+  if(ds.mxadd&&S.drawer?.kind==='manif'){const t2=ds.mxadd;S.drawer.data.moyens=[...(S.drawer.data.moyens||[]),{t:t2,nom:ds.nom,qte:t2==='loc'?null:1,h:t2==='mat'?null:(()=>{const a=$('m-hd')?.value,b=$('m-hf')?.value;if(a&&b&&b>a){const[h1,m1]=a.split(':'),[h2,m2]=b.split(':');return Math.round(((h2*60+ +m2)-(h1*60+ +m1))/30)/2}return null})()}];mxDosMaj();return}
+  if(ds.mxautre&&S.drawer?.kind==='manif'){const nm=(prompt('Nom de l\'élément (ex. Grilles, Barnum 6 × 3 m) :')||'').trim();if(!nm)return;const T={...(S.mxTarifs||{})};T.noms={...(T.noms||{})};T.noms[ds.mxautre]=[...new Set([...(T.noms[ds.mxautre]||[]),nm])];S.mxTarifs=T;try{S.db.collection('reglages').doc('tarifs').set(T)}catch(_){}
+    S.drawer.data.moyens=[...(S.drawer.data.moyens||[]),{t:ds.mxautre,nom:nm,qte:ds.mxautre==='loc'?null:1,h:null}];mxDosMaj();return}
+  if(ds.mxrm&&S.drawer?.kind==='manif'){S.drawer.data.moyens.splice(+ds.mxrm,1);mxDosMaj();return}
   if(ds.mxdiff){openMxDiff();return}
-  if(ds.mxper){S.mxD.per=ds.mxper;if(ds.mxper==='choix'&&!S.mxD.du){S.mxD.du=today();S.mxD.au=addDays(today(),6)}mxDiffRender();return}
-  if(ds.mxds){const s=new Set(S.mxD.sites);s.has(ds.mxds)?s.delete(ds.mxds):s.add(ds.mxds);if(!s.size){toast('Gardez au moins un site.');return}S.mxD.sites=SITES.map(x=>x.id).filter(id=>s.has(id));mxDiffRender();return}
-  if(ds.mxtv){mxTv();return}if(ds.mxusb){mxUsb();return}if(ds.mxpdf){mxPdf();return}if(ds.mxtxt){mxPartager();return}
+  if(ds.mxper){S.mxD.per=ds.mxper;mxDiffRender();return}
+  if(ds.mxtv){mxTv();return}if(ds.mxusb){mxUsb();return}if(ds.mxpdf){mxPdf();return}
 });
-document.addEventListener('change',e=>{const t=e.target;
-  if(t.matches?.('[data-mxsite]')){S.mxSite=t.value;render();return}
-  if(t.matches?.('[data-mxpris]')){const o=S.mxImp?.L?.[+t.dataset.mxpris];if(o){o.pris=t.checked;const n=S.mxImp.L.filter(x=>x.pris).length;const b=$('overlay').querySelector('[data-mximpgo]');if(b){b.disabled=!n;b.textContent='Créer '+n+' manifestation'+(n>1?'s':'')}}return}
-  if(t.matches?.('[data-mxisite]')){const o=S.mxImp?.L?.[+t.dataset.mxisite];if(o)o.site=t.value;return}
-});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest?.('tr[data-mxopen]');if(tr)openManif(tr.dataset.mxopen)}});
+document.addEventListener('input',e=>{const t=e.target;const d=S.drawer?.data;if(!d||S.drawer.kind!=='manif')return;
+  const k=t.dataset?.mxq??t.dataset?.mxh;if(k===undefined)return;const l=d.moyens[+k];if(!l)return;if(t.dataset.mxq!==undefined)l.qte=t.value;else l.h=t.value;
+  const T=mxTotaux(d,S.mxTarifs);const tb=$('mx-dos')?.querySelector('.mx-tot b');if(tb)tb.textContent=euro(T.tot)});
 (()=>{const s=document.createElement('style');s.textContent=`
 .mx-acts{display:flex;gap:8px;flex-wrap:wrap}.mx-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .mx-sel{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 12px;font:inherit;color:var(--ink)}
@@ -3712,6 +3685,23 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.cl
 .mx-pers button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
 .mx-resume{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-left:5px solid var(--brand)}.mx-resume small{color:var(--muted)}
 .mx-outs{display:flex;flex-direction:column;gap:8px}.mx-outs .ep-l{text-align:left;width:100%}
+
+.mx-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.mx-big button{min-height:64px;font-size:1.05rem;font-weight:700;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.mx-astuce{margin:0;padding:12px 14px;border-radius:14px;background:var(--brand-soft);color:var(--ink);font-size:.92rem}
+.mx-j{display:flex;flex-direction:column;gap:8px}.mx-j h3{margin:8px 0 0;font-size:1.05rem}.mx-j h3.auj{color:var(--brand)}
+.mx-c{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-left:6px solid var(--sc);font:inherit;color:inherit;cursor:pointer}
+.mx-ch{display:flex;flex-direction:column;line-height:1.15}.mx-ch b{font-size:1.15rem}.mx-ch small{color:var(--muted)}
+.mx-cb{min-width:0;display:flex;flex-direction:column;gap:3px}.mx-cb b{font-size:1.02rem;overflow-wrap:anywhere}.mx-cb small{color:var(--muted);display:block}.mx-cb small .mx-dot{margin-right:6px;vertical-align:0}
+.mx-cd{font-size:.8rem;font-weight:700;padding:5px 9px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}.mx-cd.ok{background:#e3f4ea;color:#1d6b3c}
+.mx-pied{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.mx-pied .link{display:inline-flex;align-items:center;gap:6px}
+.mx-dos{gap:12px}.mx-grp{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.mx-ln{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mx-nm{flex:1 1 120px;font-weight:600}.mx-ln label{display:flex;align-items:center;gap:6px}.mx-ln input{width:72px;min-height:42px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font:inherit}
+.mx-ln small{color:var(--muted)}.mx-x{min-height:38px;min-width:38px;padding:0;border-radius:10px}
+.mx-add{display:flex;gap:6px;flex-wrap:wrap}.mx-add button{min-height:38px;border-radius:999px;font-size:.88rem;padding:4px 12px}
+.mx-tot{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--brand-soft)}.mx-tot b{font-size:1.4rem}.mx-tot small{color:var(--muted)}
+.mx-tl{display:flex;align-items:center;justify-content:space-between;gap:10px}.mx-tl input{width:110px;min-height:42px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font:inherit;text-align:right}
+.mx-bc summary{display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer;list-style:none}.mx-bc summary small{grid-column:1/-1;color:var(--muted)}.mx-bc summary span{font-weight:800}
+.mx-bc[open] summary{margin-bottom:8px}.mx-bl{display:block;text-align:left;padding:6px 0}
 #mxTv{position:fixed;inset:0;z-index:2147483000;background:#111;display:flex;align-items:center;justify-content:center;cursor:none}
 #mxTv img{width:100%;height:100%;object-fit:contain}
 #mxTv .mx-tvb{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(0,0,0,.75);color:#fff;font:500 15px/1.3 system-ui,sans-serif;opacity:0;transition:opacity .25s;pointer-events:none}
