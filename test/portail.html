@@ -482,6 +482,24 @@ html,body{overflow-x:hidden}
 .hello h2{font-size:1.45rem!important}
 .outils-t{margin-top:6px!important;margin-bottom:6px!important}
 .outils{margin-bottom:6px!important}
+/* Présences et manifestations : 2 bulles qui s'ouvrent */
+.bulles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.bulles[hidden],.bulle[hidden]{display:none!important}
+.bulles:has(.bulle[hidden]){grid-template-columns:1fr}
+.bulle{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 8px;border-radius:999px;border:1px solid rgba(47,66,117,.12);background:rgba(255,255,255,.6);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .15s}
+.bulle:active{transform:scale(.97)}
+.bulle[aria-expanded="true"]{background:#fff;border-color:var(--c2);box-shadow:0 0 0 2px color-mix(in srgb,var(--c2) 22%,transparent),0 8px 18px rgba(27,34,48,.08)}
+.b-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 5px 12px color-mix(in srgb,var(--c2) 30%,transparent)}
+.b-ic svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.b-tx{min-width:0;flex:1}.b-tx b{display:block;color:#2f4275;font-size:.78rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-tx small{display:block;color:#8a8585;font-size:.64rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-ch{flex:none;font-style:normal;color:var(--c2);font-weight:800;font-size:1rem;transition:transform .2s;margin-right:2px}
+.bulle[aria-expanded="true"] .b-ch{transform:rotate(90deg)}
+body:not(.b-pres) #pres,body:not(.b-mxg-sec) #mxg-sec{display:none!important}
+#pres{margin-top:12px!important}#mxg-sec{margin-top:12px!important}#mxg-sec>h3{display:none}
+#pres,#mxg-sec{animation:b-ouv .25s ease both}
+@keyframes b-ouv{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 /* en-tête : logo seul, titre sur une ligne, bulle d'initiales */
 .top .lg span{display:none!important}
 .top h1{white-space:nowrap!important;font-size:1.05rem!important;line-height:1.2!important}
@@ -520,6 +538,10 @@ header.top{position:sticky;z-index:1000!important}
     <a href="tableau-de-bord.html" id="outil-tb" hidden style="--c1:#7fbde6;--c2:#3f86bd" title="Tableau de bord : Les chiffres du secteur, prêts à imprimer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>Chiffres</b><small>Les chiffres du secteur, prêts à imprimer</small></a>
     <a href="dossiers.html" id="outil-dos" hidden style="--c1:#efb98a;--c2:#cf7f4c" title="Usagers : associations, scolaires, extérieurs · comptes rendus, rapports, notes · réservé"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg></span><b>Usagers</b><small>Comptes rendus, rapports, notes · réservé</small></a>
   </nav>
+  <div class="bulles" id="bulles" hidden>
+    <button type="button" class="bulle" data-bulle="pres" aria-expanded="false" hidden style="--c1:#4fbfac;--c2:#24917f"><span class="b-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 11.5l1.8 1.8 3.4-3.6"/></svg></span><span class="b-tx"><b>Présences</b><small>Aujourd'hui, par site</small></span><i class="b-ch" aria-hidden="true">›</i></button>
+    <button type="button" class="bulle" data-bulle="mxg-sec" aria-expanded="false" hidden style="--c1:#f2808c;--c2:#d9394b"><span class="b-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8L12 3.5z"/></svg></span><span class="b-tx"><b>Manifestations</b><small>Cette semaine</small></span><i class="b-ch" aria-hidden="true">›</i></button>
+  </div>
   <section class="pres" id="pres" hidden aria-label="Présence du jour"></section>
   <div id="msg"></div>
   <div id="push"></div>
@@ -971,5 +993,15 @@ $('#install').onclick = async () => { if (!ask) return; ask.prompt(); await ask.
 
 </script>
 <div id="bandeau-test" style="position:fixed;left:0;right:0;top:0;height:5px;background:#f08c00;z-index:2147483647;pointer-events:none"></div><div style="position:fixed;left:10px;top:9px;z-index:2147483647;background:#f08c00;color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2);pointer-events:none">TEST</div>
+<script>
+/* Bulles Présences / Manifestations : visibles dès que la section a des données, ouvertes une à la fois */
+(function(){const wrap=document.getElementById('bulles');if(!wrap)return;
+  const sync=()=>{let n=0;wrap.querySelectorAll('.bulle').forEach((b)=>{const sec=document.getElementById(b.dataset.bulle);const ok=sec&&!sec.hidden;b.hidden=!ok;if(ok)n++});wrap.hidden=!n};
+  ['pres','mxg-sec'].forEach((id)=>{const el=document.getElementById(id);if(el)new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['hidden']})});sync();
+  wrap.addEventListener('click',(e)=>{const b=e.target.closest('.bulle');if(!b)return;const id=b.dataset.bulle;const ouvrir=b.getAttribute('aria-expanded')!=='true';
+    wrap.querySelectorAll('.bulle').forEach((x)=>{x.setAttribute('aria-expanded','false');document.body.classList.remove('b-'+x.dataset.bulle)});
+    if(ouvrir){b.setAttribute('aria-expanded','true');document.body.classList.add('b-'+id)}});
+})();
+</script>
 </body>
 </html>
