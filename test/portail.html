@@ -379,26 +379,23 @@ body .apps-big .ic.ic-app svg{stroke:#fff!important;width:32px!important;height:
 .hello h2{font-family:'Raleway',var(--display)!important;font-weight:800!important;color:#34497e!important;letter-spacing:-.005em}
 </style>
 <style id="outils-carres">
-/* Outils du secteur : petits carrés colorés (20/12/2026) */
-.outils{display:flex!important;flex-wrap:wrap;justify-content:center;gap:12px!important}
-.outils a{width:calc((100% - 24px)/3);box-sizing:border-box}
-@media(min-width:560px){.outils a{width:calc((100% - 48px)/5)}}
-.outils a{aspect-ratio:1/1;min-height:0!important;padding:10px 6px!important;border:0!important;border-radius:22px!important;
- align-items:center;justify-content:center;gap:8px!important;text-align:center;
- background:linear-gradient(150deg,var(--c1),var(--c2))!important;
- box-shadow:0 8px 18px color-mix(in srgb,var(--c2) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35)!important;
+/* Outils du secteur : petites icônes carrées colorées, toutes sur une ligne (20/12/2026) */
+.outils{display:flex!important;flex-wrap:nowrap;justify-content:space-between;gap:6px!important;margin:4px 0 12px!important}
+.outils a{flex:1 1 0;min-width:0;max-width:74px;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:none!important;box-shadow:none!important;overflow:visible!important;
+ display:flex;flex-direction:column;align-items:center;gap:6px!important;text-align:center;
  animation:oc-pop .45s cubic-bezier(.2,1.4,.4,1) both;transition:transform .15s}
-.outils a:nth-of-type(2){animation-delay:.06s}.outils a:nth-of-type(3){animation-delay:.12s}
-.outils a:nth-of-type(4){animation-delay:.18s}.outils a:nth-of-type(5){animation-delay:.24s}.outils a:nth-of-type(6){animation-delay:.3s}
-.outils a::before{content:""!important;position:absolute;inset:auto auto -30% -30%!important;width:80%!important;height:80%!important;border-radius:50%;
- background:rgba(255,255,255,.14)!important;background-image:none!important;-webkit-mask-image:none!important;mask-image:none!important}
-.outils a::after{display:none!important}
-.outils .ic{width:46px!important;height:46px!important;border-radius:15px!important;background:rgba(255,255,255,.22)!important;
- box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)!important}
-.outils .ic svg{width:26px!important;height:26px!important;stroke:#fff!important}
-.outils b{color:#fff!important;font-size:.82rem!important;line-height:1.12!important;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.15)}
+.outils a:nth-of-type(2){animation-delay:.05s}.outils a:nth-of-type(3){animation-delay:.1s}
+.outils a:nth-of-type(4){animation-delay:.15s}.outils a:nth-of-type(5){animation-delay:.2s}.outils a:nth-of-type(6){animation-delay:.25s}
+.outils a::before,.outils a::after{display:none!important}
+.outils .ic{width:100%!important;max-width:54px;aspect-ratio:1/1;height:auto!important;border:0!important;border-radius:16px!important;
+ background:linear-gradient(150deg,var(--c1),var(--c2))!important;
+ box-shadow:0 6px 14px color-mix(in srgb,var(--c2) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.4)!important}
+.outils .ic svg{width:52%!important;height:52%!important;stroke:#fff!important}
+.outils b{color:#34497e!important;font-size:.66rem!important;line-height:1.1!important;font-weight:800;
+ white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
 .outils small{display:none!important}
-.outils a:active{transform:scale(.93)!important}
+.outils a:active{transform:scale(.9)!important}
 @keyframes oc-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.outils a{animation:none}}
 </style>
@@ -417,11 +414,11 @@ body .apps-big .ic.ic-app svg{stroke:#fff!important;width:32px!important;height:
   <h3 class="outils-t">Outils du secteur</h3>
   <nav class="outils" aria-label="Outils du secteur">
     <a href="main-courante/?seul=agenda#agenda" style="--c1:#7cc4bb;--c2:#3f8f88" title="Agenda : Interventions, manifestations, Outlook"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><b>Agenda</b><small>Interventions, manifestations, Outlook</small></a>
-    <a href="main-courante/?seul=evenements#evenements" style="--c1:#f0a3b0;--c2:#d26b7e" title="Manifestations : Matchs, dossiers, bilan des clubs"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8L12 3.5z"/></svg></span><b>Manifestations</b><small>Matchs, dossiers, bilan des clubs</small></a>
-    <a href="main-courante/?seul=cles#cles" style="--c1:#a99be0;--c2:#6a5bb0" title="Clés et badges : Remises, reprises, listings"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></span><b>Clés et badges</b><small>Remises, reprises, listings</small></a>
+    <a href="main-courante/?seul=evenements#evenements" style="--c1:#f0a3b0;--c2:#d26b7e" title="Manifestations : Matchs, dossiers, bilan des clubs"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8L12 3.5z"/></svg></span><b>Manifs</b><small>Matchs, dossiers, bilan des clubs</small></a>
+    <a href="main-courante/?seul=cles#cles" style="--c1:#a99be0;--c2:#6a5bb0" title="Clés et badges : Remises, reprises, listings"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></span><b>Clés</b><small>Remises, reprises, listings</small></a>
     <a href="main-courante/?seul=planning#planning" id="outil-rh" hidden style="--c1:#8aa6e0;--c2:#4e6db3" title="Équipes : Fiches de poste, horaires, espaces"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><rect x="14.5" y="10.5" width="6.5" height="8" rx="1.2"/><path d="M16.3 13.2h3M16.3 15.8h3"/></svg></span><b>Équipes</b><small>Fiches de poste, horaires, espaces</small></a>
-    <a href="tableau-de-bord.html" id="outil-tb" hidden style="--c1:#7fbde6;--c2:#3f86bd" title="Tableau de bord : Les chiffres du secteur, prêts à imprimer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>Tableau de bord</b><small>Les chiffres du secteur, prêts à imprimer</small></a>
-    <a href="dossiers.html" id="outil-dos" hidden style="--c1:#efb98a;--c2:#cf7f4c" title="Partenaires : Comptes rendus, rapports, notes · réservé"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg></span><b>Partenaires</b><small>Comptes rendus, rapports, notes · réservé</small></a>
+    <a href="tableau-de-bord.html" id="outil-tb" hidden style="--c1:#7fbde6;--c2:#3f86bd" title="Tableau de bord : Les chiffres du secteur, prêts à imprimer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>Chiffres</b><small>Les chiffres du secteur, prêts à imprimer</small></a>
+    <a href="dossiers.html" id="outil-dos" hidden style="--c1:#efb98a;--c2:#cf7f4c" title="Partenaires : Comptes rendus, rapports, notes · réservé"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg></span><b>Dossiers</b><small>Comptes rendus, rapports, notes · réservé</small></a>
   </nav>
   <section class="pres" id="pres" hidden aria-label="Présence du jour"></section>
   <div id="msg"></div>
