@@ -1339,6 +1339,8 @@ button,.btn,.bul,.tab,.card,.item,.chip,.pill,a.tile,.tile{-webkit-user-select:n
 .acc-oti .acc-bd{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:#E73446;color:#fff;font-size:.68rem;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
 .acc-otl{color:#2f4275;font-size:clamp(.64rem,min(1.6vh,2.6vw),1rem);font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%}
 .acc-ot:active{transform:scale(.9)}
+.acc-otl2{white-space:nowrap!important;text-align:center;line-height:1.08!important;font-size:clamp(.58rem,min(1.45vh,2.3vw),.95rem)!important;overflow:visible!important}
+.acc-ots{align-items:flex-start}
 .acc2-bulles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:clamp(10px,2vh,24px)}
 .acc2-bulles:has(> :only-child){grid-template-columns:1fr}
 @media(max-width:520px){.acc2-bulles{grid-template-columns:1fr;gap:8px}}
@@ -6866,14 +6868,14 @@ renderAccueil=function(){ecranAnim();
   const K=(k,c1,c2,sh,i,n,l)=>`<button type="button" class="acc2-k" data-gofilter="${k}" style="--c1:${c1};--c2:${c2};--sh:${sh}" aria-label="${esc(l)} : ${n}"><span class="og2">${ic(i)}<em class="num">${n}</em></span><b>${l}</b></button>`;
   const OT=[];
   if(accOk('clubs'))OT.push(`<button type="button" class="acc-ot" data-view="clubs" title="Signalements QR : clubs, écoles, associations" style="--c1:#b3a6ea;--c2:#5b4bb0"><span class="acc-oti">${ic('qr')}${nQr?`<span class="acc-bd num">${nQr>99?'99+':nQr}</span>`:''}</span><span class="acc-otl">QR</span></button>`);
-  if(accOk('missions')){const b=NB.missions||0;OT.push(`<button type="button" class="acc-ot" data-view="missions" title="Ordres de mission" style="--c1:#8fd0a5;--c2:#3f9a63"><span class="acc-oti">${ic('flag')}${b?`<span class="acc-bd num">${b>99?'99+':b}</span>`:''}</span><span class="acc-otl">Missions</span></button>`)}
+  if(accOk('missions')){const b=NB.missions||0;OT.push(`<button type="button" class="acc-ot" data-view="missions" title="Ordres de mission" style="--c1:#8fd0a5;--c2:#3f9a63"><span class="acc-oti">${ic('flag')}${b?`<span class="acc-bd num">${b>99?'99+':b}</span>`:''}</span><span class="acc-otl acc-otl2">Ordres<br>de&nbsp;mission</span></button>`)}
   ACC_HUBS.forEach(H=>{const L=H.L.filter(x=>accOk(x[0]));if(!L.length)return;const b=L.reduce((s,x)=>s+(NB[x[0]]||0),0);
     OT.push(`<button type="button" class="acc-ot" data-acchub="${H.k}" title="${esc(H.t)} : ${esc(H.s)}" style="--c1:${ACC_OT[H.k][1]};--c2:${ACC_OT[H.k][2]}"><span class="acc-oti">${ic(H.i)}${b?`<span class="acc-bd num">${b>99?'99+':b}</span>`:''}</span><span class="acc-otl">${esc(ACC_OT[H.k][0])}</span></button>`)});
   const B=[];
   if(S.canWrite)B.push(`<button type="button" class="acc2-b" data-sighub="1" style="--c1:#f2808c;--c2:#d9394b"><span class="b-ic">${ic('alert')}</span><span class="b-tx"><b>Signaler un problème</b><small>Panne, casse, fuite…</small></span><i aria-hidden="true">›</i></button>`);
-  if(accOk('missions')){const OM=accMissions(1);const x=OM[0];let sub='Aucune mission prévue';
+  if(accOk('missions')){const OM=accMissions(1);const x=OM[0];let sub='Aucun ordre de mission prévu';
     if(x){const j=accJour(x.d);sub=(x.d===t?"Aujourd'hui":j.j+' '+j.n)+' · '+(x.m.titre||mtOf(x.m.type).nom)}
-    B.push(`<button type="button" class="acc2-b" ${x?`data-openom="${esc(x.m.id)}"`:'data-view="missions"'} style="--c1:#7cc4bb;--c2:#3f8f88"><span class="b-ic">${ic('cal')}</span><span class="b-tx"><b>Missions à venir</b><small>${esc(sub)}</small></span><i aria-hidden="true">›</i></button>`)}
+    B.push(`<button type="button" class="acc2-b" ${x?`data-openom="${esc(x.m.id)}"`:'data-view="missions"'} style="--c1:#7cc4bb;--c2:#3f8f88"><span class="b-ic">${ic('cal')}</span><span class="b-tx"><b>Ordres de mission à venir</b><small>${esc(sub)}</small></span><i aria-hidden="true">›</i></button>`)}
   const d=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   return `<div class="ep acc acc2">
     <div class="acc2-hello"><small>${esc(d)}</small><b>${h<18?'Bonjour':'Bonsoir'}${me?', '+esc(me):''}</b></div>
