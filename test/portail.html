@@ -482,6 +482,21 @@ html,body{overflow-x:hidden}
 .hello h2{font-size:1.45rem!important}
 .outils-t{margin-top:6px!important;margin-bottom:6px!important}
 .outils{margin-bottom:6px!important}
+/* en-tête : logo seul, titre sur une ligne, bulle d'initiales */
+.top .lg span{display:none!important}
+.top h1{white-space:nowrap!important;font-size:1.05rem!important;line-height:1.2!important}
+.top h1::after{content:none!important}
+.who{position:relative;margin-left:auto}
+.who .ini{width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;
+ background:linear-gradient(145deg,#4a63a6,#2f4275);color:#fff!important;font:800 .9rem/1 inherit;font-family:inherit;letter-spacing:.04em;text-decoration:none!important;
+ box-shadow:0 4px 10px rgba(47,66,117,.25),0 0 0 2px #fff,0 0 0 3.5px rgba(231,52,70,.55)}
+.ini-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:50;min-width:190px;padding:12px 14px;border-radius:14px;background:#fff;text-align:left;
+ box-shadow:0 12px 30px rgba(27,34,48,.18);border:1px solid #eee7de}
+.ini-menu[hidden]{display:none}
+header.top{position:sticky;z-index:1000!important}
+.ini-menu{z-index:1001!important}
+.ini-menu b{display:block;color:#2f4275;font-size:.9rem;margin-bottom:8px}
+.ini-menu #out{display:block;width:100%;text-align:left;padding:8px 0 2px!important;border-top:1px solid #eee7de!important;color:#c8203a!important;text-decoration:none!important;font-weight:700}
 .hello h2,.hello small{font-size:.9rem!important;font-weight:400!important;line-height:1.3!important;font-family:inherit!important}
 </style>
 </head>
@@ -740,7 +755,10 @@ async function start() {
   try { const sp = await sb.rpc('se_peut', { d: 'dossiers' }); if (sp && sp.data === true) { const od = document.getElementById('outil-dos'); if (od) od.hidden = false; } } catch (e) { /* pas d'accès */ }
   const nom = (prof.data && prof.data.full_name) || session.user.email || '';
   $('#bonjour').textContent = `${new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'}${nom.split(/\s+/)[0] ? ', ' + nom.split(/\s+/)[0] : ''}`;
-  $('#who').innerHTML = `${esc(nom)}<br><button type="button" id="out">Se déconnecter</button>`;
+  const mots = nom.replace(/@.*/, '').split(/[\s.]+/).filter(Boolean); const ini = (mots.length > 1 ? mots[1][0] + mots[0][0] : (mots[0] || '?').slice(0, 2)).toUpperCase();
+  $('#who').innerHTML = `<button type="button" class="ini" id="ini" aria-haspopup="true" aria-expanded="false" aria-label="Mon compte : ${esc(nom)}">${esc(ini)}</button><div class="ini-menu" id="ini-menu" hidden><b>${esc(nom)}</b><button type="button" id="out">Se déconnecter</button></div>`;
+  $('#ini').onclick = (e) => { e.stopPropagation(); const m = $('#ini-menu'); m.hidden = !m.hidden; $('#ini').setAttribute('aria-expanded', String(!m.hidden)); };
+  document.addEventListener('click', (e) => { const m = $('#ini-menu'); if (m && !m.hidden && !e.target.closest('#who')) { m.hidden = true; $('#ini').setAttribute('aria-expanded', 'false'); } });
   $('#out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
   // Alertes de chaque application (chacun ne voit que les siennes)
   const res = await Promise.all(APPS.map((a) => sb.from(a.table).select('id, titre, corps, lien, lu, created_at').order('created_at', { ascending: false }).limit(30)
