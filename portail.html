@@ -504,6 +504,45 @@ body:not(.b-pres) #pres,body:not(.b-mxg-sec) #mxg-sec{display:none!important}
 .top .lg span{display:none!important}
 .top h1{white-space:nowrap!important;font-size:1.05rem!important;line-height:1.2!important}
 .top .sp{display:none!important}
+/* Pleine hauteur sur téléphone, tablette et PC : la page remplit l'écran */
+main{display:flex!important;flex-direction:column;min-height:calc(100vh - var(--hh,80px));min-height:calc(100dvh - var(--hh,80px));box-sizing:border-box;padding-bottom:max(14px,env(safe-area-inset-bottom))!important}
+.orga{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+.og-top b{font-size:clamp(1.15rem,3.4vh,2.3rem)!important}
+.og-sites{margin-top:clamp(7px,1.4vh,16px)!important}
+.og-sites span{font-size:clamp(.64rem,1.45vh,.9rem)!important;padding:clamp(3px,.6vh,7px) clamp(8px,1.4vh,14px)!important}
+.og-tree{height:clamp(30px,6vh,80px)!important}
+.og-ic{width:clamp(62px,10vh,120px)!important;height:clamp(62px,10vh,120px)!important;border-radius:clamp(18px,2.8vh,32px)!important}
+.og-ic svg{width:clamp(23px,3.6vh,44px)!important;height:clamp(23px,3.6vh,44px)!important}
+.og-ic em{font-size:clamp(.64rem,1.5vh,1rem)!important}
+.og-app b{font-size:clamp(.8rem,1.9vh,1.25rem)!important}
+.og-st{font-size:clamp(.6rem,1.35vh,.85rem)!important}
+.og-app{gap:clamp(5px,1vh,12px)!important}
+.outils-t{margin-top:clamp(6px,2vh,26px)!important}
+.bulles{margin-top:clamp(10px,2vh,24px)!important}
+main>footer{margin-top:auto!important;padding-top:clamp(12px,3vh,40px)}
+/* tailles qui suivent l'écran (téléphone → PC) */
+@media(min-width:700px){main{max-width:980px!important}}
+.og-top b{font-size:clamp(1.3rem,min(5vh,6.5vw),3.4rem)!important}
+.og-sites span{font-size:clamp(.66rem,min(1.7vh,2.2vw),1.05rem)!important}
+.og-tree{height:clamp(30px,7vh,90px)!important}
+.og-ic{width:clamp(70px,min(13vh,22vw),160px)!important;height:clamp(70px,min(13vh,22vw),160px)!important;border-radius:clamp(20px,3.6vh,42px)!important}
+.og-ic svg{width:clamp(26px,min(4.6vh,8vw),58px)!important;height:clamp(26px,min(4.6vh,8vw),58px)!important}
+.og-ic em{font-size:clamp(.7rem,min(1.9vh,3vw),1.3rem)!important}
+.og-app b{font-size:clamp(.85rem,min(2.4vh,3.8vw),1.6rem)!important}
+.og-st{font-size:clamp(.62rem,min(1.6vh,2.6vw),1rem)!important;padding:clamp(2px,.5vh,6px) clamp(7px,1.2vh,14px)!important}
+.outils a{max-width:clamp(74px,min(12vh,18vw),130px)!important}
+.outils .ic{max-width:clamp(54px,min(9vh,14vw),104px)!important;border-radius:clamp(16px,2.6vh,30px)!important}
+.outils b{font-size:clamp(.66rem,min(1.7vh,2.6vw),1.05rem)!important}
+.outils-t{font-size:clamp(.74rem,1.6vh,1rem)!important}
+.bulle{padding:clamp(7px,min(1.3vh,2vw),16px) clamp(8px,min(1.4vh,2vw),18px)!important}
+.b-ic{width:clamp(32px,min(5vh,8.2vw),58px)!important;height:clamp(32px,min(5vh,8.2vw),58px)!important}
+.b-ic svg{width:clamp(19px,2.6vh,30px)!important;height:clamp(19px,2.6vh,30px)!important}
+.b-tx b{font-size:clamp(.78rem,min(2vh,3.2vw),1.25rem)!important}.b-tx small{font-size:clamp(.64rem,min(1.5vh,2.6vw),.95rem)!important}
+.hello small,.hello h2{font-size:clamp(.9rem,1.9vh,1.2rem)!important}
+.top .lg img{height:clamp(44px,6vh,64px)!important}
+.top h1{font-size:clamp(1.05rem,min(2.8vh,4vw),1.9rem)!important}
+.top h1::after{font-size:clamp(.5rem,min(1.3vh,2.2vw),.9rem)!important}
+.who .ini{width:clamp(40px,5.5vh,56px)!important;height:clamp(40px,5.5vh,56px)!important;font-size:clamp(.9rem,2vh,1.2rem)!important}
 .top h1{flex:1;min-width:0;text-align:center!important;border-left:0!important;margin:0!important;padding:0!important}
 .top h1::after{content:"Service des équipements sportifs et associatifs"!important;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  font-family:inherit!important;font-size:.5rem!important;font-weight:500!important;letter-spacing:.02em!important;line-height:1.2!important;color:#aaa4a2!important}
@@ -1004,5 +1043,6 @@ $('#install').onclick = async () => { if (!ask) return; ask.prompt(); await ask.
     if(ouvrir){b.setAttribute('aria-expanded','true');document.body.classList.add('b-'+id)}});
 })();
 </script>
+<script>(function(){const h=document.querySelector('header.top');const f=()=>{if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};f();addEventListener('resize',f);addEventListener('load',f)})();</script>
 </body>
 </html>
