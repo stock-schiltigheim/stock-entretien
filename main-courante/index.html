@@ -3891,7 +3891,7 @@ function epTuile(v,t,s,n,cls,i){return `<button type="button" class="ep-t ${cls}
 I.bell='<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>';
 I.shield='<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
 const ACC_LIBRE=['degradations','journee','archives','suivi','atraiter'];
-function accOk(v){return VIEWS.includes(v)&&!ecranCache(v)&&(navItems().some(x=>x.v===v)||ACC_LIBRE.includes(v))}
+function accOk(v){if(v==='cles')return !SEUL&&!(ecranMoi().cache||[]).includes('cles')&&(S.sup||droit('cles')||(window.mcMoi?.()?.profil||'')!=='agent');return VIEWS.includes(v)&&!ecranCache(v)&&(navItems().some(x=>x.v===v)||ACC_LIBRE.includes(v))}
 function accBadges(){const o={};navItems().forEach(x=>{if(x.b)o[x.v]=x.b});return o}
 const ACC_OT={pret:['Prêts','#a99be0','#6a5bb0'],vient:['Visites','#f0a3b0','#d26b7e'],secu:['Sécurité','#7cc4bb','#3f8f88'],qui:['Contacts','#efb98a','#cf7f4c']};
 const ACC_HUBS=[
