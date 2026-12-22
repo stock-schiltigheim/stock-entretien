@@ -2122,7 +2122,7 @@ async function resolveNames(){
 /* ============ navigation ============ */
 function navItems(){
   const nA=S.interv.filter(needsAtal).length,nD=S.demandes.filter(d=>d.statut==='a_traiter').length;
-  const L=[{v:'accueil',n:'Accueil',i:'home',g:0},{v:'signaler',n:'Nouveau bon',i:'plus',go:true,g:0},{v:'suivi',n:'Suivi',i:'list',b:S.sup?S.interv.filter(isLate).length:0,g:0},
+  const L=[{v:'accueil',n:'Accueil',i:'home',g:0},{v:'signaler',n:'Créer un bon',i:'plus',go:true,g:0},{v:'suivi',n:'Suivi',i:'list',b:S.sup?S.interv.filter(isLate).length:0,g:0},
     {v:'missions',n:'Missions',i:'flag',b:S.missions.filter(m=>mStat(m,today())==='probleme').length,g:0},
     ...(plVoit()?[{v:'planning',n:'Équipes et fiches de poste',i:'users',g:1}]:[]),...(window.mcMoi?.()?.admin?[{v:'lieux',n:'Sites et zones',i:'settings',g:2}]:[]),{v:'clubs',n:'Signalements QR (clubs, écoles…)',i:'users',g:1,b:(S.sigs||[]).filter(x=>x.statut==='nouveau').length},{v:'rondes',n:'Rondes',i:'repeat',g:1},{v:'echeances',n:'Contrôles obligatoires',i:'cal',g:1,b:echItems().filter(x=>x.st==='retard'||x.st==='bientot').length},{v:'archives',n:'Dossiers terminés',i:'check',g:1},{v:'demandes',n:'Demandes CTM / ATAL',i:'clip',b:S.sup?nA+S.demandes.filter(dSaisir).length:0,g:1},{v:'cles',n:'Clés et badges',i:'key',b:S.sup?S.cles.filter(keyLate).length:0,g:1},{v:'passages',n:'Passages d\'entreprises',i:'build',b:S.passages.filter(psOpen).length,g:1},{v:'prets',n:'Prêts de matériel',i:'box',b:S.prets.filter(pLate).length,g:1},{v:'materiel',n:'Matériel sportif',i:'goal',b:S.equip.filter(eqAlert).length,g:1},{v:'evenements',n:'Manifestations',i:'cal',g:1},
     {v:'agenda',n:'Agenda',i:'agenda',b:S.agenda.filter(formAlert).length,g:2},{v:'annuaire',n:'Annuaire',i:'phone',g:2}];
@@ -3215,7 +3215,7 @@ function renderSuivi(){
   const po={urgente:0,haute:1,normale:2,basse:3};
   items.sort((a,b)=>S.fStat==='termine'?((b.termineLe||'')>(a.termineLe||'')?1:-1):((isLate(b)-isLate(a))||(po[a.priorite]-po[b.priorite])||((a.echeance||'9999')<(b.echeance||'9999')?-1:1)));
   const states=[['afaire','Tous les ouverts'],['urgent','Urgents'],['retard','En retard'],...(S.sup?[['atal','ATAL à saisir']]:[]),['tout','Tout']];
-  return `<div class="sechead"><h2>Suivi des interventions</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-export="1">Exporter (CSV)</button>${S.canWrite?`<button type="button" class="go" data-view="signaler" data-fresh="1">${ic('plus')}Signaler</button>`:''}</div></div>
+  return `<div class="sechead"><h2>Suivi des interventions</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-export="1">Exporter (CSV)</button>${S.canWrite?`<button type="button" class="go" data-view="signaler" data-fresh="1">${ic('plus')}Créer un bon</button>`:''}</div></div>
   <div class="acc-k3 acc-suivi">${[['nouveau','k-new','bell','Nouveaux'],['encours','k-cours','wrench','En cours'],['termine','k-fini','check','Terminés']].map(([k,c,i,l])=>`<button type="button" class="acc-k ${c}" data-fstat="${k}" aria-pressed="${S.fStat===k}">${ic(i)}<span class="n num">${counts[k]}</span><span class="l">${l}</span></button>`).join('')}</div>
   <div class="filters">
     <div class="fmenus">
@@ -4326,7 +4326,7 @@ function renderAccueilV3(){ecranAnim();
   return `<div class="ep">
     <section class="ep-hello"><small>${esc(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</small><h2>${h<18?'Bonjour':'Bonsoir'}${me?', '+esc(me):''}</h2>
       <span class="ep-etat ${A.urg.length?'ko':nA?'mi':'ok'}">${A.urg.length?`${A.urg.length} urgent${A.urg.length>1?'s':''} à traiter`:nA?`${nA} point${nA>1?'s':''} à traiter`:'Tout est en ordre'}</span></section>
-    ${S.canWrite?`<button type="button" class="ep-sig" data-sighub="1"><span class="ep-ic">${ic('plus')}</span><span class="ep-tx"><b>Nouveau bon</b><small>Un problème, une demande ATAL, une entreprise, un contrôle</small></span></button>`:''}
+    ${S.canWrite?`<button type="button" class="ep-sig" data-sighub="1"><span class="ep-ic">${ic('plus')}</span><span class="ep-tx"><b>Créer un bon</b><small>Un problème, une demande ATAL, une entreprise, un contrôle</small></span></button>`:''}
     <div class="ep-grid">
       ${epTuile('atraiter','Suivi',A.urg.length?`${A.urg.length} urgent${A.urg.length>1?'s':''} · bons, ATAL, entreprises, contrôles`:'Bons, ATAL, entreprises, contrôles',nA,'ep-rouge','list')}
       ${epTuile('journee','Ma journée',J.length?`${J.length} point${J.length>1?'s':''} aujourd'hui`:'Missions, rondes, rendez-vous',J.length,'ep-vert','cal')}
@@ -6893,7 +6893,7 @@ renderAccueil=function(){ecranAnim();
   ACC_HUBS.forEach(H=>{const L=H.L.filter(x=>accOk(x[0]));if(!L.length)return;const b=L.reduce((s,x)=>s+(NB[x[0]]||0),0);
     OT.push(`<button type="button" class="acc-ot" data-acchub="${H.k}" title="${esc(H.t)} : ${esc(H.s)}" style="--c1:${ACC_OT[H.k][1]};--c2:${ACC_OT[H.k][2]}"><span class="acc-oti">${ic(H.i)}${b?`<span class="acc-bd num">${b>99?'99+':b}</span>`:''}</span><span class="acc-otl">${esc(ACC_OT[H.k][0])}</span></button>`)});
   const B=[];
-  if(S.canWrite)B.push(`<button type="button" class="acc2-b" data-sighub="1" style="--c1:#f2808c;--c2:#d9394b"><span class="b-ic">${ic('alert')}</span><span class="b-tx"><b>Signaler un problème</b><small>Panne, casse, fuite…</small></span><i aria-hidden="true">›</i></button>`);
+  if(S.canWrite)B.push(`<button type="button" class="acc2-b" data-sighub="1" style="--c1:#f2808c;--c2:#d9394b"><span class="b-ic">${ic('plus')}</span><span class="b-tx"><b>Créer un bon</b><small>Problème, demande, contrôle…</small></span><i aria-hidden="true">›</i></button>`);
   if(accOk('missions')){const OM=accMissions(1);const x=OM[0];let sub='Aucun ordre de mission prévu';
     if(x){const j=accJour(x.d);sub=(x.d===t?"Aujourd'hui":j.j+' '+j.n)+' · '+(x.m.titre||mtOf(x.m.type).nom)}
     B.push(`<button type="button" class="acc2-b" ${x?`data-openom="${esc(x.m.id)}"`:'data-view="missions"'} style="--c1:#7cc4bb;--c2:#3f8f88"><span class="b-ic">${ic('cal')}</span><span class="b-tx"><b>Ordres de mission à venir</b><small>${esc(sub)}</small></span><i aria-hidden="true">›</i></button>`)}
