@@ -1,16 +1,32 @@
 {
   "id": "portail-secteur-est",
-  "name": "Portail de proximité du Secteur Est – Ville de Schiltigheim",
-  "short_name": "Secteur Est",
-  "description": "Stock entretien, maintenance technique et registres de sécurité du Secteur Est.",
+  "name": "Portail de proximité – Ville de Schiltigheim",
+  "short_name": "Portail proximité",
+  "description": "Maintenance, conformité ERP et stock de produits d’entretien des équipements sportifs et associatifs.",
   "lang": "fr",
   "start_url": "portail.html",
   "scope": "./portail",
   "display": "standalone",
-  "background_color": "#f6f2f2",
-  "theme_color": "#e83447",
+  "background_color": "#e73446",
+  "theme_color": "#e73446",
   "icons": [
-    { "src": "portail-192.png?v=2", "sizes": "192x192", "type": "image/png" },
-    { "src": "portail-512.png?v=2", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "portail-192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "portail-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "portail-maskable-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
