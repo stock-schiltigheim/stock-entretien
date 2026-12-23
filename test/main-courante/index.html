@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr" data-theme="light">
 <head>
-<meta name="mc-version" content="b5b342e1a85a">
+<meta name="mc-version" content="9b19f7e66c57">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -4348,9 +4348,9 @@ function plSiteOf(id){return PL_SITES.find(x=>x.id===plS(id))||PL_SITES[0]}
 const PL_J=[[1,'Lundi','Lu'],[2,'Mardi','Ma'],[3,'Mercredi','Me'],[4,'Jeudi','Je'],[5,'Vendredi','Ve'],[6,'Samedi','Sa'],[7,'Dimanche','Di']];
 const PL_F={agent:"Agent d'entretien",resp:"Responsable d'installation",secteur:'Responsable de secteur'};
 const PL_RANG={secteur:0,resp:1,agent:2};
-const PL_PST={absent:['Absent','#d64545'],maladie:['Absent','#d64545'],conge:['Absent','#d64545'],formation:['Formation','#2f6fd6'],autre:['Absent','#d64545'],service:['En service','#1f9d55']};
-function plAujTxt(p,c){const x=(S.prs||{})[today()+'_'+p.id];if(x&&x.statut&&x.statut!=='service'){const z=PL_PST[x.statut]||PL_PST.autre;return `<b style="color:${z[1]}">${z[0]}</b>${x.note?`<small>${esc(x.note)}</small>`:''}`}
-  if(x&&x.statut==='service'&&!(c&&c.on))return `<b style="color:#1f9d55">En service</b>${x.note?`<small>${esc(x.note)}</small>`:''}`;return c&&c.on?esc(plCreneau(c)):'<span class="muted">Repos</span>'}
+const PL_PST={absent:['Absent','#d64545'],maladie:['Absent','#d64545'],conge:['Absent','#d64545'],formation:['Absent','#d64545'],autre:['Absent','#d64545'],service:['Présent','#1f9d55']};
+function plAujTxt(p,c){const x=(S.prs||{})[today()+'_'+p.id];if(x&&x.statut&&x.statut!=='service'){const z=PL_PST[x.statut]||PL_PST.autre;return `<b style="color:${z[1]}">${z[0]}</b>`}
+  if(x&&x.statut==='service'&&!(c&&c.on))return `<b style="color:#1f9d55">Présent</b>`;return c&&c.on?esc(plCreneau(c)):'<span class="muted">Repos</span>'}
 const plSect=p=>!!p.secteur&&p.fonction!=='agent';
 const plSectTxt=()=>'Ensemble du secteur Est : '+PL_SITES.map(x=>x.nom).join(', ');
 const PL_ESP_DEF={mandela:["2e étage · Salle de réunion", "2e étage · Bureau du centre socio-culturel", "2e étage · Local ménage", "2e étage · Clubhouse du SUSTT", "2e étage · Cuisine du clubhouse SUSTT", "2e étage · Local de rangement du SUSTT", "2e étage · Local de rangement Ville", "2e étage · Toilettes hommes et femmes", "1er étage · Hall festif", "1er étage · Toilettes", "1er étage · Bar", "1er étage · Cuisine", "1er étage · Réserve", "1er étage · Espace d'attente et de sécurité", "1er étage · Salle de tennis de table", "1er étage · Vestiaires tennis de table", "1er étage · Gradins tennis de table", "RDC · Omni A · Grande salle Omni A", "RDC · Omni A · Gradins Omni A", "RDC · Omni A · 2 vestiaires arbitres Omni A", "RDC · Omni A · Salle d'escalade", "RDC · Omni A · Vestiaires 5, 6, 7 et 8", "RDC · Omni A · Salle d'expression corporelle", "RDC · Omni A · Vestiaires expression corporelle", "RDC · Omni A · Toilettes hommes et femmes", "RDC · Omni A · Bureaux du hand", "RDC · Omni A · Couloir Omni A", "RDC · Omni A · Ascenseur", "RDC · Omni A · Escaliers arrière (près de l'ascenseur)", "RDC · Accueil · Accueil", "RDC · Accueil · Bureau lycée / collège / responsable d'installation", "RDC · Accueil · Toilettes hommes et femmes", "RDC · Accueil · Escaliers côté Omni A", "RDC · Accueil · Escaliers côté Omni B", "RDC · Omni B · Salle Omni B", "RDC · Omni B · Gradins Omni B", "RDC · Omni B · Vestiaires 1, 2, 3 et 4", "RDC · Omni B · Vestiaires arbitres Omni B", "RDC · Omni B · Clubhouse basket", "RDC · Omni B · Salle de convivialité", "RDC · Omni B · Couloir Omni B", "RDC · Omni B · Dojo", "RDC · Omni B · Gradins dojo", "RDC · Omni B · Escaliers arrière (près du dojo)"],
