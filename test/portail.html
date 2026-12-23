@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TEST · Portail de proximité – Secteur Est</title>
-<meta name="description" content="Portail de proximité du Secteur Est – Ville de Schiltigheim : gestion des stocks, maintenance et interventions, conformité ERP.">
+<meta name="description" content="Portail de proximité du Secteur Est – Ville de Schiltigheim : stock de produits d’entretien, maintenance et interventions, conformité ERP.">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="portail.webmanifest?v=2">
 <link rel="icon" href="portail-192.png?v=2">
@@ -733,7 +733,7 @@ function lxCharger(sb){if(LX.p)return LX.p;LX.p=(async()=>{try{const [z,l]=await
   if(z.error||l.error||!(z.data||[]).length||!(l.data||[]).length)return;const Z=z.data.filter((x)=>x.actif!==false),L=l.data.filter((x)=>x.actif!==false&&Z.some((y)=>y.id===x.zone));if(!Z.length||!L.length)return;
   PR_SITES.splice(0,PR_SITES.length,...Z.map((x)=>({id:x.id,nom:x.nom_long||x.nom})));LX.zoneDe={};L.forEach((x)=>{LX.zoneDe[x.id]=x.zone});Z.forEach((x)=>{if(!LX.zoneDe[x.id])LX.zoneDe[x.id]=x.id});
   LX.lieux=L;if(typeof SITES3!=='undefined')SITES3.splice(0,SITES3.length,...L.map((x)=>({k:x.id,n:x.court||x.nom})));}catch(e){/* listes par défaut */}})();return LX.p}
-const PR_ST={service:{l:'En service',c:'#1f9d55'},maladie:{l:'Maladie',c:'#d64545'},conge:{l:'Congé',c:'#e08a00'},formation:{l:'Formation',c:'#2f6fd6'},autre:{l:'Autre',c:'#7a6fa8'},repos:{l:'Repos',c:'#b4aea5'}};
+const PR_ST={service:{l:'En service',c:'#1f9d55'},absent:{l:'Absent',c:'#d64545'},maladie:{l:'Absent',c:'#d64545'},conge:{l:'Absent',c:'#d64545'},formation:{l:'Formation',c:'#2f6fd6'},autre:{l:'Absent',c:'#d64545'},repos:{l:'Repos',c:'#b4aea5'}};
 const PR_F={secteur:'Responsable de secteur',resp:"Responsable d'installation",agent:"Agent d'entretien"};
 const PR={sb:null,uid:null,plan:[],pres:{},off:0,sel:null,open:{}};
 function prAnneau(n,t){const r=26,C=2*Math.PI*r,f=t?n/t:0;const col=!t?'#b4aea5':n===t?'#1f9d55':f>=.5?'#e08a00':'#d64545';
@@ -768,8 +768,8 @@ function prDessin(){const box=$('#pres');if(!box)return;const iso=prIso(PR.off);
   box.hidden=false}
 function prFeuille(){const p=PR.plan.find((x)=>x.id===PR.sel);if(!p)return '';const iso=prIso(PR.off);const z=prStatut(p,iso);
   return `<div class="pr-fd" data-prclose="1"></div><div class="pr-f" role="dialog" aria-label="Statut de ${esc(p.nom)}"><b>${esc(p.nom)}</b><small>${z.prevu?'Prévu : '+esc(prCr(z.c)):'Pas prévu au planning ce jour-là'}</small>
-    <div class="pr-ch">${['service','maladie','conge','formation','autre'].map((k)=>`<button type="button" data-prst="${k}" aria-pressed="${z.st===k}"><i style="background:${PR_ST[k].c}"></i>${PR_ST[k].l}</button>`).join('')}</div>
-    <input id="pr-note" maxlength="60" placeholder="Précision facultative (ex. : remplacé par…)" value="${esc(z.note)}">
+    <div class="pr-ch">${['service','absent','formation'].map((k)=>`<button type="button" data-prst="${k}" aria-pressed="${z.st===k||(k==='absent'&&['maladie','conge','autre'].includes(z.st))}"><i style="background:${PR_ST[k].c}"></i>${PR_ST[k].l}</button>`).join('')}</div>
+    <input id="pr-note" maxlength="60" placeholder="Remplacé par… (ne pas noter le motif)" value="${esc(z.note)}">
     <div class="pr-act"><button type="button" class="pr-ok" data-prsave="1">Enregistrer</button>${PR.pres[p.id]?'<button type="button" data-prreset="1">Revenir au planning</button>':''}<button type="button" data-prclose="1">Fermer</button></div></div>`}
 async function prEcrire(st){const p=PR.plan.find((x)=>x.id===PR.sel);if(!p)return;const iso=prIso(PR.off);const id=iso+'_'+p.id;
   try{if(st===null){await PR.sb.from('mc_docs').delete().eq('col','presence').eq('id',id);delete PR.pres[p.id]}
@@ -790,7 +790,7 @@ async function prDemarrer(sb,uid){PR.sb=sb;PR.uid=uid;try{await prCharger()}catc
 const G = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 // Les trois applications (même compte pour les trois)
 const APPS = [
-  { id: 'stock', t: 'Gestion des stocks', court: 'Stocks', url: './', table: 'se_notifs', c: ['#4a5a8c', '#3a3fa8', 'rgba(20,34,74,.5)'], tag: '#3a3fa8',
+  { id: 'stock', t: 'Stock de produits d’entretien', court: 'Stock de produits d’entretien', url: './', table: 'se_notifs', c: ['#4a5a8c', '#3a3fa8', 'rgba(20,34,74,.5)'], tag: '#3a3fa8',
     i: G('<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>') },
   { id: 'mc', t: 'Maintenance & Interventions', court: 'Maintenance', url: 'main-courante/', table: 'mc_notifs', c: ['#3fc4ae', '#0e7366', 'rgba(11,110,95,.45)'], tag: '#0e7366',
     i: G('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.5-.5-2.3z"/>') },
@@ -891,7 +891,7 @@ async function tableau(sb) {
     sb.from('requests').select('id, site_id, status').eq('status', 'en_attente'),
     sb.from('orders').select('id, site_id, status').eq('status', 'a_valider')]);
   const ok = (r) => (r && !r.error && r.data) || [];
-  const KO = []; if (mc.error && sig.error) KO.push('Maintenance'); if (rr.error && nc.error) KO.push('Conformité ERP'); if (st.error && rq.error) KO.push('Stocks');
+  const KO = []; if (mc.error && sig.error) KO.push('Maintenance'); if (rr.error && nc.error) KO.push('Conformité ERP'); if (st.error && rq.error) KO.push('Stock de produits d’entretien');
   const U = []; // { niv: 1|2, app, txt, sub, url, site }
   const etat = {}; SITES3.forEach((x) => { etat[x.k] = { mc: 0, reg: 0, stock: 0 }; });
   const pire = (k, app, niv) => { if (k && etat[k]) etat[k][app] = Math.max(etat[k][app], niv); };
@@ -1219,5 +1219,6 @@ function monte(){const top=box.querySelector('.og-top'),L=[...box.querySelectorA
 new MutationObserver(monte).observe(box,{childList:true,subtree:true});addEventListener('resize',monte);document.fonts&&document.fonts.ready.then(monte);monte();
 const tour=t=>{if(!document.hidden&&G&&scrollY<300)pose(t);requestAnimationFrame(tour)};if(!calme)requestAnimationFrame(tour)}
 </script><div id="bandeau-test" style="position:fixed;left:0;right:0;top:0;height:5px;background:#f08c00;z-index:2147483647;pointer-events:none"></div><div style="position:fixed;left:10px;top:9px;z-index:2147483647;background:#f08c00;color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2);pointer-events:none">TEST</div>
+<style id="nom-stock">.og-app:nth-child(3) b{white-space:normal!important;font-size:calc(12.5 * var(--u))!important;line-height:1.12!important;margin-bottom:-1.12em!important;text-align:center}</style>
 </body>
 </html>

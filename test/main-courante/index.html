@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr" data-theme="light">
 <head>
-<meta name="mc-version" content="bba14a0d3368">
+<meta name="mc-version" content="b5b342e1a85a">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -4348,7 +4348,7 @@ function plSiteOf(id){return PL_SITES.find(x=>x.id===plS(id))||PL_SITES[0]}
 const PL_J=[[1,'Lundi','Lu'],[2,'Mardi','Ma'],[3,'Mercredi','Me'],[4,'Jeudi','Je'],[5,'Vendredi','Ve'],[6,'Samedi','Sa'],[7,'Dimanche','Di']];
 const PL_F={agent:"Agent d'entretien",resp:"Responsable d'installation",secteur:'Responsable de secteur'};
 const PL_RANG={secteur:0,resp:1,agent:2};
-const PL_PST={maladie:['Maladie','#d64545'],conge:['Congé','#e08a00'],formation:['Formation','#2f6fd6'],autre:['Autre','#7a6fa8'],service:['En service','#1f9d55']};
+const PL_PST={absent:['Absent','#d64545'],maladie:['Absent','#d64545'],conge:['Absent','#d64545'],formation:['Formation','#2f6fd6'],autre:['Absent','#d64545'],service:['En service','#1f9d55']};
 function plAujTxt(p,c){const x=(S.prs||{})[today()+'_'+p.id];if(x&&x.statut&&x.statut!=='service'){const z=PL_PST[x.statut]||PL_PST.autre;return `<b style="color:${z[1]}">${z[0]}</b>${x.note?`<small>${esc(x.note)}</small>`:''}`}
   if(x&&x.statut==='service'&&!(c&&c.on))return `<b style="color:#1f9d55">En service</b>${x.note?`<small>${esc(x.note)}</small>`:''}`;return c&&c.on?esc(plCreneau(c)):'<span class="muted">Repos</span>'}
 const plSect=p=>!!p.secteur&&p.fonction!=='agent';
@@ -4429,7 +4429,7 @@ function renderPlanning(){
   const G=plGens(site);const j=plJour(today());
   if(!G.length){const dep=PL_DEPART[site]||[];const nb=dep.reduce((n,[,k])=>n+k,0);
     return `<div class="sec plsec" style="gap:14px">${head}${chipsSite}<div class="plbox plvide"><b>Aucune fiche pour ${esc(plSiteOf(site).court)}.</b>
-      ${ed&&nb?`<span class="small muted">${dep.map(([f,k])=>k+' '+(f==='resp'?"responsable d'installation":"agent"+(k>1?'s':'')+" d'entretien")).join(' et ')} : les fiches sont créées vides, vous les complétez ensuite.</span><button type="button" class="go" data-plimp="1">${ic('users')}Reprendre les noms de Gestion des stocks</button><button type="button" data-plinit="1">${ic('plus')}Créer ${nb} fiches vides</button>`:''}${ed?`<button type="button" data-plnew="1">${ic('plus')}Ajouter une personne</button>`:''}</div></div>`}
+      ${ed&&nb?`<span class="small muted">${dep.map(([f,k])=>k+' '+(f==='resp'?"responsable d'installation":"agent"+(k>1?'s':'')+" d'entretien")).join(' et ')} : les fiches sont créées vides, vous les complétez ensuite.</span><button type="button" class="go" data-plimp="1">${ic('users')}Reprendre les noms de Stock de produits d’entretien</button><button type="button" data-plinit="1">${ic('plus')}Créer ${nb} fiches vides</button>`:''}${ed?`<button type="button" data-plnew="1">${ic('plus')}Ajouter une personne</button>`:''}</div></div>`}
   const tab=`<div class="plbox plsemw"><table class="pltab"><thead><tr><th>Agent</th><th>Horaires</th><th>Espaces de travail</th><th class="r">Heures / sem.</th><th>Aujourd'hui</th>${ed?'<th></th>':''}</tr></thead><tbody>
     ${G.map(p=>{const E=plEspDe(p);const c=(p.semaine||{})[j];return `<tr data-plopen="${esc(p.id)}" tabindex="0"><td><b>${esc(p.nom||'Sans nom')}</b><small>${PL_F[p.fonction]||''}</small></td><td class="num">${esc(plResume(p)||'—')}${plOpt(p)?`<small>+ option samedi de manifestation</small>`:''}</td>
       <td class="plclamp">${plSect(p)?`<b class="plsect">Ensemble du secteur</b>${E.length?'<br>':''}`:''}${E.length?esc(plEspCourt(E)):plSect(p)?'':(p.fonction==='resp'?'<span class="muted">Ensemble du site</span>':'<span class="muted">À définir</span>')}</td><td class="r num"><b>${plHeures(p)}</b></td><td class="num">${plAujTxt(p,c)}</td>${ed?`<td class="r"><button type="button" class="pldelb" data-pldel="${esc(p.id)}" title="Supprimer ${esc(p.nom||'')}" aria-label="Supprimer ${esc(p.nom||'')}">${ic('trash')}</button></td>`:''}</tr>`}).join('')}</tbody></table></div>`;
@@ -4642,11 +4642,11 @@ async function plPdf(quoi){toast('Préparation du PDF…');try{await needLib('pd
   const sites=quoi==='tous'?PL_SITES.map(x=>x.id).filter(id=>plGens(id).length):[S.plSite||PL_SITES[0]?.id];if(!sites.length){toast('Aucune fiche à exporter.');return}
   plPdfSynthese(doc,sites);sites.forEach(sid=>plGens(sid).forEach(p=>{const k=plFicheK(p);doc.addPage();[PLK,PLC]=k;plPdfFiche(doc,p);PLK=1;PLC=false}));plPdfPieds(doc);
   await plPdfSauver(doc,'Equipes-'+(quoi==='tous'?'Secteur-Est':slug(plSiteOf(sites[0]).court))+'-'+today()+'.pdf');toast('PDF prêt : répartition des espaces + '+sites.reduce((n,s)=>n+plGens(s).length,0)+' fiches')}
-/* ===== reprendre les noms des agents et responsables de Gestion des stocks ===== */
+/* ===== reprendre les noms des agents et responsables de Stock de produits d’entretien ===== */
 function plSiteStock(nom){const n=String(nom||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const nr=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const c=SITES_TOUS.find(x=>n.includes(x.id.replace(/-/g,' '))||n.includes(nr(x.court)));return c?c.zone:null}
 const plCle=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
 const plProvisoire=p=>/^(agent d'entretien( \d+)?|responsable d'installation)$/i.test((p.nom||'').trim());
-async function plImportPrep(){if(!window.mcStockEquipe){toast('Fonction indisponible. Rechargez la page.');return}toast('Lecture des équipes de Gestion des stocks…');
+async function plImportPrep(){if(!window.mcStockEquipe){toast('Fonction indisponible. Rechargez la page.');return}toast('Lecture des équipes de Stock de produits d’entretien…');
   try{const D=await window.mcStockEquipe();const site=Object.fromEntries((D.sites||[]).map(x=>[x.id,plSiteStock(x.name||x.short_name)]));
     const L=[...(D.agents||[]).filter(a=>a.active!==false&&a.full_name&&a.full_name!=="Toute l'équipe").map(a=>({nom:a.full_name.trim(),fonction:'agent',site:site[a.site_id],src:'agent:'+a.id})),
       ...(D.resp||[]).filter(r=>r.active!==false&&r.full_name).map(r=>({nom:r.full_name.trim(),fonction:'resp',site:site[r.site_id],src:'profil:'+r.id}))].filter(x=>x.site);
@@ -4659,10 +4659,10 @@ async function plImportGo(){const L=(S.plImport||[]).filter(x=>x.act!=='deja');i
       else await S.db.collection('planning').add({nom:x.nom,fonction:x.fonction,site:x.site,src:x.src,actif:true,semaine:{},espaces:[],missions:{},creeLe:now,creePar:S.myId,majLe:now,majPar:S.myId})}
     S.busy=false;S.plImport=null;toast(L.length+' fiche'+(L.length>1?'s':'')+' mise'+(L.length>1?'s':'')+' à jour avec les noms du stock');render()}catch(e){S.busy=false;toast(errMsg(e))}}
 function plImportHTML(){const L=S.plImport||[];const by=PL_SITES.map(x=>({x,L:L.filter(z=>z.site===x.id)})).filter(g=>g.L.length);const n=L.filter(z=>z.act!=='deja').length;
-  return `<section class="plbox plfiche"><h3 style="margin:0">Reprendre les noms de Gestion des stocks</h3>
-    ${by.length?`<p class="small muted" style="margin:0">Voici les agents d'entretien et responsables d'installation trouvés dans Gestion des stocks. Les fiches provisoires (« Agent d'entretien 1 »…) sont renommées en gardant ce qui est déjà rempli.</p>
+  return `<section class="plbox plfiche"><h3 style="margin:0">Reprendre les noms de Stock de produits d’entretien</h3>
+    ${by.length?`<p class="small muted" style="margin:0">Voici les agents d'entretien et responsables d'installation trouvés dans Stock de produits d’entretien. Les fiches provisoires (« Agent d'entretien 1 »…) sont renommées en gardant ce qui est déjà rempli.</p>
     <table class="pltab"><thead><tr><th>Site</th><th>Personne</th><th>Fonction</th><th>Ce qui sera fait</th></tr></thead><tbody>${by.map(({x,L})=>L.map((z,i)=>`<tr>${i?'':`<td rowspan="${L.length}"><b>${esc(x.court)}</b></td>`}<td><b>${esc(z.nom)}</b></td><td>${PL_F[z.fonction]}</td><td>${z.act==='deja'?'<span class="muted">Déjà présent</span>':z.act==='renomme'?'Remplace « '+esc(z.ancien)+' »':'Nouvelle fiche'}</td></tr>`).join('')).join('')}</tbody></table>`
-    :`<p class="small" style="margin:0">Aucun agent ni responsable trouvé dans Gestion des stocks pour les sites du secteur.</p>`}
+    :`<p class="small" style="margin:0">Aucun agent ni responsable trouvé dans Stock de produits d’entretien pour les sites du secteur.</p>`}
     <div class="plout">${n?`<button type="button" class="go" data-plimpgo="1">${ic('check')}Confirmer (${n} fiche${n>1?'s':''})</button>`:''}<button type="button" data-plimpno="1">${n?'Annuler':'Fermer'}</button></div></section>`}
 const lxSlug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'site';
 function lxListes(){const D=S.lieuxDB;return {Z:(D?.zones||ZONES.map((z,i)=>({id:z.id,nom:z.nom,nom_long:z.long,description:z.desc,resp_titre:z.titre,couleur:z.hex,ordre:(i+1)*10,actif:true}))).slice().sort((a,b)=>(a.ordre||0)-(b.ordre||0)),
@@ -4677,7 +4677,7 @@ function renderLieux(){if(!window.mcMoi?.()?.admin)return `<div class="card empt
       <table class="pltab"><tbody>${Lz.map(l=>`<tr><td><b>${esc(l.court)}</b><small>${esc(l.nom)}${l.actif===false?' · désactivé':''}</small></td><td class="num">${esc(l.ini||'')}</td><td class="r"><button type="button" class="link" data-lxedit="lieu:${esc(l.id)}">Modifier</button></td></tr>`).join('')||'<tr><td class="muted">Aucun site dans cette zone.</td></tr>'}</tbody></table>
       <div style="padding:10px 12px"><button type="button" data-lxedit="lieu:+${esc(z.id)}">${ic('plus')}Ajouter un site dans cette zone</button></div></section>`}).join('')}
     <div class="plout"><button type="button" class="go" data-lxedit="zone:+">${ic('plus')}Ajouter une zone</button></div>
-    <p class="small muted" style="margin:0">Conformité ERP et Gestion des stocks ont chacune leur propre liste de sites, à compléter dans ces applications.</p></div>`}
+    <p class="small muted" style="margin:0">Conformité ERP et Stock de produits d’entretien ont chacune leur propre liste de sites, à compléter dans ces applications.</p></div>`}
 function lxForm(ed,Z,L){const [t,id]=ed.split(':');const neuf=id.startsWith('+');
   if(t==='zone'){const z=neuf?{id:'',nom:'',nom_long:'',description:'',resp_titre:'',couleur:['#b5452a','#7a4fa0','#1f7a7a','#a0751f'][Z.length%4],ordre:(Z.length+1)*10,actif:true}:Z.find(x=>x.id===id)||{};
     return `<section class="plbox plfiche" id="lxform" data-lx="zone" data-id="${esc(neuf?'':z.id)}"><h3 style="margin:0">${neuf?'Nouvelle zone':'Modifier la zone'}</h3><div class="plgrid">
@@ -4773,7 +4773,7 @@ function renderAcces(){
   return `<div class="sechead"><h2>Accès</h2><span class="small muted">${on} compte${on>1?'s':''} sur ${L.length} ont accès</span></div>
   <section class="card" style="padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b>Urgences</b><br><span class="small muted">Le choix « C'est urgent ? » quand on signale un problème, et le compteur des urgences sur l'accueil.</span></span>
     <button type="button" class="${urgOn()?'go':''}" data-affurg="1" aria-pressed="${urgOn()}" style="min-width:150px">${urgOn()?'Affichées · masquer':'Masquées · afficher'}</button></section>
-  <p class="small muted" style="margin:0;max-width:72ch">Pour chaque compte Gestion des stocks : ouvrez ou fermez l'accès à Maintenance & Interventions, choisissez ses zones et son profil. <b>Agent</b> : signaler, suivre, missions, demandes, clés, matériel. <b>Responsable d'installation</b> : en plus le pilotage et les statistiques. <b>Superviseur adjoint</b> : tout, comme vous, sauf cet écran. Les changements comptent à la prochaine ouverture de l'application par la personne.</p>
+  <p class="small muted" style="margin:0;max-width:72ch">Pour chaque compte Stock de produits d’entretien : ouvrez ou fermez l'accès à Maintenance & Interventions, choisissez ses zones et son profil. <b>Agent</b> : signaler, suivre, missions, demandes, clés, matériel. <b>Responsable d'installation</b> : en plus le pilotage et les statistiques. <b>Superviseur adjoint</b> : tout, comme vous, sauf cet écran. Les changements comptent à la prochaine ouverture de l'application par la personne.</p>
   <div class="items">${L.map(c=>{const sec=c.role==='secteur';const z=c.zones||[];
     return `<section class="card acc ${c.acces?'':'off'}" data-acc="${esc(c.id)}">
       <div class="acc-h"><span class="av2">${esc((c.full_name||'?').trim().slice(0,1).toUpperCase())}</span><span style="min-width:0"><b>${esc(c.full_name||'Sans nom')}</b><span class="small muted" style="display:block">${esc(ROLES_STOCK[c.role]||c.role||'')}${c.active?'':' · compte Stock Entretien désactivé'}</span></span>
