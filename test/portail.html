@@ -1000,7 +1000,7 @@ async function drawPush(sb, uid, err) {
   };
   if (st === 'bloque' || lsGet('pt.push') === 'non') {
     // Refusé ou « plus tard » : on ne redemande pas, un simple lien en bas suffit
-    foot.innerHTML = st === 'bloque' ? SX('🔕 Alertes bloquées : autorisez-les dans Réglages › Notifications › Secteur Est.')
+    foot.innerHTML = st === 'bloque' ? SX('🔕 Alertes bloquées : autorisez-les dans Réglages › Notifications › TEST Portail.')
       : '🔕 Alertes non activées · <button type="button" class="lk" id="pushon">Activer</button>';
     const on = $('#pushon'); if (on) on.onclick = () => activer(on);
     return;
