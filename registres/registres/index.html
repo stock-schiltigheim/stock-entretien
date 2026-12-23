@@ -1146,12 +1146,12 @@ h1,h2,h3{font-family:var(--display)!important;font-weight:800!important;letter-s
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 // =====================================================================
-// Connexion : la même base que Gestion des stocks (mêmes comptes)
+// Connexion : la même base que Stock de produits d’entretien (mêmes comptes)
 // =====================================================================
 window.REG_CONFIG = {
   supabaseUrl: "https://emjvcirqslewqpyxjqbs.supabase.co",
   supabaseAnonKey: "sb_publishable_Yy7vh7RkxNZum9gbGuzBGQ_z6wr7ndW",
-  // Adresse de l'application Gestion des stocks (création de compte, mot de passe oublié)
+  // Adresse de l'application Stock de produits d’entretien (création de compte, mot de passe oublié)
   stockUrl: "https://stock-schiltigheim.github.io/stock-entretien/",
 };
 </script>
@@ -4531,10 +4531,10 @@ function renderAcces() {
   const stockSite = (n) => ({ 1: 'Mandela', 2: 'Aar' }[n] || '');
   main.innerHTML = `
     <div class="sectitle"><h2>Accès aux registres</h2></div>
-    <div class="notice">Seules les personnes cochées ici entrent dans l'application, et seulement sur les sites cochés. Elles se connectent avec leur compte Gestion des stocks. Une personne sans compte le crée d'abord dans Gestion des stocks, puis vous validez son compte là-bas avant de cocher ses sites ici.</div>
+    <div class="notice">Seules les personnes cochées ici entrent dans l'application, et seulement sur les sites cochés. Elles se connectent avec leur compte Stock de produits d’entretien. Une personne sans compte le crée d'abord dans Stock de produits d’entretien, puis vous validez son compte là-bas avant de cocher ses sites ici.</div>
     <div class="paper">${people.map((p) => p.role === 'secteur'
       ? `<div class="person"><div><b>${esc(p.full_name)}</b>${p.id === S.me.id ? ' (vous)' : ''}<div class="small muted">${ROLE.secteur} · administrateur, accès à tous les registres</div></div><span class="pill p-ok">Tous les sites</span></div>`
-      : `<div class="person" data-person="${p.id}"><div style="min-width:0"><b>${esc(p.full_name)}</b><div class="small muted">${esc(ROLE[p.role] || '')}${stockSite(p.stock_site) ? ' · ' + stockSite(p.stock_site) + ' dans Gestion des stocks' : ''}</div>
+      : `<div class="person" data-person="${p.id}"><div style="min-width:0"><b>${esc(p.full_name)}</b><div class="small muted">${esc(ROLE[p.role] || '')}${stockSite(p.stock_site) ? ' · ' + stockSite(p.stock_site) + ' dans Stock de produits d’entretien' : ''}</div>
           <div class="checks">${S.sites.map((s) => `<label><input type="checkbox" value="${s.id}" ${(p.sites || []).includes(s.id) ? 'checked' : ''}>${esc(s.court)}</label>`).join('')}</div></div>
           <button type="button" data-save="${p.id}">Enregistrer</button></div>`).join('') || '<div class="empty">Aucun compte actif.</div>'}</div>`;
   $$('[data-save]').forEach((b) => { b.onclick = async () => {
@@ -4616,7 +4616,7 @@ function renderLogin() {
       <label for="l-email">Adresse e-mail<input type="email" id="l-email" autocomplete="email" inputmode="email" autocapitalize="none" required></label>
       <label for="l-pw">Mot de passe<input type="password" id="l-pw" autocomplete="current-password" required></label>
       <button type="submit" class="primary" id="l-go">Se connecter</button>
-      <p class="small muted" style="margin:0">Utilisez le même compte que pour Gestion des stocks. Pas encore de compte ou mot de passe oublié : <a href="${esc(CFG.stockUrl)}">ouvrir Gestion des stocks</a>.</p>
+      <p class="small muted" style="margin:0">Utilisez le même compte que pour Stock de produits d’entretien. Pas encore de compte ou mot de passe oublié : <a href="${esc(CFG.stockUrl)}">ouvrir Stock de produits d’entretien</a>.</p>
     </form>`);
   $('#lf').onsubmit = async (e) => {
     e.preventDefault();
@@ -4648,7 +4648,7 @@ async function afterLogin(uidSession) {
   if ((prof.error || mine.error) && estReseau(prof.error || mine.error) && await demarrerHorsLigne(user.id)) return;
   if (prof.error || mine.error) return renderNoAccess('Connexion impossible', esc(errMsg(prof.error || mine.error)));
   const me = prof.data;
-  if (!me || !me.active) return renderNoAccess('Compte en attente', 'Votre compte Gestion des stocks n\'est pas encore validé par le responsable de secteur.');
+  if (!me || !me.active) return renderNoAccess('Compte en attente', 'Votre compte Stock de produits d’entretien n\'est pas encore validé par le responsable de secteur.');
   S.me = me; S.admin = !!adm.data; S.mesSites = mine.data || [];
   if (!S.mesSites.length) { S.me = null; return renderNoAccess('Accès non autorisé', 'Votre compte n\'a pas encore accès aux registres de sécurité. Demandez au responsable de secteur de vous l\'ouvrir.'); }
   $('#who-name').textContent = me.full_name + (S.admin ? ' · administrateur' : '');
@@ -4837,7 +4837,7 @@ boot();
   }, true);
 })();
 </script>
-<div id="version-app" style="text-align:center;font-size:.78rem;color:#8a90a0;padding:16px 12px calc(110px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif" data-version="2026.12.22">Version du 22 décembre 2026 · <a href="../../nouveautes.html" style="color:#5b6890">voir les nouveautés</a></div>
+<div id="version-app" style="text-align:center;font-size:.78rem;color:#8a90a0;padding:16px 12px calc(110px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif" data-version="2026.12.23">Version du 23 décembre 2026 · <a href="../../nouveautes.html" style="color:#5b6890">voir les nouveautés</a></div>
 <style id="accueil-3d">
 /* ===== ACCUEIL 3D (22/12/2026) : petite galaxie avec le symbole de l'application, touches en relief, comme le portail ===== */
 .e2-fond{display:none!important}
