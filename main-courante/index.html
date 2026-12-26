@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr" data-theme="light">
 <head>
-<meta name="mc-version" content="ad86dd9668da">
+<meta name="mc-version" content="435d44f42465">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -6528,6 +6528,8 @@ renderAccueil=function(){ecranAnim();
   if(accOk('prets')){const k=S.prets.filter(pLate).length;if(k)al.push(['mi','data-view="prets"',pl(k,'prêt en retard','prêts en retard')])}
   if(S.sup){const r=A.ctl.filter(x=>x.st==='retard').length;if(r)al.push(['ko','data-view="echeances"',pl(r,'contrôle dépassé','contrôles dépassés')]);
     if(A.dem.length)al.push(['mi','data-view="demandes"',pl(A.dem.length,'ATAL à saisir','ATAL à saisir')])}
+  // « Tout va bien » seulement si rien n'attend : ni nouveau bon, ni signalement reçu par QR code
+  if(!al.length){if(nNew)al.push(['mi','data-gofilter="nouveau"',pl(nNew,'nouveau bon','nouveaux bons')]);if(nQr&&accOk('clubs'))al.push(['mi','data-view="clubs"',pl(nQr,'signalement','signalements')])}
   const LOGO=(document.querySelector('.logo-sch img')||{}).src||'';
   const chips=al.length?al.map(([c,a,x])=>`<button type="button" class="acc2-chip ${c}" ${a}>${esc(x)}</button>`).join(''):`<span class="acc2-chip ok">${ic('check')}Tout va bien aujourd'hui</span>`;
   let rd='';
