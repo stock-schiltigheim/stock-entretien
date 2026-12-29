@@ -15,6 +15,7 @@ En ligne : https://stock-schiltigheim.github.io/stock-entretien/tiroirs/ (`versi
 - Données : IndexedDB `mes-dossiers` (`d` fiches, `f` fichiers, `k` réglages, aperçus `v:<id>`, code `code`).
 - Google : projet « MES TIROIRS » (mes-tiroirs), publié, droit `drive.file` seulement, identifiant public dans `client_id.txt`. Dossier Drive « Mes tiroirs » ; chaque appareil écrit son index dans « _ne pas supprimer », le changement le plus récent gagne.
 - Restent sur l'appareil : catégories 10 et 16, dossiers de personnes, mots repérés par `SEN7`. Fouad a refusé d'élargir ce tri (27/12/2026).
+- Archives : simple tri à l'affichage (`arc9`, `vue9`, `AR` dans `ui.js`). Est archivé ce qui a une année, une date d'ajout et un `inf.act` tous antérieurs à l'année en cours. Rien n'est déplacé, ni sur l'appareil ni sur Drive. Essai : `essais/t25.py`.
 - Code : propre à chaque appareil, gardé sous forme d'empreinte ; oublié, il se retire en se reconnectant au même compte Google.
 
 ## Publier
