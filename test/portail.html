@@ -582,10 +582,13 @@ body{background:#f6f4f4!important;color:#2b2a2e}
 #decor,.og-top,.og-tree,.og-aur,.hello{display:none!important}
 #p3d{position:relative;height:clamp(230px,31dvh,300px);width:100vw;margin:0 calc(50% - 50vw);overflow:hidden;touch-action:pan-y;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%)}
 #p3-c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-#p3-sx{position:absolute;left:50%;transform:translateX(-50%);top:44px;white-space:nowrap;z-index:3;border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(43,42,46,.08);font:700 12px 'Plus Jakarta Sans',sans-serif;color:#2b2a2e;cursor:pointer}
+#p3-sx{position:absolute;right:16px;top:10px;z-index:3;border:0;border-radius:999px;padding:7px 14px;background:rgb(231,52,70);box-shadow:0 6px 14px -8px rgba(231,52,70,.7);font:700 12px 'Plus Jakarta Sans',sans-serif;color:#fff;cursor:pointer;white-space:nowrap}
 #p3-sx[hidden]{display:none}
 #p3d .p3-titre{position:absolute;left:16px;top:10px;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:1px}
-#p3-salut{position:absolute;right:16px;top:10px;z-index:3;pointer-events:none;font:600 15px 'Plus Jakarta Sans',sans-serif;color:#2b2a2e;text-align:right}
+header.top{position:sticky}
+header.top #who{position:absolute!important;right:16px;top:50%;transform:translateY(-50%);margin:0!important}
+#p3-salut{position:absolute;right:76px;top:50%;transform:translateY(-50%);z-index:6;pointer-events:none;font:600 14px 'Plus Jakarta Sans',sans-serif;color:#2b2a2e;text-align:right;white-space:nowrap}
+@media (max-width:620px){header.top{padding-bottom:18px!important}header.top #who{right:10px;top:calc(50% - 7px)}#p3-salut{top:auto;bottom:3px;transform:none;right:10px!important;font-size:10.5px;color:#6b6566}}
 #p3d .p3-titre b{font:800 12px Raleway,sans-serif;letter-spacing:.28em;color:rgba(43,42,46,.8)}
 #p3d .p3-titre b em{font-style:normal;color:rgb(236,122,133)}
 #p3d .p3-titre small{font-size:11px;color:#6b6566}
@@ -630,7 +633,7 @@ html.ouest .gal .p{filter:none!important}
   <div class="who" id="who"></div>
 </div></header>
 <main>
-                    <!--P3D--><section id="p3d" aria-label="Le secteur en 3D : le logo de la Ville au centre, entouré des bâtiments. Glissez pour tourner, touchez un bâtiment.">
+                          <!--P3D--><section id="p3d" aria-label="Le secteur en 3D : le logo de la Ville au centre, entouré des bâtiments. Glissez pour tourner, touchez un bâtiment.">
   <div id="p3-charge">Préparation de la scène 3D…</div>
   <canvas id="p3-c"></canvas>
   <div id="p3-etiqs"></div>
@@ -1428,11 +1431,20 @@ const lienMat = new THREE.ShaderMaterial({
   fragmentShader: 'uniform float t; varying float vU; varying float vD; void main(){ float p=fract(t*0.35+vD); float g=exp(-pow((vU-p)*14.0,2.0)); float a=0.18+0.82*g; vec3 c=mix(vec3(0.72,0.70,0.71),vec3(0.93,0.55,0.59),g); gl_FragColor=vec4(c,a); }',
 });
 let cleSites = '';
+function placerSalut() {
+  const sa = document.getElementById('p3-salut'), bj = document.getElementById('bonjour'), hd = document.querySelector('header.top'), wh = document.getElementById('who');
+  if (!sa || !hd || !wh) return;
+  if (sa.parentNode !== hd) hd.appendChild(sa);
+  const txt = bj ? bj.textContent.replace(/,\s*/, ' ') : ''; if (sa.textContent !== txt) sa.textContent = txt;
+  const r = hd.getBoundingClientRect(), w = wh.getBoundingClientRect();
+  if (w.width) sa.style.right = Math.round(r.right - w.left + 10) + 'px';
+}
+addEventListener('resize', () => placerSalut());
 function construire() {
   const L = listeSites(), cle = L.map((x) => x.nom).join('|') + (window.SX_O ? 'O' : 'E');
   const sect = document.getElementById('p3-sect'); if (sect) sect.textContent = window.SX_O ? 'OUEST' : 'EST';
   const sx = document.getElementById('p3-sx'); if (sx) { sx.hidden = !window.SX_B || typeof secteurChoisir !== 'function'; sx.textContent = '⇄ Changer de secteur'; }
-  const sa = document.getElementById('p3-salut'), bj = document.getElementById('bonjour'); if (sa && bj && sa.textContent !== bj.textContent) sa.textContent = bj.textContent;
+  placerSalut();
   if (cle === cleSites) return; cleSites = cle;
   while (anneau.children.length) anneau.remove(anneau.children[0]);
   cliquables.length = 0; mats.length = 0; etiqs.textContent = ''; if (typeof fermer === 'function' && focus >= 0) fermer();
