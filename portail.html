@@ -582,10 +582,10 @@ body{background:#f6f4f4!important;color:#2b2a2e}
 #decor,.og-top,.og-tree,.og-aur,.hello{display:none!important}
 #p3d{position:relative;height:clamp(230px,31dvh,300px);width:100vw;margin:0 calc(50% - 50vw);overflow:hidden;touch-action:pan-y;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%)}
 #p3-c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-#p3-sx{position:absolute;right:16px;top:10px;z-index:3;border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(43,42,46,.08);font:700 12px 'Plus Jakarta Sans',sans-serif;color:#2b2a2e;cursor:pointer}
+#p3-sx{position:absolute;left:50%;transform:translateX(-50%);top:44px;white-space:nowrap;z-index:3;border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(43,42,46,.08);font:700 12px 'Plus Jakarta Sans',sans-serif;color:#2b2a2e;cursor:pointer}
 #p3-sx[hidden]{display:none}
 #p3d .p3-titre{position:absolute;left:16px;top:10px;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:1px}
-#p3d .p3-titre i{font-style:normal;font:600 15px 'Plus Jakarta Sans',sans-serif;color:#2b2a2e}
+#p3-salut{position:absolute;right:16px;top:10px;z-index:3;pointer-events:none;font:600 15px 'Plus Jakarta Sans',sans-serif;color:#2b2a2e;text-align:right}
 #p3d .p3-titre b{font:800 12px Raleway,sans-serif;letter-spacing:.28em;color:rgba(43,42,46,.8)}
 #p3d .p3-titre b em{font-style:normal;color:rgb(236,122,133)}
 #p3d .p3-titre small{font-size:11px;color:#6b6566}
@@ -630,11 +630,11 @@ html.ouest .gal .p{filter:none!important}
   <div class="who" id="who"></div>
 </div></header>
 <main>
-        <!--P3D--><section id="p3d" aria-label="Le secteur en 3D : le logo de la Ville au centre, entouré des bâtiments. Glissez pour tourner, touchez un bâtiment.">
+          <!--P3D--><section id="p3d" aria-label="Le secteur en 3D : le logo de la Ville au centre, entouré des bâtiments. Glissez pour tourner, touchez un bâtiment.">
   <div id="p3-charge">Préparation de la scène 3D…</div>
   <canvas id="p3-c"></canvas>
   <div id="p3-etiqs"></div>
-  <div class="p3-titre"><i id="p3-salut"></i><b>SECTEUR <em id="p3-sect">EST</em></b><small id="p3-jour"></small></div>
+  <div class="p3-titre"><b>SECTEUR <em id="p3-sect">EST</em></b><small id="p3-jour"></small></div><span id="p3-salut"></span>
   <span class="p3-aide">Glissez · touchez un bâtiment</span>
   <button type="button" id="p3-sx" hidden></button>
   <div id="p3-fiche" role="dialog" aria-live="polite"><button type="button" id="p3-fermer" aria-label="Fermer">×</button><h2 id="p3-nom"></h2></div>
