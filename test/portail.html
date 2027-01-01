@@ -626,6 +626,14 @@ html.ouest nav#apps-big .og-row>.og-app:nth-child(3){--i3:url(data:image/webp;ba
 html.ouest .gal .p{filter:none!important}
 @media (prefers-reduced-motion:reduce){#p3-fiche{transition:none}}
 .p3-etiq{font-size:12px!important;color:rgba(60,56,58,.75)!important}
+#p3-sports{position:absolute;left:0;right:0;top:17%;height:33%;display:flex;align-items:center;pointer-events:none;color:rgb(201,80,92);opacity:.3;transition:opacity .4s;padding:0 10px}
+#p3-sports>div{flex:1 1 0;min-width:0;height:100%;display:flex;justify-content:space-around;align-items:center}
+#p3-sports>i{flex:none;width:clamp(74px,24dvh,190px);max-width:22vw}
+#p3-sports svg{flex:0 1 auto;width:24%;max-width:110px;height:100%;overflow:visible}
+#p3-sports .f{fill:currentColor}#p3-sports .p{fill:currentColor;opacity:.35}
+#p3-sports .t,#p3-sports .m,#p3-sports .l{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#p3-sports .t{stroke-width:14}#p3-sports .m{stroke-width:7.5}#p3-sports .l{stroke-width:3}
+#p3d:has(.p3-ouverte) #p3-sports{opacity:.1}
 </style>
 </head>
 <body>
@@ -637,8 +645,23 @@ html.ouest .gal .p{filter:none!important}
   <div class="who" id="who"></div>
 </div></header>
 <main>
-                                <!--P3D--><section id="p3d" aria-label="Le secteur en 3D : le logo de la Ville au centre, entouré des bâtiments. Glissez pour tourner, touchez un bâtiment.">
+                                  <!--P3D--><section id="p3d" aria-label="Le secteur en 3D : le logo de la Ville au centre, entouré des bâtiments. Glissez pour tourner, touchez un bâtiment.">
   <div id="p3-charge">Préparation de la scène 3D…</div>
+<div id="p3-sports" aria-hidden="true">
+<div>
+<svg viewBox="0 0 100 100"><!-- judo --><circle class="f" cx="32" cy="17" r="8"/><circle class="f" cx="68" cy="17" r="8"/><path class="f" d="M22 29h18l3 21H20zM60 29h18l2 21H57zM20 54h23l2 14H17zM57 54h23l3 14H55z"/><path class="m" d="M37 35l20 5M63 35l-20 9M23 68l-8 24h-6M38 68l6 24h5M77 68l8 24h6M62 68l-6 24h-5"/></svg>
+<svg viewBox="0 0 100 100"><!-- football --><circle class="f" cx="47" cy="14" r="8"/><path class="t" d="M44 31l-4 23"/><path class="m" d="M44 30l-15 9-10-6M45 30l14 8 12-7M40 56l19 8 17 0M39 56l-4 18-12 18h-6"/><circle class="f" cx="90" cy="70" r="7"/></svg>
+<svg viewBox="0 0 100 100"><!-- mur d'escalade --><path class="p" d="M54 2h44v96H76L70 62z"/><path class="f" d="M66 10a4 4 0 1 0 .1 0zM86 20a4 4 0 1 0 .1 0zM74 36a4 4 0 1 0 .1 0zM89 48a4 4 0 1 0 .1 0zM79 64a4 4 0 1 0 .1 0zM89 82a4 4 0 1 0 .1 0z"/><circle class="f" cx="36" cy="25" r="8"/><path class="t" d="M39 41l-5 21"/><path class="m" d="M40 39l15-9 9-14M41 41l15 5 15-5M35 64l18-4 10 13 13-5M33 65l6 15 19 11"/></svg>
+<svg viewBox="0 0 100 100"><!-- tennis --><circle class="f" cx="41" cy="18" r="8"/><path class="t" d="M40 35l-2 21"/><path class="m" d="M41 34l15 5 10-10M39 35l-14 7-9-8M38 58l-12 14-7 20h-5M39 58l15 12 6 22h6"/><path class="l" d="M66 29l7-8"/><ellipse class="l" cx="81" cy="12" rx="8" ry="11" transform="rotate(42 81 12)"/><circle class="f" cx="92" cy="40" r="4"/></svg>
+</div>
+<i></i>
+<div>
+<svg viewBox="0 0 100 100"><!-- escrime --><circle class="f" cx="38" cy="22" r="8"/><path class="t" d="M36 39l-4 20"/><path class="m" d="M37 38l14 6 11-5M35 38l-15-2-5-13M33 61l21 4 1 27h7M31 61l-13 15-14 16"/><path class="l" d="M62 39l36-8M61 33l3 12"/></svg>
+<svg viewBox="0 0 100 100"><!-- badminton --><circle class="f" cx="41" cy="21" r="8"/><path class="t" d="M42 38l-3 20"/><path class="m" d="M43 37l14-8 5-13M41 38l-15-5-8-10M39 60l16 9-5 17M38 60l-13 11-17 1"/><path class="l" d="M62 16l3-6"/><ellipse class="l" cx="70" cy="1" rx="6" ry="9" transform="rotate(25 70 1)"/><path class="f" d="M84 20l12-5-2 13-7 1z"/><circle class="f" cx="84" cy="28" r="3.5"/></svg>
+<svg viewBox="0 0 100 100"><!-- basket --><circle class="f" cx="33" cy="29" r="8"/><path class="t" d="M32 46l-2 19"/><path class="m" d="M33 44l12-10 4-14M31 45l-13 8-3 11M31 67l11 12-5 15M29 67l-11 10-11 9"/><circle class="f" cx="53" cy="9" r="8"/><path class="l" d="M97 2v34M72 28h25M75 29l4 18h11l4-18"/></svg>
+<svg viewBox="0 0 100 100"><!-- handball --><circle class="f" cx="50" cy="20" r="8"/><path class="t" d="M50 37l-3 20"/><path class="m" d="M51 36l17-2 3-15M49 37l-15 7-13-6M46 59l-15 5 2 17M48 59l13 12 15 12"/><circle class="f" cx="73" cy="8" r="7"/></svg>
+</div>
+</div>
   <canvas id="p3-c"></canvas>
   <div id="p3-etiqs"></div>
   <div class="p3-titre"><b>SECTEUR <em id="p3-sect">EST</em></b><small id="p3-jour"></small></div><span id="p3-salut"></span>
