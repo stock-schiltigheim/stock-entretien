@@ -657,6 +657,29 @@ header.top .lg,header.top #who{top:calc(29 * var(--u))}
 #p3-sports svg{width:42%;height:45%;max-width:84px}
 #p3-sports>i{width:96px;max-width:27vw}
 }
+/* Haut de page « rond » : logo et secteur au centre, sites autour, sportifs en filigrane sur toute la page */
+body{background:transparent!important}
+#r-fond{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:rgb(201,80,92);opacity:.065}
+#r-fond svg{position:absolute;overflow:visible}
+#r-fond .f{fill:currentColor}#r-fond .p{fill:currentColor;opacity:.35}
+#r-fond .t,#r-fond .m,#r-fond .l{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#r-fond .t{stroke-width:14}#r-fond .m{stroke-width:7.5}#r-fond .l{stroke-width:3}
+#p3d.rond{height:clamp(270px,40.5dvh,520px);-webkit-mask-image:none;mask-image:none;overflow:visible;touch-action:auto}
+#p3d.rond #p3-jour{position:absolute;left:16px;top:12px;font-size:12px;color:rgb(107,101,102)}
+#r-arcs{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#r-arcs path{fill:none;stroke:rgb(226,92,106);stroke-width:calc(3.2 * var(--u));stroke-linecap:round;animation:r-onde 6s ease-in-out infinite}
+#r-arcs circle{fill:rgba(255,255,255,.75);stroke:rgba(60,56,58,.28);stroke-width:1.2}
+@keyframes r-onde{0%,60%,100%{opacity:.55}25%{opacity:1}}
+#r-centre{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center}
+#r-centre img{display:block;height:auto}
+#r-centre b{font-family:Raleway,sans-serif;font-weight:800;letter-spacing:.1em;color:rgb(43,42,46);white-space:nowrap;line-height:1.1}
+#r-centre em{font-style:normal;color:rgb(231,52,70)}
+#r-sites{list-style:none;margin:0;padding:0}
+#r-sites li{position:absolute;left:0;top:0;color:rgb(60,56,58)}
+#r-sites svg{position:absolute;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#r-sites span{position:absolute;width:max-content;font-family:Raleway,sans-serif;font-weight:700;line-height:1.15}
+@media (max-width:620px){#p3d.rond{height:clamp(290px,46.5dvh,470px)}#p3d.rond #p3-jour{left:12px}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){#p3d.rond{height:290px}}
 </style>
 </head>
 <body>
@@ -668,30 +691,13 @@ header.top .lg,header.top #who{top:calc(29 * var(--u))}
   <div class="who" id="who"></div>
 </div></header>
 <main>
-                                          <!--P3D--><section id="p3d" aria-label="Le secteur en 3D : le logo de la Ville au centre, entouré des bâtiments. Glissez pour tourner, touchez un bâtiment.">
-  <div id="p3-charge">Préparation de la scène 3D…</div>
-<div id="p3-sports" aria-hidden="true">
-<div>
-<svg viewBox="0 0 100 100"><!-- judo --><circle class="f" cx="32" cy="17" r="8"/><circle class="f" cx="68" cy="17" r="8"/><path class="f" d="M22 29h18l3 21H20zM60 29h18l2 21H57zM20 54h23l2 14H17zM57 54h23l3 14H55z"/><path class="m" d="M37 35l20 5M63 35l-20 9M23 68l-8 24h-6M38 68l6 24h5M77 68l8 24h6M62 68l-6 24h-5"/></svg>
-<svg viewBox="0 0 100 100"><!-- football --><circle class="f" cx="47" cy="14" r="8"/><path class="t" d="M44 31l-4 23"/><path class="m" d="M44 30l-15 9-10-6M45 30l14 8 12-7M40 56l19 8 17 0M39 56l-4 18-12 18h-6"/><circle class="f" cx="90" cy="70" r="7"/></svg>
-<svg viewBox="0 0 100 100"><!-- mur d'escalade --><path class="p" d="M54 2h44v96H76L70 62z"/><path class="f" d="M66 10a4 4 0 1 0 .1 0zM86 20a4 4 0 1 0 .1 0zM74 36a4 4 0 1 0 .1 0zM89 48a4 4 0 1 0 .1 0zM79 64a4 4 0 1 0 .1 0zM89 82a4 4 0 1 0 .1 0z"/><circle class="f" cx="36" cy="25" r="8"/><path class="t" d="M39 41l-5 21"/><path class="m" d="M40 39l15-9 9-14M41 41l15 5 15-5M35 64l18-4 10 13 13-5M33 65l6 15 19 11"/></svg>
-<svg viewBox="0 0 100 100"><!-- tennis --><circle class="f" cx="41" cy="18" r="8"/><path class="t" d="M40 35l-2 21"/><path class="m" d="M41 34l15 5 10-10M39 35l-14 7-9-8M38 58l-12 14-7 20h-5M39 58l15 12 6 22h6"/><path class="l" d="M66 29l7-8"/><ellipse class="l" cx="81" cy="12" rx="8" ry="11" transform="rotate(42 81 12)"/><circle class="f" cx="92" cy="40" r="4"/></svg>
-</div>
-<i></i>
-<div>
-<svg viewBox="0 0 100 100"><!-- escrime --><circle class="f" cx="38" cy="22" r="8"/><path class="t" d="M36 39l-4 20"/><path class="m" d="M37 38l14 6 11-5M35 38l-15-2-5-13M33 61l21 4 1 27h7M31 61l-13 15-14 16"/><path class="l" d="M62 39l36-8M61 33l3 12"/></svg>
-<svg viewBox="0 0 100 100"><!-- badminton --><circle class="f" cx="41" cy="21" r="8"/><path class="t" d="M42 38l-3 20"/><path class="m" d="M43 37l14-8 5-13M41 38l-15-5-8-10M39 60l16 9-5 17M38 60l-13 11-17 1"/><path class="l" d="M62 16l3-6"/><ellipse class="l" cx="70" cy="1" rx="6" ry="9" transform="rotate(25 70 1)"/><path class="f" d="M84 20l12-5-2 13-7 1z"/><circle class="f" cx="84" cy="28" r="3.5"/></svg>
-<svg viewBox="0 0 100 100"><!-- basket --><circle class="f" cx="33" cy="29" r="8"/><path class="t" d="M32 46l-2 19"/><path class="m" d="M33 44l12-10 4-14M31 45l-13 8-3 11M31 67l11 12-5 15M29 67l-11 10-11 9"/><circle class="f" cx="53" cy="9" r="8"/><path class="l" d="M97 2v34M72 28h25M75 29l4 18h11l4-18"/></svg>
-<svg viewBox="0 0 100 100"><!-- handball --><circle class="f" cx="50" cy="20" r="8"/><path class="t" d="M50 37l-3 20"/><path class="m" d="M51 36l17-2 3-15M49 37l-15 7-13-6M46 59l-15 5 2 17M48 59l13 12 15 12"/><circle class="f" cx="73" cy="8" r="7"/></svg>
-</div>
-</div>
-  <canvas id="p3-c"></canvas>
-  <div id="p3-etiqs"></div>
-  <div class="p3-titre"><b>SECTEUR <em id="p3-sect">EST</em></b><small id="p3-jour"></small></div><span id="p3-salut"></span>
-  <span class="p3-aide">Glissez · touchez un bâtiment</span>
+                                                <!--P3D--><section id="p3d" class="rond" aria-label="Le Secteur Est : le logo de la Ville au centre, les sites autour">
+  <small id="p3-jour"></small><span id="p3-salut"></span>
   <button type="button" id="p3-sx" hidden></button>
-  <div id="p3-fiche" role="dialog" aria-live="polite"><button type="button" id="p3-fermer" aria-label="Fermer">×</button><h2 id="p3-nom"></h2></div>
-</section><!--/P3D-->
+  <svg id="r-arcs" aria-hidden="true"></svg>
+  <div id="r-centre"><img id="r-logo" alt="Ville de Schiltigheim"><b>SECTEUR <em id="p3-sect">EST</em></b></div>
+  <ul id="r-sites"></ul>
+</section><div id="r-fond" aria-hidden="true"></div><template id="r-modeles"><svg viewBox="0 0 100 100"><!-- judo --><circle class="f" cx="32" cy="17" r="8"/><circle class="f" cx="68" cy="17" r="8"/><path class="f" d="M22 29h18l3 21H20zM60 29h18l2 21H57zM20 54h23l2 14H17zM57 54h23l3 14H55z"/><path class="m" d="M37 35l20 5M63 35l-20 9M23 68l-8 24h-6M38 68l6 24h5M77 68l8 24h6M62 68l-6 24h-5"/></svg><svg viewBox="0 0 100 100"><!-- football --><circle class="f" cx="47" cy="14" r="8"/><path class="t" d="M44 31l-4 23"/><path class="m" d="M44 30l-15 9-10-6M45 30l14 8 12-7M40 56l19 8 17 0M39 56l-4 18-12 18h-6"/><circle class="f" cx="90" cy="70" r="7"/></svg><svg viewBox="0 0 100 100"><!-- mur d'escalade --><path class="p" d="M54 2h44v96H76L70 62z"/><path class="f" d="M66 10a4 4 0 1 0 .1 0zM86 20a4 4 0 1 0 .1 0zM74 36a4 4 0 1 0 .1 0zM89 48a4 4 0 1 0 .1 0zM79 64a4 4 0 1 0 .1 0zM89 82a4 4 0 1 0 .1 0z"/><circle class="f" cx="36" cy="25" r="8"/><path class="t" d="M39 41l-5 21"/><path class="m" d="M40 39l15-9 9-14M41 41l15 5 15-5M35 64l18-4 10 13 13-5M33 65l6 15 19 11"/></svg><svg viewBox="0 0 100 100"><!-- tennis --><circle class="f" cx="41" cy="18" r="8"/><path class="t" d="M40 35l-2 21"/><path class="m" d="M41 34l15 5 10-10M39 35l-14 7-9-8M38 58l-12 14-7 20h-5M39 58l15 12 6 22h6"/><path class="l" d="M66 29l7-8"/><ellipse class="l" cx="81" cy="12" rx="8" ry="11" transform="rotate(42 81 12)"/><circle class="f" cx="92" cy="40" r="4"/></svg><svg viewBox="0 0 100 100"><!-- escrime --><circle class="f" cx="38" cy="22" r="8"/><path class="t" d="M36 39l-4 20"/><path class="m" d="M37 38l14 6 11-5M35 38l-15-2-5-13M33 61l21 4 1 27h7M31 61l-13 15-14 16"/><path class="l" d="M62 39l36-8M61 33l3 12"/></svg><svg viewBox="0 0 100 100"><!-- badminton --><circle class="f" cx="41" cy="21" r="8"/><path class="t" d="M42 38l-3 20"/><path class="m" d="M43 37l14-8 5-13M41 38l-15-5-8-10M39 60l16 9-5 17M38 60l-13 11-17 1"/><path class="l" d="M62 16l3-6"/><ellipse class="l" cx="70" cy="1" rx="6" ry="9" transform="rotate(25 70 1)"/><path class="f" d="M84 20l12-5-2 13-7 1z"/><circle class="f" cx="84" cy="28" r="3.5"/></svg><svg viewBox="0 0 100 100"><!-- basket --><circle class="f" cx="33" cy="29" r="8"/><path class="t" d="M32 46l-2 19"/><path class="m" d="M33 44l12-10 4-14M31 45l-13 8-3 11M31 67l11 12-5 15M29 67l-11 10-11 9"/><circle class="f" cx="53" cy="9" r="8"/><path class="l" d="M97 2v34M72 28h25M75 29l4 18h11l4-18"/></svg><svg viewBox="0 0 100 100"><!-- handball --><circle class="f" cx="50" cy="20" r="8"/><path class="t" d="M50 37l-3 20"/><path class="m" d="M51 36l17-2 3-15M49 37l-15 7-13-6M46 59l-15 5 2 17M48 59l13 12 15 12"/><circle class="f" cx="73" cy="8" r="7"/></svg></template><!--/P3D-->
   <section class="hello"><small id="date"></small><h2 id="bonjour">Bonjour</h2><span class="etat ok" id="etat" hidden></span></section>
   <nav class="orga" id="apps-big" aria-label="Applications du Secteur Est"></nav>
   <h3 class="outils-t">Outils du secteur</h3>
@@ -1342,298 +1348,96 @@ html.ouest .og-row>.og-app:nth-child(3){--i3:url(data:image/webp;base64,UklGRvYd
 </style>
 <style id="anti-sautille">.og-app:hover,button.card:hover,a.card:hover,.doc:hover,.dividers a:hover{transform:none!important}</style>
 <script id="anti-sautille-js">/* animations d'entrée : une seule fois, pas à chaque redessin */setTimeout(()=>{const st=document.createElement("style");st.id="entrees-jouees";st.textContent='@keyframes pop{}@keyframes og-in{}@keyframes oc-pop{}@keyframes b-ouv{}';document.body.appendChild(st)},2500)</script>
-<!--P3D-JS--><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-
-const LOGO3 = (typeof LOGO !== 'undefined' && LOGO) || (document.getElementById('logo') || {}).src || '';
-const USAGES = ['Football','Basket','Judo','Boxe','Escalade','Tennis de table','Réunions','Formation','Associations','Culture','Artisanat','Jeux'];
-let SITES = [];
+<!--P3D-JS--><script>
+(() => {
+const $i = (x) => document.getElementById(x), boite = $i('p3d'), liste = $i('r-sites'), arcs = $i('r-arcs'), centre = $i('r-centre');
 const DEFAUT = ['Centre sportif Nelson Mandela', "Complexe sportif de l'Aar", 'Stade du Canal', 'Gymnase Exen', 'Cour Elmia', 'Maison des Sociétés', 'Les Halles du Scilt', 'La Villa des projets'];
-function formeDe(id, nom) {
+// pictogrammes au trait, un par type de bâtiment
+const PIC = {
+  gymnase: 'M3 20V10q9-7 18 0v10zM3 20h18M9.5 20v-5h5v5M7 12h.01M12 11h.01M17 12h.01',
+  stade: 'M2.5 8h19v11h-19zM12 8v11M12 11.2a2.3 2.3 0 1 0 .01 0M2.5 11.5H5v4H2.5M21.5 11.5H19v4h2.5M5 8V4M19 8V4M3.5 4h3M17.5 4h3',
+  cour: 'M3 20h18M4 20v-7h7v7M7.500 20v-3M17 20v-6M17 14a3.700 3.700 0 1 0-.01 0',
+  immeuble: 'M5 20.500V4h9v16.500M14 9h5v11.500M3 20.500h18M8 8h.01M11 8h.01M8 12h.01M11 12h.01M8 16h.01M11 16h.01M16.500 13h.01M16.500 16.500h.01',
+  halle: 'M2.500 10 12 4l9.500 6M4 10v10M20 10v10M2.500 20h19M8 20v-7h8v7M12 13v7',
+  villa: 'M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-5.500h4V20M16.500 7V4.500',
+};
+function forme(id, nom) {
   const t = (String(id || '') + ' ' + String(nom || '')).toLowerCase();
-  if (/mandela/.test(t)) return 'gymnase'; if (/aar/.test(t)) return 'stade'; if (/canal|stade/.test(t)) return 'stade2';
-  if (/exen|gymnase/.test(t)) return 'gymnase2'; if (/elmia|cour/.test(t)) return 'cour'; if (/soci/.test(t)) return 'immeuble';
-  if (/scilt|halle/.test(t)) return 'halle'; if (/villa/.test(t)) return 'villa'; return 'gymnase';
+  if (/mandela/.test(t)) return 'gymnase'; if (/aar|canal|stade/.test(t)) return 'stade'; if (/elmia|cour/.test(t)) return 'cour';
+  if (/soci|quartz/.test(t)) return 'immeuble'; if (/scilt|halle|briquet/.test(t)) return 'halle'; if (/villa/.test(t)) return 'villa'; return 'gymnase';
 }
-function listeSites() {
+function sites() {
   if (window.SX_O && typeof SX_SITES !== 'undefined' && SX_SITES.length) return SX_SITES.map((x) => ({ id: x.id, nom: x.nom }));
   if (typeof LX !== 'undefined' && LX.lieux && LX.lieux.length) return LX.lieux.map((x) => ({ id: x.id, nom: x.nom || x.court }));
   return DEFAUT.map((n) => ({ id: '', nom: n }));
 }
-
-const d = new Date();
-document.getElementById('p3-jour').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
-
-const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const scene3 = document.getElementById('p3d');
-const canvas = document.getElementById('p3-c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.fog = new THREE.Fog(0xf6f4f4, 14, 30);
-
-const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-const cible = new THREE.Vector3(0, 1.25, 0);
-
-// Lumières
-scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3d4, 0.95));
-const soleil = new THREE.DirectionalLight(0xffffff, 1.6);
-soleil.position.set(4, 9, 6);
-soleil.castShadow = true;
-soleil.shadow.mapSize.set(1024, 1024);
-soleil.shadow.camera.left = -8; soleil.shadow.camera.right = 8; soleil.shadow.camera.top = 8; soleil.shadow.camera.bottom = -8;
-soleil.shadow.radius = 6;
-scene.add(soleil);
-
-// Sol et rail lumineux sur lequel les bâtiments défilent
-const sol = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), new THREE.ShadowMaterial({ color: 0x3c3c3b, opacity: 0.1 }));
-sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
-const rail = new THREE.Group(); scene.add(rail);
-[[0, 0.05, 0xee8d96, 0.9], [0, 1.9, 0xffffff, 0.35], [0.62, 0.02, 0xb4afb0, 0.5], [-0.62, 0.02, 0xb4afb0, 0.5]].forEach(([z, w, c, o]) => {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(80, w), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o }));
-  m.rotation.x = -Math.PI / 2; m.position.set(0, 0.004 + (w > 1 ? 0 : 0.002), z); rail.add(m);
-});
-const tics = new THREE.Group(); scene.add(tics);
-for (let i = -40; i <= 40; i++) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.03, i % 4 === 0 ? 0.3 : 0.14), new THREE.MeshBasicMaterial({ color: i % 4 === 0 ? 0xee8d96 : 0xb4afb0, transparent: true, opacity: 0.6 }));
-  m.rotation.x = -Math.PI / 2; m.position.set(i * 0.8, 0.008, 0.85); tics.add(m);
+const court = (n) => String(n).replace(/^(Centre sportif(?!\s+Ouest)|Complexe sportif de l'|Complexe sportif|Les |La )\s*/i, '').replace(/^./, (c) => c.toUpperCase());
+// un nom long passe sur deux lignes, coupé au plus près du milieu
+function lignes(n) {
+  const m = n.split(' '); if (n.length < 12 || m.length < 2) return [n];
+  let best = null; for (let i = 1; i < m.length; i++) { const a = m.slice(0, i).join(' '), b = m.slice(i).join(' '), l = Math.max(a.length, b.length); if (!best || l < best.l) best = { l, v: [a, b] }; } return best.v;
 }
-
-// Logo en verre
-const logoG = new THREE.Group(); logoG.position.set(0, 2.9, -0.8); scene.add(logoG);
-const tex = new THREE.TextureLoader().load(LOGO3, () => { const ch = document.getElementById('p3-charge'); if (ch) ch.remove(); });
-tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-const face = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 1.3), new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.02, toneMapped: false }));
-face.position.z = 0; face.material.side = THREE.FrontSide; face.material.transparent = true; face.material.opacity = 0.92; logoG.add(face);
-const socle = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.05, 0.12, 64), new THREE.MeshPhysicalMaterial({ color: 0x6e6a6b, roughness: 0.3, metalness: 0.3, clearcoat: 1 }));
-socle.position.y = 0.22;
-const halo = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.12, 96), new THREE.MeshBasicMaterial({ color: 0xee8d96, transparent: true, opacity: 0.9 }));
-halo.rotation.x = -Math.PI / 2; halo.position.set(0, 0.01, -0.8); halo.scale.setScalar(0.8);
-
-// Faisceau de lumière vertical
-const faisceauMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  uniforms: { t: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: 'uniform float t; varying vec2 vUv; void main(){ float v=vUv.y; float a=(1.0-v)*0.32*(0.75+0.25*sin(t*1.6)); float bandes=0.5+0.5*sin(v*40.0-t*3.0); a*=0.8+0.2*bandes; vec3 c=mix(vec3(0.97,0.72,0.75),vec3(1.0),v); gl_FragColor=vec4(c,a); }',
-});
-const faisceau = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.95, 4.2, 64, 1, true), faisceauMat);
-faisceau.position.set(0, 1.3, -0.8); faisceau.scale.set(0.55, 0.6, 0.55); scene.add(faisceau);
-
-// Particules
-const NP = 420, pos = new Float32Array(NP * 3), vit = new Float32Array(NP);
-for (let i = 0; i < NP; i++) {
-  pos[i * 3] = (Math.random() - 0.5) * 30; pos[i * 3 + 1] = 0.2 + Math.random() * 4.5; pos[i * 3 + 2] = (Math.random() - 0.7) * 5; vit[i] = 0.15 + Math.random() * 0.35;
-}
-const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-const pc = document.createElement('canvas'); pc.width = pc.height = 64;
-const px = pc.getContext('2d'); const gr = px.createRadialGradient(32, 32, 0, 32, 32, 32);
-gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(238,141,150,.8)'); gr.addColorStop(1, 'rgba(238,141,150,0)');
-px.fillStyle = gr; px.fillRect(0, 0, 64, 64);
-const points = new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.11, map: new THREE.CanvasTexture(pc), transparent: true, depthWrite: false, color: 0xee8d96, opacity: 0.7 }));
-scene.add(points);
-
-// Hologrammes
-const holoMat = () => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  uniforms: { t: { value: 0 }, fort: { value: 0 } },
-  vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vY=w.y; vN=normalize(normalMatrix*normal); vec4 mv=viewMatrix*w; vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
-  fragmentShader: 'uniform float t; uniform float fort; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f=pow(1.0-abs(dot(vN,vV)),2.0); float scan=smoothstep(0.0,0.06,fract(vY*5.0-t*0.8))*smoothstep(0.12,0.06,fract(vY*5.0-t*0.8)); float a=0.12+0.42*f+0.18*scan+0.12*fort; vec3 c=mix(vec3(0.95,0.55,0.60),vec3(0.86,0.38,0.44),fort); gl_FragColor=vec4(c,a); }',
-});
-const B = (w, h, p, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, p).translate(x, y + h / 2, z);
-const toit = (l, r, x = 0, y = 0, z = 0) => new THREE.CylinderGeometry(r, r, l, 24, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, 0.6, 1).translate(x, y, z);
-const pignon = (l, w, h, x = 0, y = 0, z = 0) => { const f = new THREE.Shape(); f.moveTo(-w / 2, 0); f.lineTo(w / 2, 0); f.lineTo(0, h); f.closePath(); return new THREE.ExtrudeGeometry(f, { depth: l, bevelEnabled: false }).translate(0, 0, -l / 2).rotateY(Math.PI / 2).translate(x, y, z); };
-const mat = (x, z, h) => new THREE.CylinderGeometry(0.025, 0.03, h, 8).translate(x, h / 2, z);
-const FORMES = {
-  gymnase: () => [B(1.4, 0.55, 0.95), toit(1.4, 0.48, 0, 0.55, 0), B(0.5, 0.35, 0.5, 0.95, 0, 0.2)],
-  gymnase2: () => [B(1.2, 0.5, 0.8), toit(1.2, 0.4, 0, 0.5, 0)],
-  stade: () => [B(1.6, 0.03, 1.0), B(1.6, 0.32, 0.2, 0, 0, -0.62), B(1.6, 0.22, 0.16, 0, 0, 0.6), mat(-0.85, -0.6, 0.95), mat(0.85, -0.6, 0.95), mat(-0.85, 0.6, 0.95), mat(0.85, 0.6, 0.95)],
-  stade2: () => [B(1.4, 0.03, 0.9), B(1.4, 0.26, 0.18, 0, 0, -0.56), mat(-0.75, 0.5, 0.8), mat(0.75, 0.5, 0.8)],
-  cour: () => [B(1.2, 0.03, 1.0), B(1.2, 0.18, 0.05, 0, 0, -0.5), B(0.05, 0.18, 1.0, -0.6, 0, 0), B(0.6, 0.45, 0.45, 0.3, 0, -0.25), mat(-0.35, 0.3, 0.6)],
-  immeuble: () => [B(0.9, 0.45, 0.8), B(0.8, 0.4, 0.7, 0, 0.45, 0), B(0.7, 0.35, 0.6, 0, 0.85, 0)],
-  halle: () => [B(1.5, 0.35, 0.9), toit(1.5, 0.45, 0, 0.35, 0)],
-  villa: () => [B(0.9, 0.5, 0.7), pignon(0.9, 0.76, 0.42, 0, 0.5, 0), B(0.45, 0.35, 0.45, 0.62, 0, 0.18)],
-};
-const anneau = new THREE.Group(); scene.add(anneau);
-let ESP = 3.3; const cliquables = [], mats = [];
-const etiqs = document.getElementById('p3-etiqs');
-// Connexions lumineuses entre le logo et chaque bâtiment (impulsions qui circulent)
-const lienMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, uniforms: { t: { value: 0 } },
-  vertexShader: 'attribute float u; attribute float d; varying float vU; varying float vD; void main(){ vU=u; vD=d; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: 'uniform float t; varying float vU; varying float vD; void main(){ float p=fract(t*0.35+vD); float g=exp(-pow((vU-p)*14.0,2.0)); float a=0.18+0.82*g; vec3 c=mix(vec3(0.72,0.70,0.71),vec3(0.93,0.55,0.59),g); gl_FragColor=vec4(c,a); }',
-});
-let cleSites = '', pret = false;
-function placerSalut() {
-  const sa = document.getElementById('p3-salut'), bj = document.getElementById('bonjour'), hd = document.querySelector('header.top'), wh = document.getElementById('who');
-  if (!sa || !hd || !wh) return;
-  if (sa.parentNode !== hd) hd.appendChild(sa);
-  const txt = bj ? bj.textContent.replace(/,\s*/, ' ') : ''; if (sa.textContent !== txt) sa.textContent = txt;
-  const r = hd.getBoundingClientRect(), w = wh.getBoundingClientRect();
-  if (w.width) sa.style.right = Math.round(r.right - w.left + 10) + 'px';
-}
-function placerHeure() {
-  const hd = document.querySelector('header.top'), lg = hd && hd.querySelector('.lg'); if (!hd) return;
-  let h = document.getElementById('p3-heure'); if (!h) { h = document.createElement('span'); h.id = 'p3-heure'; hd.appendChild(h); }
-  const n = new Date(), txt = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
-  if (h.textContent !== txt) h.textContent = txt;
-  if (innerWidth > 620 && lg) { const r = hd.getBoundingClientRect(), l = lg.getBoundingClientRect(); h.style.left = Math.round(l.right - r.left + 12) + 'px'; } else h.style.left = '';
-}
-setInterval(placerHeure, 5000); addEventListener('resize', () => placerHeure());
-addEventListener('resize', () => placerSalut());
+let cle = '';
 function construire() {
-  const L = listeSites(), cle = L.map((x) => x.nom).join('|') + (window.SX_O ? 'O' : 'E');
-  const sect = document.getElementById('p3-sect'); if (sect) sect.textContent = window.SX_O ? 'OUEST' : 'EST';
-  const sx = document.getElementById('p3-sx'); if (sx) { sx.hidden = !window.SX_B || typeof secteurChoisir !== 'function'; sx.textContent = '⇄ Changer de secteur'; }
-  placerSalut(); placerHeure();
-  if (cle === cleSites) return; cleSites = cle;
-  while (anneau.children.length) anneau.remove(anneau.children[0]);
-  cliquables.length = 0; mats.length = 0; etiqs.textContent = ''; if (typeof fermer === 'function' && focus >= 0) fermer();
-  SITES = L;
-SITES.forEach((s, i) => {
-    const g = new THREE.Group(); g.position.set(i * ESP, 0.02, 0); g.rotation.y = -0.45; g.scale.setScalar(1.05);
-    const geo = mergeGeometries(FORMES[formeDe(s.id, s.nom)]().map((x) => x.toNonIndexed()));
-    const m = holoMat(); mats.push(m);
-    const corps = new THREE.Mesh(geo, m); g.add(corps);
-    const aretes = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), new THREE.LineBasicMaterial({ color: 0xd06a75, transparent: true, opacity: 0.85 }));
-    g.add(aretes);
-    const pad = new THREE.Mesh(new THREE.RingGeometry(0.88, 0.95, 64), new THREE.MeshBasicMaterial({ color: 0x3c3c3b, transparent: true, opacity: 0.45 }));
-    pad.rotation.x = -Math.PI / 2; pad.position.y = 0.005; g.add(pad);
-    const zone = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.6, 12), new THREE.MeshBasicMaterial({ visible: false }));
-    zone.position.y = 0.8; zone.userData.i = i; g.add(zone); cliquables.push(zone);
-    s.g = g; s.m = m; s.aretes = aretes;
-    anneau.add(g);
-    const e = document.createElement('div'); e.className = 'p3-etiq'; e.textContent = String(s.nom).replace(/^(Centre sportif(?!\s+Ouest)|Complexe sportif de l'|Complexe sportif|Les |La )\s*/i, '').replace(/^./, (c) => c.toUpperCase());
-    etiqs.appendChild(e); s.e = e;
+  const L = sites(), c = L.map((x) => x.nom).join('|') + (window.SX_O ? 'O' : 'E');
+  $i('p3-sect').textContent = window.SX_O ? 'OUEST' : 'EST';
+  const sx = $i('p3-sx'); sx.hidden = !window.SX_B || typeof secteurChoisir !== 'function'; sx.textContent = '⇄ Changer de secteur';
+  entete(); if (c === cle) return; cle = c; liste.textContent = '';
+  L.forEach((s) => {
+    const li = document.createElement('li'), t = document.createElement('span');
+    li.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PIC[forme(s.id, s.nom)] + '"/></svg>';
+    lignes(court(s.nom)).forEach((x, i) => { if (i) t.append(document.createElement('br')); t.append(x); });
+    li.title = s.nom; li.append(t); liste.append(li);
   });
-  if (pret) espacer();
-  
-  }
-
-// Onde qui part du centre à intervalles réguliers
-const onde = new THREE.Mesh(new THREE.RingGeometry(0.98, 1, 128), new THREE.MeshBasicMaterial({ color: 0xee8d96, transparent: true, opacity: 0 }));
-onde.rotation.x = -Math.PI / 2; onde.position.set(0, 0.012, -0.8);
-
-// Taille
-const ecran = new THREE.Vector2();
-function taille() {
-  const w = scene3.clientWidth, h = scene3.clientHeight; if (!w || !h) return;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); ecran.set(w, h);
-  cible.y = innerWidth <= 620 ? 2.6 : 1.35; espacer();
+  placer();
 }
-// écart entre les bâtiments : calculé sur les noms voisins, pour que deux noms ne se touchent jamais
-function espacer() {
-  const l = SITES.map((s) => (s.e ? s.e.offsetWidth : 0)); if (!l.length || !l[0]) return;
-  const large = Math.max(...l.map((x, i) => (x + l[(i + 1) % l.length]) / 2));
-  const ppu = ecran.y / (2 * Math.tan(camera.fov * Math.PI / 360) * distanceBase());
-  const n = Math.max(3.7, (large + 16) / ppu); if (Math.abs(n - ESP) < 0.01) return;
-  rot *= n / ESP; if (rotBut !== null) rotBut *= n / ESP; ESP = n;
-}
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => espacer());
-
-function distanceBase() { const a = camera.aspect; return a < 0.8 ? 16 : a < 1.4 ? 11.2 : a < 1.8 ? 11.5 : a < 2.6 ? 10 : 9; }
-function ancienneDistance() { const a = camera.aspect; return (a < 1.8 ? 1.28 : 1.45) * (a < 0.8 ? 19.5 : a < 1.2 ? 14 : a < 1.6 ? 12.8 : a < 2.2 ? 11 : a < 3 ? 10 : 9.4); }
-function hauteurBase() { return 3.4; }
-
-// Interaction : glisser pour tourner, toucher pour ouvrir une fiche
-let rot = 0, vRot = 0, glisse = false, x0 = 0, bouge = 0, focus = -1, px0 = 0, py0 = 0, parX = 0, parY = 0;
-canvas.addEventListener('pointerdown', (e) => { glisse = true; x0 = e.clientX; bouge = 0; vRot = 0; });
-addEventListener('pointermove', (e) => {
-  const r = canvas.getBoundingClientRect();
-  px0 = ((e.clientX - r.left) / r.width - 0.5); py0 = ((e.clientY - r.top) / r.height - 0.5);
-  if (!glisse) return;
-  const dx = e.clientX - x0; x0 = e.clientX; bouge += Math.abs(dx);
-  vRot = dx * 0.012; rot += vRot;
-});
-addEventListener('pointerup', (e) => {
-  if (!glisse) return; glisse = false;
-  if (bouge < 6) toucher(e);
-});
-const ray = new THREE.Raycaster(), souris = new THREE.Vector2();
-function toucher(e) {
-  const r = canvas.getBoundingClientRect();
-  souris.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(souris, camera);
-  const h = ray.intersectObjects(cliquables, false)[0];
-  if (h) ouvrir(h.object.userData.i); else if (focus >= 0) fermer();
-}
-const fiche = document.getElementById('p3-fiche');
-function ouvrir(i) {
-  focus = i; const s = SITES[i];
-  document.getElementById('p3-nom').textContent = s.nom;
-    fiche.classList.add('p3-ouverte');
-  // amener le bâtiment au centre, devant le logo
-  const Lt = longueur(); let but = -i * ESP; while (but - rot > Lt / 2) but -= Lt; while (but - rot < -Lt / 2) but += Lt;
-  rotBut = but; vRot = 0;
-}
-function fermer() { focus = -1; rotBut = null; fiche.classList.remove('p3-ouverte'); }
-document.getElementById('p3-fermer').addEventListener('click', fermer);
-document.getElementById('p3-sx').addEventListener('click', () => { if (typeof secteurChoisir === 'function') secteurChoisir(window.SX_O ? 'Est' : 'Ouest'); setTimeout(construire, 300); });
-let rotBut = null;
-function longueur() { return Math.max(SITES.length, 6) * ESP; }
-const enBoucle = (x, L) => ((x % L) + L * 1.5) % L - L / 2;
-
-pret = true; new ResizeObserver(taille).observe(scene3); taille();
-// Animation
-const horloge = new THREE.Clock(); let intro = calme ? 1 : 0;
-const w2 = new THREE.Vector3(), v = new THREE.Vector3(), vue = new THREE.Vector3(), camPos = new THREE.Vector3(), camCible = new THREE.Vector3();
-const lisse = (x) => 1 - Math.pow(1 - x, 3);
-function boucle() {
-  const dt = Math.min(horloge.getDelta(), 0.05), t = horloge.elapsedTime;
-  intro = calme ? 1 : Math.min(1, t / 2.6); const k = lisse(intro);
-  if (rotBut !== null) rot += (rotBut - rot) * Math.min(1, dt * 4);
-  else if (!glisse) { vRot *= 0.94; rot += vRot + (calme ? 0 : dt * 0.45); }
-  const Lt = longueur();
-  SITES.forEach((s, i) => { if (!s.g) return; const x = enBoucle(i * ESP + rot, Lt); s.g.position.x = x; s.g.position.y = 0.02 + Math.max(0, 1 - Math.abs(x) / 2.2) * 0.12; });
-  tics.position.x = enBoucle(rot, 3.2);
-  // logo : flotte et oscille, toujours lisible
-  logoG.position.y = 2.9 + Math.sin(t * 1.2) * 0.07;
-  logoG.rotation.y = Math.sin(t * 0.5) * 0.35 + parX * 0.25;
-  logoG.scale.setScalar((0.4 + 0.6 * k) * 1.6);
-  // téléphone : le logo s'efface quand on regarde un bâtiment de près (sinon il passe sur le titre)
-  face.material.opacity += ((focus >= 0 && innerWidth <= 620 ? 0 : 0.92) - face.material.opacity) * Math.min(1, dt * 5);
-  halo.material.opacity = 0.5 + 0.4 * Math.sin(t * 2.2);
-  faisceauMat.uniforms.t.value = t; lienMat.uniforms.t.value = t;
-  const o = (t % 4) / 4; onde.scale.setScalar(0.8 + o * 3); onde.material.opacity = calme ? 0 : 0.55 * (1 - o);
-  mats.forEach((m, i) => { m.uniforms.t.value = t + i; m.uniforms.fort.value += ((i === focus ? 1 : 0) - m.uniforms.fort.value) * Math.min(1, dt * 5); });
-  const p = pg.attributes.position.array;
-  for (let i = 0; i < NP; i++) { p[i * 3 + 1] += vit[i] * dt * 0.6; p[i * 3] += (calme ? 0 : 0.45 * dt); if (p[i * 3 + 1] > 4.8) p[i * 3 + 1] = 0.2; if (p[i * 3] > 15) p[i * 3] -= 30; }
-  pg.attributes.position.needsUpdate = true;
-  // caméra
-  parX += (px0 - parX) * 0.05; parY += (py0 - parY) * 0.05;
-  const D = distanceBase();
-  if (focus >= 0) { camPos.set(0, 2.4, camera.aspect < 1.2 ? 8 : 6); camCible.set(0, 0.9, 0); }
-  else { camPos.set(parX * 0.8, hauteurBase() - parY * 0.5 + (1 - k) * 4, D + (1 - k) * 5); camCible.copy(cible); }
-  camera.position.lerp(camPos, focus >= 0 || intro < 1 ? Math.min(1, dt * 3.5) : 0.08);
-  vue.lerp(camCible, Math.min(1, dt * 3.5)); camera.lookAt(vue);
-  renderer.render(scene, camera);
-  // étiquettes
-  SITES.forEach((s, i) => {
-    s.g.getWorldPosition(v); v.y -= 0.05; v.z += 0.75; const devant = v.clone().sub(camera.position).dot(camera.getWorldDirection(new THREE.Vector3())) > 0;
-    v.project(camera);
-    const x = (v.x * 0.5 + 0.5) * ecran.x, y = (-v.y * 0.5 + 0.5) * ecran.y;
-    s.e.style.transform = 'translate(' + (x - s.e.offsetWidth / 2) + 'px,' + (y + 2) + 'px)';
-    const bord = Math.abs(v.x); s.e.style.opacity = !devant || (focus >= 0 && i !== focus) || intro < 1 ? 0 : Math.max(0, Math.min(1, (1 - bord) * 4));
+function placer() {
+  const w = boite.clientWidth, h = boite.clientHeight, li = [...liste.children], n = li.length; if (!w || !h || !n) return;
+  const tel = w <= 620, haut = tel ? 40 : 10, ic = Math.max(30, Math.min(tel ? 42 : 60, h * (tel ? .115 : .13))), f = Math.max(11, Math.min(tel ? 13 : 17, h * .038)), deux = f * 2.3 + 3;
+  // téléphone : nom sous le picto en haut, en bas et sur les côtés, à l'extérieur en diagonale ; écran large : nom à l'extérieur du cercle
+  const R = tel ? Math.min((h - haut - 6 - ic - deux) / 2, w / 2 - 50) : (h - haut - 8 - ic - 2 * deux) / 2;
+  const cx = w / 2, cy = haut + (tel ? 0 : deux) + ic / 2 + R, blocs = [];
+  li.forEach((e, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a), s = e.firstChild, t = e.lastChild, c = Math.cos(a);
+    s.style.cssText = 'width:' + ic + 'px;height:' + ic + 'px;left:' + (x - ic / 2) + 'px;top:' + (y - ic / 2) + 'px';
+    t.style.fontSize = f + 'px'; const tw = t.offsetWidth, th = t.offsetHeight; let tx = x - tw / 2, ty = y + ic / 2 + 2, al = 'center';
+    if (Math.abs(c) > .2 && (!tel || Math.abs(c) < .9)) { ty = y - th / 2; if (c > 0) { tx = x + ic / 2 + (tel ? 6 : 9); al = 'left'; } else { tx = x - ic / 2 - (tel ? 6 : 9) - tw; al = 'right'; } } else if (!tel && y < cy) ty = y - ic / 2 - th - 2;
+    tx = Math.max(6, Math.min(w - tw - 6, tx));
+    t.style.left = tx + 'px'; t.style.top = ty + 'px'; t.style.textAlign = al;
+    blocs.push([x - ic / 2 - 5, y - ic / 2 - 5, x + ic / 2 + 5, y + ic / 2 + 5], [tx - 5, ty - 3, tx + tw + 5, ty + th + 4]);
   });
-  requestAnimationFrame(boucle);
+  // arcs : le cercle, coupé partout où passe un picto ou un nom
+  const N = 720, ok = []; for (let k = 0; k < N; k++) { const a = k * 2 * Math.PI / N, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a); ok.push(!blocs.some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3])); }
+  const dep = ok.indexOf(false); let d = [], run = [];
+  for (let k = 1; k <= N; k++) { const j = (dep + k) % N; if (ok[j]) run.push(j); else { if (run.length > 8) d.push([run[0], run[run.length - 1]]); run = []; } }
+  const P = (j) => { const a = j * 2 * Math.PI / N; return (cx + R * Math.cos(a)).toFixed(1) + ' ' + (cy + R * Math.sin(a)).toFixed(1); };
+  const r0 = Math.max(34, tel ? Math.min(R * .6, R - ic / 2 - deux - 5) : R * .62);
+  arcs.innerHTML = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r0 + '"/>' + d.map(([a, b], i) => '<path style="animation-delay:' + (i * 6 / d.length).toFixed(2) + 's" d="M' + P(a) + 'A' + R + ' ' + R + ' 0 0 1 ' + P(b) + '"/>').join('');
+  centre.style.left = cx + 'px'; centre.style.top = cy + 'px'; centre.firstElementChild.style.width = r0 * 1.06 + 'px';
+  const b = centre.querySelector('b'); b.style.fontSize = r0 * .172 + 'px'; b.style.marginTop = r0 * .1 + 'px';
 }
-vue.copy(cible);
-construire();
+// sportifs en filigrane sur toute la page
+function fond() {
+  const F = $i('r-fond'), M = [...$i('r-modeles').content.children]; F.textContent = '';
+  const w = innerWidth, h = innerHeight, nx = Math.max(4, Math.round(w / 125)), pas = w / nx, t = Math.min(pas * .6, 92), py = Math.max(t * 1.5, 82);
+  for (let j = 0, y = 70; y < h + 20; j++, y += py) for (let i = -1; i <= nx; i++) { const s = M[(((i + j * 3) % 8) + 8) % 8].cloneNode(true); s.style.cssText = 'width:' + t + 'px;height:' + t + 'px;left:' + (i * pas + (j % 2 ? pas / 2 : 0) + (pas - t) / 2) + 'px;top:' + y + 'px'; F.append(s); }
+}
+// en-tête : heure et bonjour
+function entete() {
+  const hd = document.querySelector('header.top'), lg = hd && hd.querySelector('.lg'), wh = $i('who'), sa = $i('p3-salut'), bj = $i('bonjour'); if (!hd) return;
+  const r = hd.getBoundingClientRect();
+  if (sa && wh) { if (sa.parentNode !== hd) hd.appendChild(sa); const t = bj ? bj.textContent.replace(/,\s*/, ' ') : ''; if (sa.textContent !== t) sa.textContent = t; const q = wh.getBoundingClientRect(); if (q.width) sa.style.right = Math.round(r.right - q.left + 10) + 'px'; }
+  let h = $i('p3-heure'); if (!h) { h = document.createElement('span'); h.id = 'p3-heure'; hd.appendChild(h); }
+  const n = new Date(), t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); if (h.textContent !== t) h.textContent = t;
+  h.style.left = innerWidth > 620 && lg ? Math.round(lg.getBoundingClientRect().right - r.left + 12) + 'px' : '';
+}
+$i('r-logo').src = (typeof LOGO !== 'undefined' && LOGO) || ($i('logo') || {}).src || '';
+$i('p3-jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
+$i('p3-sx').addEventListener('click', () => { if (typeof secteurChoisir === 'function') secteurChoisir(window.SX_O ? 'Est' : 'Ouest'); });
+fond(); construire(); new ResizeObserver(placer).observe(boite); addEventListener('resize', () => { fond(); entete(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placer);
 setInterval(construire, 1500);
-boucle();
-
+})();
 </script><!--/P3D-JS-->
 </body>
 </html>
