@@ -680,6 +680,39 @@ body{background:transparent!important}
 #r-sites span{position:absolute;width:max-content;font-family:Raleway,sans-serif;font-weight:700;line-height:1.15}
 @media (max-width:620px){#p3d.rond{height:clamp(290px,46.5dvh,470px)}#p3d.rond #p3-jour{left:12px}}
 @media (max-height:480px) and (min-aspect-ratio:11/10){#p3d.rond{height:290px}}
+/* ----- Version calme : un gris foncé partout, le rouge seulement pour le logo, « EST » et une vraie alerte ----- */
+html{--enc:rgb(64,62,66);--dx:rgb(122,118,121);--fil:rgb(224,221,222);background:rgb(250,249,249)!important}
+#r-fond{color:rgb(64,62,66);opacity:.026}
+body.fx header.top{box-shadow:inset 0 -1px 0 var(--fil)!important}
+header.top .lg{display:none!important}
+.fx .top h1{color:var(--enc)!important;-webkit-text-fill-color:var(--enc)!important;background:none!important;text-shadow:none!important}
+.fx .top h1::after{color:var(--dx)!important;-webkit-text-fill-color:var(--dx)!important}
+.fx .who .ini{background:#fff!important;color:var(--enc)!important;box-shadow:inset 0 0 0 1.5px var(--fil)!important;font-weight:700!important;text-shadow:none!important}
+#p3-heure{left:16px!important;font-weight:600;color:var(--dx)}
+#p3d.rond #p3-salut{position:absolute;left:16px;right:auto!important;top:10px;bottom:auto;transform:none;font-size:14px;color:var(--enc);text-align:left}
+#p3d.rond #p3-jour{top:30px;color:var(--dx)}
+#p3d.rond #p3-sx{background:#fff;color:var(--enc);box-shadow:inset 0 0 0 1px var(--fil);font-weight:600}
+#r-arcs path{stroke:rgb(205,201,203);stroke-width:calc(1.8 * var(--u));animation:none;opacity:1}
+#r-arcs circle{fill:#fff;stroke:none}
+#r-sites li{color:var(--enc)}#r-sites svg{stroke-width:1.3}#r-sites span{font-weight:600}
+#r-centre b{color:var(--enc);font-weight:700}
+body.fx nav#apps-big .og-app .og-ic,body.fx .outils .ic,body.fx .b-ic{background:none!important;filter:none!important;display:grid!important;place-items:center}
+body.fx nav#apps-big .og-app .og-ic{background:#fff!important;box-shadow:0 0 0 1px var(--fil)!important;border-radius:calc(18 * var(--u))!important}
+body.fx .og-ic svg,body.fx .outils .ic svg,body.fx .b-ic svg{display:block!important;fill:none!important;stroke:var(--enc)!important;stroke-width:1.5!important;filter:none!important}
+body.fx nav#apps-big .og-app .og-ic{padding:0!important;grid-template:100%/100%!important}body.fx nav#apps-big .og-app .og-ic svg{width:calc(34 * var(--u))!important;height:calc(34 * var(--u))!important;max-width:none!important;flex:none}
+body.fx .outils .ic{width:calc(40 * var(--u))!important}body.fx .outils .ic svg{width:70%!important;height:70%!important}
+body.fx .b-ic svg{width:66%!important;height:66%!important}
+body.fx nav#apps-big .og-app b,body.fx .outils b,body.fx .b-tx b{color:var(--enc)!important;font-weight:600!important;text-shadow:none!important}
+body.fx .b-tx small,body.fx footer,body.fx .outils-t{color:var(--dx)!important}
+body.fx .outils-t{font-weight:600!important}body.fx .b-ch{color:var(--dx)!important}
+body.fx nav#apps-big .og-st:not(.al){color:var(--dx)!important;font-weight:500!important}
+body.fx .og-st:not(.al) i{background:rgb(120,170,140)!important;box-shadow:none!important}
+body.fx .og-st.al i{background:rgb(215,55,72)!important;box-shadow:none!important}
+@media (max-width:620px){
+body.fx header.top{height:calc(56 * var(--u))!important}body.fx main{min-height:calc(100dvh - 56 * var(--u))!important}
+header.top #who{top:50%}#p3-heure{left:12px!important;top:50%;bottom:auto;transform:translateY(-50%)}
+#p3d.rond #p3-salut{left:12px;font-size:14px}#p3d.rond #p3-jour{left:12px}
+}
 </style>
 </head>
 <body>
@@ -691,7 +724,7 @@ body{background:transparent!important}
   <div class="who" id="who"></div>
 </div></header>
 <main>
-                                                <!--P3D--><section id="p3d" class="rond" aria-label="Le Secteur Est : le logo de la Ville au centre, les sites autour">
+                                                    <!--P3D--><section id="p3d" class="rond" aria-label="Le Secteur Est : le logo de la Ville au centre, les sites autour">
   <small id="p3-jour"></small><span id="p3-salut"></span>
   <button type="button" id="p3-sx" hidden></button>
   <svg id="r-arcs" aria-hidden="true"></svg>
@@ -1393,7 +1426,7 @@ function construire() {
 }
 function placer() {
   const w = boite.clientWidth, h = boite.clientHeight, li = [...liste.children], n = li.length; if (!w || !h || !n) return;
-  const tel = w <= 620, haut = tel ? 40 : 10, ic = Math.max(30, Math.min(tel ? 42 : 60, h * (tel ? .115 : .13))), f = Math.max(11, Math.min(tel ? 13 : 17, h * .038)), deux = f * 2.3 + 3;
+  const tel = w <= 620, haut = tel ? 46 : 10, ic = Math.max(30, Math.min(tel ? 42 : 60, h * (tel ? .115 : .13))), f = Math.max(11, Math.min(tel ? 13 : 17, h * .038)), deux = f * 2.3 + 3;
   // téléphone : nom sous le picto en haut, en bas et sur les côtés, à l'extérieur en diagonale ; écran large : nom à l'extérieur du cercle
   const R = tel ? Math.min((h - haut - 6 - ic - deux) / 2, w / 2 - 50) : (h - haut - 8 - ic - 2 * deux) / 2;
   const cx = w / 2, cy = haut + (tel ? 0 : deux) + ic / 2 + R, blocs = [];
@@ -1419,17 +1452,15 @@ function placer() {
 // sportifs en filigrane sur toute la page
 function fond() {
   const F = $i('r-fond'), M = [...$i('r-modeles').content.children]; F.textContent = '';
-  const w = innerWidth, h = innerHeight, nx = Math.max(4, Math.round(w / 125)), pas = w / nx, t = Math.min(pas * .6, 92), py = Math.max(t * 1.5, 82);
+  const w = innerWidth, h = innerHeight, nx = Math.max(2, Math.round(w / 190)), pas = w / nx, t = Math.min(pas * .5, 96), py = t * 1.9;
   for (let j = 0, y = 70; y < h + 20; j++, y += py) for (let i = -1; i <= nx; i++) { const s = M[(((i + j * 3) % 8) + 8) % 8].cloneNode(true); s.style.cssText = 'width:' + t + 'px;height:' + t + 'px;left:' + (i * pas + (j % 2 ? pas / 2 : 0) + (pas - t) / 2) + 'px;top:' + y + 'px'; F.append(s); }
 }
 // en-tête : heure et bonjour
 function entete() {
-  const hd = document.querySelector('header.top'), lg = hd && hd.querySelector('.lg'), wh = $i('who'), sa = $i('p3-salut'), bj = $i('bonjour'); if (!hd) return;
-  const r = hd.getBoundingClientRect();
-  if (sa && wh) { if (sa.parentNode !== hd) hd.appendChild(sa); const t = bj ? bj.textContent.replace(/,\s*/, ' ') : ''; if (sa.textContent !== t) sa.textContent = t; const q = wh.getBoundingClientRect(); if (q.width) sa.style.right = Math.round(r.right - q.left + 10) + 'px'; }
+  const hd = document.querySelector('header.top'), sa = $i('p3-salut'), bj = $i('bonjour'); if (!hd) return;
+  if (sa && bj) { const t = bj.textContent.replace(/,\s*/, ' '); if (sa.textContent !== t) sa.textContent = t; }
   let h = $i('p3-heure'); if (!h) { h = document.createElement('span'); h.id = 'p3-heure'; hd.appendChild(h); }
   const n = new Date(), t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); if (h.textContent !== t) h.textContent = t;
-  h.style.left = innerWidth > 620 && lg ? Math.round(lg.getBoundingClientRect().right - r.left + 12) + 'px' : '';
 }
 $i('r-logo').src = (typeof LOGO !== 'undefined' && LOGO) || ($i('logo') || {}).src || '';
 $i('p3-jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
