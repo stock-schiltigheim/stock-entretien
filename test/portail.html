@@ -852,6 +852,38 @@ body.fx main>footer{color:rgb(122,132,152)!important}
 #mj-bulle .voix[aria-pressed="true"]{background:rgb(210,219,236)}
 @media (min-aspect-ratio:11/10){#p3d.mj{overflow:visible;clip-path:inset(0 -4% 0 0)}#mj-zoom{pointer-events:none}}
 body.fx main #push #pushb{background:var(--bleu)!important;box-shadow:none!important;border:0!important;color:#fff!important}
+/* ===== Secteur Ouest : la même page en vert ===== */
+html.ouest{--enc:rgb(34,66,54);--dx:rgb(96,116,106);--bleu:rgb(56,116,90)}
+html.ouest{--ciel:rgb(248,250,249);--ciel2:rgb(248,250,249);--creme:rgb(248,250,249)}
+html.ouest .fx .who .ini{background:rgb(229,240,234)!important}
+html.ouest body.fx nav#apps-big .og-app:nth-child(1){--obj:url(maquette/maintenance-o.webp)}html.ouest body.fx nav#apps-big .og-app:nth-child(2){--obj:url(maquette/conformite-o.webp)}html.ouest body.fx nav#apps-big .og-app:nth-child(3){--obj:url(maquette/stock-o.webp)}
+html.ouest .outils a[href*="agenda"]{--obj:url(maquette/agenda-o.webp)}html.ouest .outils a[href*="cles"]{--obj:url(maquette/cles-o.webp)}html.ouest #outil-rh{--obj:url(maquette/equipes-o.webp)}html.ouest #outil-tb{--obj:url(maquette/chiffres-o.webp)}html.ouest #outil-dos{--obj:url(maquette/usagers-o.webp)}html.ouest #outil-tir{--obj:url(maquette/tiroirs-o.webp)}
+html.ouest .bulle[data-bulle="pres"]{--obj:url(maquette/presences-o.webp)}html.ouest .bulle[data-bulle="mxg-sec"]{--obj:url(maquette/manifs-o.webp)}
+html.ouest body.fx nav#apps-big .og-app::after,html.ouest body.fx .b-ch{border-color:rgb(170,198,183)!important}
+html.ouest body.fx main>footer{color:rgb(112,132,122)!important}
+#mj-bulle button{background:var(--pale)}#mj-bulle .suite{background:var(--bleu)}
+/* ===== Fiche d'un site : photo + espaces ===== */
+html{--pale:rgb(234,238,246)}html.ouest{--pale:rgb(229,240,234)}
+#mj-site{position:fixed;inset:0;z-index:2500;background:rgba(30,40,62,.42);display:flex;align-items:center;justify-content:center;animation:ms-f .2s both}@keyframes ms-f{from{opacity:0}}
+.ms-boite{position:relative;display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;background:var(--creme);color:var(--enc)}
+.ms-photo{position:relative;flex:none;height:34dvh;overflow:hidden;background:var(--pale)}.ms-photo img{position:absolute;max-width:none}.ms-vraie{inset:0;width:100%;height:100%;object-fit:cover}
+.ms-venir{position:absolute;left:14px;bottom:12px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.9);font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--dx)}
+.ms-x{position:absolute;right:12px;top:12px;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:var(--enc);font:400 32px/1 Arial,sans-serif;cursor:pointer}
+.ms-corps{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#mj-site h2{margin:0;font:800 22px/1.15 Raleway,sans-serif;color:var(--enc);letter-spacing:0}#mj-site h3{margin:18px 0 8px;font:800 17px/1.2 Raleway,sans-serif;color:var(--enc);letter-spacing:0;text-transform:none}
+.ms-nb{margin:4px 0 12px;display:flex;align-items:center;gap:10px;font:600 16px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--dx)}.ms-nb b{font:800 40px/1 Raleway,sans-serif;font-feature-settings:"lnum";color:var(--bleu)}
+.ms-liste{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.ms-liste li{display:flex;align-items:center;gap:9px;min-height:42px;font:600 14px/1.2 'Plus Jakarta Sans',system-ui,sans-serif}
+.ms-liste i{flex:none;width:36px;height:36px;border-radius:11px;background:var(--pale);display:grid;place-items:center}.ms-liste svg{width:22px;height:22px;fill:none;stroke:var(--bleu);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ms-bas{display:flex;gap:8px;margin-top:auto}.ms-bas button,.ms-corps>.ms-mod{min-height:48px;border:0;border-radius:99px;padding:0 18px;font:700 15px Raleway,sans-serif;cursor:pointer}.ms-ret{flex:1;background:var(--bleu);color:#fff}.ms-mod{background:var(--pale);color:var(--enc)}.ms-bas button[hidden]{display:none}.ms-bas button:disabled{opacity:.55}
+.ms-edit .ms-photo{height:24dvh}.ms-edit .ms-bas{margin-top:12px}.ms-corps>.ms-mod{flex:none;align-self:flex-start}
+.ms-champs{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.ms-champs li{display:flex;gap:6px}.ms-champs input{flex:1;min-width:0;min-height:44px;border:1px solid rgb(200,208,222);border-radius:12px;padding:0 12px;background:#fff;color:var(--enc);font:500 16px 'Plus Jakarta Sans',system-ui,sans-serif}.ms-sup{flex:none;width:44px;border:0;border-radius:12px;background:var(--pale);color:var(--enc);font:400 24px/1 Arial,sans-serif;cursor:pointer}
+.ms-msg{margin:8px 0 0;min-height:1.3em;font:600 14px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--dx)}
+#mj-site button:focus-visible,#mj-site input:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+@media (min-width:700px){.ms-boite{width:min(92vw,620px);height:min(92dvh,860px);border-radius:26px}}
+@media (min-width:640px) and (min-aspect-ratio:11/10){.ms-boite{flex-direction:row;width:min(94vw,1120px);height:min(88dvh,640px);border-radius:26px}.ms-photo,.ms-edit .ms-photo{height:100%;width:50%}.ms-haut{width:42%;flex:none}.ms-haut .ms-photo{width:100%}.ms-corps{padding:26px 24px 20px}#mj-site h2{font-size:26px;padding-right:48px}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){.ms-boite{width:100%;height:100%;border-radius:0}.ms-photo{width:40%}.ms-corps{padding:12px 14px}.ms-nb{margin:0 0 4px}.ms-nb b{font-size:30px}.ms-liste{margin-bottom:8px;gap:2px 10px}.ms-liste li{min-height:36px;font-size:13px}.ms-liste i{width:30px;height:30px}}
+@media (prefers-reduced-motion:reduce){#mj-site{animation:none}}
 </style>
 </head>
 <body>
@@ -867,7 +899,6 @@ body.fx main #push #pushb{background:var(--bleu)!important;box-shadow:none!impor
   <i class="nuage n1" aria-hidden="true"></i><i class="nuage n2" aria-hidden="true"></i><i class="nuage n3" aria-hidden="true"></i>
   <div class="mj-tete"><div><span id="p3-salut"></span><small id="p3-jour"></small></div><button type="button" id="p3-sx" hidden></button></div>
   <div id="mj-vue"><div id="mj-zoom"><img id="mj-img" alt="" draggable="false"><div id="mj-plaque"><img id="r-logo" alt="Ville de Schiltigheim"><b>SECTEUR <em id="p3-sect">EST</em></b></div></div><div id="mj-noms"></div></div>
-  <div id="mj-fiche" hidden><b id="mj-nom"></b><button type="button" id="mj-retour">Revenir à tout le secteur</button></div>
 </section><template id="r-modeles"><svg viewBox="0 0 100 100"><!-- judo --><circle class="f" cx="32" cy="17" r="8"/><circle class="f" cx="68" cy="17" r="8"/><path class="f" d="M22 29h18l3 21H20zM60 29h18l2 21H57zM20 54h23l2 14H17zM57 54h23l3 14H55z"/><path class="m" d="M37 35l20 5M63 35l-20 9M23 68l-8 24h-6M38 68l6 24h5M77 68l8 24h6M62 68l-6 24h-5"/></svg><svg viewBox="0 0 100 100"><!-- football --><circle class="f" cx="47" cy="14" r="8"/><path class="t" d="M44 31l-4 23"/><path class="m" d="M44 30l-15 9-10-6M45 30l14 8 12-7M40 56l19 8 17 0M39 56l-4 18-12 18h-6"/><circle class="f" cx="90" cy="70" r="7"/></svg><svg viewBox="0 0 100 100"><!-- mur d'escalade --><path class="p" d="M54 2h44v96H76L70 62z"/><path class="f" d="M66 10a4 4 0 1 0 .1 0zM86 20a4 4 0 1 0 .1 0zM74 36a4 4 0 1 0 .1 0zM89 48a4 4 0 1 0 .1 0zM79 64a4 4 0 1 0 .1 0zM89 82a4 4 0 1 0 .1 0z"/><circle class="f" cx="36" cy="25" r="8"/><path class="t" d="M39 41l-5 21"/><path class="m" d="M40 39l15-9 9-14M41 41l15 5 15-5M35 64l18-4 10 13 13-5M33 65l6 15 19 11"/></svg><svg viewBox="0 0 100 100"><!-- tennis --><circle class="f" cx="41" cy="18" r="8"/><path class="t" d="M40 35l-2 21"/><path class="m" d="M41 34l15 5 10-10M39 35l-14 7-9-8M38 58l-12 14-7 20h-5M39 58l15 12 6 22h6"/><path class="l" d="M66 29l7-8"/><ellipse class="l" cx="81" cy="12" rx="8" ry="11" transform="rotate(42 81 12)"/><circle class="f" cx="92" cy="40" r="4"/></svg><svg viewBox="0 0 100 100"><!-- escrime --><circle class="f" cx="38" cy="22" r="8"/><path class="t" d="M36 39l-4 20"/><path class="m" d="M37 38l14 6 11-5M35 38l-15-2-5-13M33 61l21 4 1 27h7M31 61l-13 15-14 16"/><path class="l" d="M62 39l36-8M61 33l3 12"/></svg><svg viewBox="0 0 100 100"><!-- badminton --><circle class="f" cx="41" cy="21" r="8"/><path class="t" d="M42 38l-3 20"/><path class="m" d="M43 37l14-8 5-13M41 38l-15-5-8-10M39 60l16 9-5 17M38 60l-13 11-17 1"/><path class="l" d="M62 16l3-6"/><ellipse class="l" cx="70" cy="1" rx="6" ry="9" transform="rotate(25 70 1)"/><path class="f" d="M84 20l12-5-2 13-7 1z"/><circle class="f" cx="84" cy="28" r="3.5"/></svg><svg viewBox="0 0 100 100"><!-- basket --><circle class="f" cx="33" cy="29" r="8"/><path class="t" d="M32 46l-2 19"/><path class="m" d="M33 44l12-10 4-14M31 45l-13 8-3 11M31 67l11 12-5 15M29 67l-11 10-11 9"/><circle class="f" cx="53" cy="9" r="8"/><path class="l" d="M97 2v34M72 28h25M75 29l4 18h11l4-18"/></svg><svg viewBox="0 0 100 100"><!-- handball --><circle class="f" cx="50" cy="20" r="8"/><path class="t" d="M50 37l-3 20"/><path class="m" d="M51 36l17-2 3-15M49 37l-15 7-13-6M46 59l-15 5 2 17M48 59l13 12 15 12"/><circle class="f" cx="73" cy="8" r="7"/></svg></template><!--/P3D-->
   <div id="mj-question"><h2>Que voulez-vous faire ?</h2><button type="button" id="mj-aide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.200 9.200a2.900 2.900 0 1 1 4.300 2.500c-1 .6-1.500 1.200-1.500 2.300M12 17.200v.1"/><circle cx="12" cy="12" r="9.500"/></svg>Aide</button></div>
   <section class="hello"><small id="date"></small><h2 id="bonjour">Bonjour</h2><span class="etat ok" id="etat" hidden></span></section>
@@ -1128,6 +1159,7 @@ async function start() {
     return;
   }
   const uid = session.user.id;
+  window.PT_SB = sb;
   drawPush(sb, uid);
   try { lxCharger(sb).then(ptSitesMaj); } catch (e) { /* liste par défaut */ }
   try { if (window.mxgPortail) window.mxgPortail(sb); } catch (e) { /* planning facultatif */ }
@@ -1537,12 +1569,55 @@ function placer() {
     const q1 = proj(x, y - 1, 0), q2 = proj(x, y + .5, 1.25), u0 = q1[0] + (q2[0] - q1[0]) * m, serre = Math.max(0, Math.min(1, (430 - W) / 130)), u = u0 + (u0 - .5) * (.1 + .32 * serre) * (Math.abs(s) < .99 ? 1 : 0), v = q1[1] + (q2[1] - q1[1]) * m - .018 * m, lw = e.b.offsetWidth;
     e.b.style.transform = 'translate(' + Math.max(5, Math.min(max - lw - 5, L + u * W - lw / 2)).toFixed(1) + 'px,' + Math.max(0, T + v * H - 6 + (s > .99 ? -9 : s < -.99 ? 5 : 0) * serre).toFixed(1) + 'px)'; });
 }
-function choisir(e) {
-  const [x, y] = lieu(e.i), q = proj(x, y, .3), k = 2.3, cx = vue.clientWidth / 2 - zoom.offsetLeft, cy = vue.clientHeight * .36 - zoom.offsetTop;
-  zoom.style.transform = 'translate(' + (cx - q[0] * W * k) + 'px,' + (cy - q[1] * H * k) + 'px) scale(' + k + ')'; $i('mj-nom').textContent = e.nom; $i('mj-fiche').hidden = false; boite.classList.add('mj-pres');
+// ===== fiche d'un site : sa photo, le nombre d'espaces et leur liste (rangées dans mc_docs, col « sites_fiches ») =====
+const ESPACES = { mandela: ['Salle Omni A', 'Salle Omni B', 'Dojo', 'Salle d’escalade', 'Salle de tennis de table', 'Salle de danse', 'Salle de réunion', 'Hall festif', 'Convivialité du basket', 'Convivialité du tennis de table'],
+  aar: ['Terrain en herbe', 'Terrain synthétique', 'Terrain de cécifoot', 'Salon Weller'], canal: ['Terrain du Stade du Canal', 'Club-house'] }; // mêmes salles que le planning des manifestations
+const PIC = [[/convivial|club-?house|buvette|bar\b|cuisine/i, '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3.500v2.500M11 3.500v2.500M14 3.500v2.500"/>'],
+  [/r[ée]union|salon|bureau|hall|f[eê]te|festi|polyvalente/i, '<circle cx="8" cy="8" r="2.800"/><circle cx="16.500" cy="9" r="2.300"/><path d="M3 19c.4-3.600 2.300-5.500 5-5.500s4.600 1.900 5 5.500M15.500 14c2.900-.3 5 1.500 5.500 4.500"/>'],
+  [/escalade|mur|bloc/i, '<path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="16" cy="6" r="1.600"/>'], [/tennis de table|ping/i, '<circle cx="10" cy="10" r="6"/><path d="M14.200 14.200l5.300 5.300"/><circle cx="18.500" cy="6" r="1.600"/>'],
+  [/danse|musique|expression|spectacle/i, '<path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>'], [/dojo|judo|lutte|boxe|martia/i, '<rect x="4" y="4" width="16" height="16" rx="1.500"/><path d="M4 12h16M12 4v16"/>'],
+  [/terrain|stade|herbe|synth|foot|court|piste/i, '<rect x="3" y="5" width="18" height="14" rx="1.500"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.600"/>'], [/muscu|fitness|gym/i, '<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>'],
+  [/omni|salle|gymnase|plateau/i, '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4v16M6.300 6.300c3.200 3 3.200 8.400 0 11.400M17.700 6.300c-3.200 3-3.200 8.400 0 11.400"/>'], [/./, '<path d="M5 20V5h10v15M15 9h4v11M3 20h18M8.500 9h3M8.500 13h3"/>']];
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (t === 'button') e.type = 'button'; return e; };
+const pic = (n) => { const i = el('i'); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + PIC.find((x) => x[0].test(n))[1] + '</svg>'; return i; };
+const FICHES = {}; let site = null, feuille = null, retourA = null;
+const sid = (e) => { const n = (x) => x && (x.nom === e.nom || x.court === e.nom), a = O ? (window.SX_SITES || []).find(n) : typeof LX !== 'undefined' && LX.lieux && LX.lieux.find(n); return a ? a.id : O ? '' : ['mandela', 'aar', 'canal', 'exen', 'elmia', 'societes', 'scilt', 'villa'][e.i]; };
+const espacesDe = (e) => { const f = FICHES[sid(e)]; return f && Array.isArray(f.espaces) ? f.espaces : (!O && ESPACES[sid(e)]) || []; };
+async function lireFiche(id) { if (!window.PT_SB || !id) return; try { const r = await PT_SB.from('mc_docs').select('data').eq('col', 'sites_fiches').eq('id', id).maybeSingle(); if (!r.error) FICHES[id] = (r.data && r.data.data) || {}; } catch (x) { /* hors ligne : on garde la liste connue */ } }
+// pas encore de photo : on montre le bâtiment de la maquette, de près
+function gros(boite, e) { const [x, y] = lieu(e.i), q = proj(x, y, .35), w = Math.max(boite.clientWidth * 2.1, boite.clientHeight * 3.1), im = boite.querySelector('.ms-maq'); if (im) im.style.cssText = 'width:' + w + 'px;left:' + (boite.clientWidth / 2 - q[0] * w) + 'px;top:' + (boite.clientHeight * .54 - q[1] * w * .86) + 'px'; }
+function photo(src, e) { const b = el('div', 'ms-photo'); const im = el('img', src ? 'ms-vraie' : 'ms-maq'); im.alt = src ? 'Photo : ' + e.nom : ''; im.src = src || $i('mj-img').src; b.append(im); if (!src) b.append(el('span', 'ms-venir', 'Photo à venir')); return b; }
+function dessiner() {
+  const e = site, f = FICHES[sid(e)] || {}, E2 = espacesDe(e), b = feuille.firstChild; b.textContent = ''; b.className = 'ms-boite';
+  const ph = photo(/^data:image\//.test(f.photo || '') ? f.photo : '', e), c = el('div', 'ms-corps'), x = el('button', 'ms-x', '×'); x.setAttribute('aria-label', 'Fermer'); x.onclick = retour;
+  c.append(el('h2', '', e.nom)); const n = el('p', 'ms-nb');
+  if (E2.length) { n.append(el('b', '', E2.length), ' ' + (E2.length > 1 ? 'espaces' : 'espace') + ' à disposition'); } else n.textContent = 'Les espaces de ce site seront bientôt indiqués ici.'; c.append(n);
+  const u = el('ul', 'ms-liste'); E2.forEach((t) => { const l = el('li'); l.append(pic(t), el('span', '', t)); u.append(l); }); c.append(u);
+  const bas = el('div', 'ms-bas'); if (window.SX_B && window.PT_SB) { const m = el('button', 'ms-mod', 'Modifier'); m.onclick = modifier; bas.append(m); }
+  const r = el('button', 'ms-ret', 'Revenir au portail'); r.onclick = retour; bas.append(r); c.append(bas); b.append(ph, c, x); gros(ph, e);
 }
-function retour() { zoom.style.transform = ''; $i('mj-fiche').hidden = true; boite.classList.remove('mj-pres'); }
-$i('mj-retour').addEventListener('click', retour); zoom.addEventListener('click', () => { if (boite.classList.contains('mj-pres')) retour(); });
+const reduire = (file) => new Promise((ok, non) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { let T = 1200, q = .78, s = ''; do { const k = Math.min(1, T / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); s = c.toDataURL('image/jpeg', q); T *= .85; q -= .05; } while (s.length > 330000 && T > 400); URL.revokeObjectURL(u); ok(s); }; im.onerror = () => { URL.revokeObjectURL(u); non(new Error('Cette image ne peut pas être lue. Essayez une photo JPG.')); }; im.src = u; });
+function modifier() {
+  const e = site, id = sid(e), f = { ...(FICHES[id] || {}) }; let ph = f.photo || ''; const b = feuille.firstChild; b.textContent = ''; b.className = 'ms-boite ms-edit';
+  const haut = el('div', 'ms-haut'), c = el('div', 'ms-corps'), msg = el('p', 'ms-msg'); msg.setAttribute('role', 'status');
+  const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; const ch = el('button', 'ms-ret'), ot = el('button', 'ms-mod', 'Retirer la photo');
+  const voir = () => { const p = photo(ph, e), a = haut.querySelector('.ms-photo'); if (a) a.replaceWith(p); else haut.append(p); gros(p, e); ch.textContent = ph ? 'Changer la photo' : 'Ajouter une photo'; ot.hidden = !ph; };
+  ch.onclick = () => fi.click(); ot.onclick = () => { ph = ''; voir(); }; fi.onchange = async () => { if (!fi.files[0]) return; msg.textContent = 'Préparation de la photo…'; try { ph = await reduire(fi.files[0]); msg.textContent = ''; voir(); } catch (x) { msg.textContent = x.message; } fi.value = ''; };
+  const bp = el('div', 'ms-bas'); bp.append(ot, ch); const u = el('ul', 'ms-champs');
+  const ligne = (t, va) => { const l = el('li'), i = el('input'), s = el('button', 'ms-sup', '×'); i.type = 'text'; i.value = t; i.maxLength = 60; i.placeholder = 'Nom de l’espace'; i.setAttribute('aria-label', 'Nom de l’espace'); s.setAttribute('aria-label', 'Retirer cet espace'); s.onclick = () => l.remove(); i.onkeydown = (k) => { if (k.key === 'Enter') ligne('', true); }; l.append(i, s); u.append(l); if (va) { i.focus(); l.scrollIntoView({ block: 'nearest' }); } };
+  espacesDe(e).forEach((t) => ligne(t)); const aj = el('button', 'ms-mod', '+ Ajouter un espace'); aj.onclick = () => ligne('', true);
+  const an = el('button', 'ms-mod', 'Annuler'), ok = el('button', 'ms-ret', 'Enregistrer'), bas = el('div', 'ms-bas'); an.onclick = dessiner;
+  ok.onclick = async () => { const L2 = [...u.querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean); ok.disabled = true; msg.textContent = 'Enregistrement…';
+    try { const d = { ...f, site: id, photo: ph, espaces: L2, majLe: new Date().toISOString() }; const r = await PT_SB.from('mc_docs').upsert({ col: 'sites_fiches', id, data: d }, { onConflict: 'col,id' }); if (r.error) throw r.error; FICHES[id] = d; if (site === e) dessiner(); } catch (x) { ok.disabled = false; msg.textContent = 'Pas enregistré : ' + ((x && x.message) || 'réessayez.'); } };
+  bas.append(an, ok); c.append(el('h2', '', e.nom), bp, fi, el('h3', '', 'Les espaces à disposition'), u, aj, msg, bas); b.append(haut, c); voir();
+}
+function choisir(e) {
+  retour(); site = e; retourA = e.b; feuille = el('div'); feuille.id = 'mj-site'; feuille.setAttribute('role', 'dialog'); feuille.setAttribute('aria-modal', 'true'); feuille.setAttribute('aria-label', e.nom); feuille.append(el('div', 'ms-boite')); feuille.onclick = (v) => { if (v.target === feuille && !feuille.querySelector('.ms-edit')) retour(); };
+  document.body.append(feuille); document.documentElement.style.overflow = 'hidden'; dessiner(); feuille.querySelector('.ms-ret').focus({ preventScroll: true });
+  const f = feuille, id = sid(e); lireFiche(id).then(() => { if (feuille === f && !f.querySelector('.ms-edit')) dessiner(); });
+}
+function retour() { if (!feuille) return; feuille.remove(); feuille = site = null; document.documentElement.style.overflow = ''; if (retourA) retourA.focus({ preventScroll: true }); }
+addEventListener('resize', () => { if (feuille) { const p = feuille.querySelector('.ms-photo'); if (p) gros(p, site); } });
 // phrases simples sous chaque outil
 const PHRASES = [['a[href*="agenda"]', 'Voir ce qui est prévu'], ['a[href*="cles"]', 'Prêter ou rendre une clé'], ['#outil-rh', 'Voir qui travaille'], ['#outil-tb', 'Voir les résultats'], ['#outil-dos', 'Clubs, écoles et visiteurs'], ['#outil-tir', 'Retrouver un document']];
 const poser = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
@@ -1580,7 +1655,7 @@ function entete() {
 }
 // ===== aide pas à pas, avec lecture à voix haute
 const ETAPES = [
-  ['#mj-vue', 'Votre secteur', 'Voici tous vos bâtiments. Touchez un nom pour voir le bâtiment de près.'],
+  ['#mj-vue', 'Votre secteur', 'Voici tous vos bâtiments. Touchez un nom pour voir la photo du site et ses salles.'],
   ['.og-app:nth-child(1)', 'Maintenance', 'Quelque chose est cassé ? Touchez ici pour le signaler, ou pour savoir où en est la réparation.'],
   ['.og-app:nth-child(2)', 'Conformité ERP', 'Ici, on vérifie que le bâtiment est sûr : extincteurs, éclairage de secours, contrôles.'],
   ['.og-app:nth-child(3)', 'Stock', 'Ici, vous prenez ou vous commandez des produits d’entretien.'],
