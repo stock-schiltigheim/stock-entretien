@@ -658,7 +658,7 @@ header.top .lg,header.top #who{top:calc(29 * var(--u))}
 #p3-sports>i{width:96px;max-width:27vw}
 }
 /* ===== Haut de page « maquette » : maquette d'architecte éclairée de nuit, page claire dessous ===== */
-html{--nuit:rgb(27,22,33);--nuit2:rgb(52,36,50);--papier:rgb(247,242,236);--enc:rgb(45,39,48);--dx:rgb(112,102,110);--ec:rgb(211,40,60);background:var(--papier)!important}
+html{--vio:rgb(52,36,50);--nuit:rgb(27,22,33);--nuit2:rgb(52,36,50);--papier:rgb(247,242,236);--enc:rgb(45,39,48);--dx:rgb(112,102,110);--ec:rgb(211,40,60);background:var(--papier)!important}
 body{background:var(--papier)!important;color:var(--enc)}
 body.fx header.top{background:var(--nuit)!important;box-shadow:none!important;border:0!important;height:calc(56 * var(--u))!important;padding:0!important}
 body.fx main{min-height:calc(100dvh - 56 * var(--u))!important}
@@ -686,8 +686,8 @@ header.top #who{top:50%!important;right:14px!important}
 @keyframes mq-entree{from{opacity:0;transform:translateY(18px) scale(.94)}}
 #mq-plaque{position:absolute;left:50%;top:47.9%;width:31%;transform:translate(-50%,-50%) scaleY(.82);display:flex;flex-direction:column;align-items:center;pointer-events:none}
 #mq-plaque img{width:50%;height:auto;display:block;margin-left:7%}
-#mq-plaque b{font:800 10px/1.1 Raleway,sans-serif;letter-spacing:.1em;color:rgb(45,39,48);white-space:nowrap;margin-top:4%}
-#mq-plaque em{font-style:normal;color:var(--ec)}
+#mq-plaque b{font:800 10px/1.1 Raleway,sans-serif;letter-spacing:.1em;color:rgb(222,38,58);white-space:nowrap;margin-top:4%}
+#mq-plaque em{font-style:normal;color:inherit}
 #mq-noms{transition:opacity .35s}.mq-pres #mq-noms{opacity:0;pointer-events:none}
 #mq-noms button{position:absolute;left:0;top:0;border:0;border-radius:999px;padding:2px 8px 3px;background:rgba(27,22,33,.68);color:#fff;font:700 var(--fn,11px)/1.25 Raleway,sans-serif;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.16);cursor:pointer;will-change:transform}
 #mq-noms button::after{content:"";position:absolute;inset:-40px 0 -6px}
@@ -698,21 +698,23 @@ body .pr-menu{background:var(--enc)!important}
 #mq-fiche{position:absolute;z-index:6;left:14px;right:14px;bottom:38px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(27,22,33,.86);box-shadow:0 0 0 1px rgba(255,255,255,.16)}
 #mq-fiche[hidden]{display:none}#mq-fiche b{font:800 17px/1.2 Raleway,sans-serif}
 #mq-fiche button{flex:none;border:0;border-radius:999px;min-height:40px;padding:0 15px;background:#fff;color:rgb(45,39,48);font:700 12.5px Raleway,sans-serif;cursor:pointer}
-/* les 3 applications : objets de la même matière que la maquette */
+/* applications et outils : objets 3D violets posés sur la page, sans aucun cadre ni fond */
 body.fx nav#apps-big{margin:0!important;position:relative;z-index:6}
-body.fx nav#apps-big .og-row{margin-top:0!important;gap:calc(9 * var(--u))!important;width:100%!important}
-body.fx nav#apps-big .og-app{background:#fff!important;border-radius:calc(20 * var(--u))!important;padding:calc(6 * var(--u)) calc(4 * var(--u)) calc(10 * var(--u))!important;box-shadow:0 calc(10 * var(--u)) calc(22 * var(--u)) calc(-14 * var(--u)) rgba(70,40,50,.45),0 0 0 1px rgba(70,40,50,.05)!important}
-body.fx nav#apps-big .og-app .og-ic{width:calc(66 * var(--u))!important;height:calc(66 * var(--u))!important;border-radius:0!important;margin:0 auto!important;background:var(--obj) center/contain no-repeat!important;filter:drop-shadow(0 calc(7 * var(--u)) calc(6 * var(--u)) rgba(70,40,50,.25))!important}
+body.fx nav#apps-big .og-row{margin-top:0!important;gap:calc(4 * var(--u))!important;width:100%!important}
+body.fx nav#apps-big .og-app{background:none!important;box-shadow:none!important;padding:0!important}
+body.fx nav#apps-big .og-app .og-ic,body.fx .outils .ic,body.fx .b-ic{background:var(--obj) center/contain no-repeat!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 calc(6 * var(--u)) calc(5 * var(--u)) rgba(52,36,50,.26))!important}
+body.fx nav#apps-big .og-app .og-ic{width:calc(80 * var(--u))!important;height:calc(80 * var(--u))!important;margin:0 auto calc(3 * var(--u))!important}
+body.fx .outils .ic{width:calc(50 * var(--u))!important}
+body.fx .b-ic{width:calc(44 * var(--u))!important;height:calc(44 * var(--u))!important}
+body.fx .outils .ic svg,body.fx .b-ic svg{display:none!important}
 nav#apps-big .og-app:nth-child(1){--obj:url(maquette/maintenance.webp)}nav#apps-big .og-app:nth-child(2){--obj:url(maquette/conformite.webp)}nav#apps-big .og-app:nth-child(3){--obj:url(maquette/stock.webp)}
-body.fx nav#apps-big .og-app b{color:var(--enc)!important;font-weight:800!important;font-size:calc(13.5 * var(--u))!important;letter-spacing:-.01em}
+.outils a[href*="agenda"]{--obj:url(maquette/agenda.webp)}.outils a[href*="cles"]{--obj:url(maquette/cles.webp)}#outil-rh{--obj:url(maquette/equipes.webp)}#outil-tb{--obj:url(maquette/chiffres.webp)}#outil-dos{--obj:url(maquette/usagers.webp)}#outil-tir{--obj:url(maquette/tiroirs.webp)}
+.bulle[data-bulle="pres"]{--obj:url(maquette/presences.webp)}.bulle[data-bulle="mxg-sec"]{--obj:url(maquette/manifs.webp)}
+body.fx nav#apps-big .og-app b{color:var(--vio)!important;font-weight:800!important;font-size:calc(14 * var(--u))!important;letter-spacing:-.01em}
 body.fx nav#apps-big .og-st:not(.al){color:var(--dx)!important}
 body.fx .og-st:not(.al) i{background:rgb(88,158,120)!important;box-shadow:none!important}
-/* outils : dessins fins dans des pastilles blanches */
-body.fx .outils .ic,body.fx .b-ic{background:#fff!important;filter:none!important;border-radius:50%!important;display:grid!important;place-items:center;box-shadow:0 calc(6 * var(--u)) calc(14 * var(--u)) calc(-8 * var(--u)) rgba(70,40,50,.45),0 0 0 1px rgba(70,40,50,.05)!important}
-body.fx .outils .ic{width:calc(46 * var(--u))!important}
-body.fx .outils .ic svg,body.fx .b-ic svg{display:block!important;width:52%!important;height:52%!important;fill:none!important;stroke:var(--enc)!important;stroke-width:1.7!important}
-body.fx .outils a{gap:calc(5 * var(--u))!important}
-body.fx .outils b,body.fx .b-tx b{color:var(--enc)!important;text-shadow:none!important}
+body.fx .outils a{gap:calc(4 * var(--u))!important}
+body.fx .outils b,body.fx .b-tx b{color:var(--vio)!important;text-shadow:none!important}
 body.fx .outils b{font-size:calc(12 * var(--u))!important}
 body.fx .b-tx small,body.fx footer,body.fx .outils-t{color:var(--dx)!important}body.fx .b-ch{color:var(--dx)!important}
 /* écran large : la maquette à gauche sur toute la hauteur, les applications à droite */
@@ -738,7 +740,7 @@ body.fx .bulles{width:100%!important}
   <div class="who" id="who"></div>
 </div></header>
 <main>
-                                                              <!--P3D--><section id="p3d" class="mq" aria-label="Maquette du Secteur Est : le logo de la Ville au centre, les huit sites autour">
+                                                                  <!--P3D--><section id="p3d" class="mq" aria-label="Maquette du secteur : le logo de la Ville au centre, les sites autour">
   <div id="r-fond" aria-hidden="true"></div>
   <div class="mq-tete"><div><span id="p3-salut"></span><small id="p3-jour"></small></div><button type="button" id="p3-sx" hidden></button></div>
   <div id="mq-vue"><div id="mq-zoom"><canvas id="mq-c" aria-hidden="true"></canvas><div id="mq-plaque"><img id="r-logo" alt="Ville de Schiltigheim"><b>SECTEUR <em id="p3-sect">EST</em></b></div></div><div id="mq-noms"></div></div>
@@ -1397,10 +1399,12 @@ html.ouest .og-row>.og-app:nth-child(3){--i3:url(data:image/webp;base64,UklGRvYd
 <script id="anti-sautille-js">/* animations d'entrée : une seule fois, pas à chaque redessin */setTimeout(()=>{const st=document.createElement("style");st.id="entrees-jouees";st.textContent='@keyframes pop{}@keyframes og-in{}@keyframes oc-pop{}@keyframes b-ouv{}';document.body.appendChild(st)},2500)</script>
 <!--P3D-JS--><script>
 (() => {
-const $i = (x) => document.getElementById(x), DOS = 'maquette/', boite = $i('p3d'), vue = $i('mq-vue'), zoom = $i('mq-zoom'), cv = $i('mq-c'), cx = cv.getContext('2d'), noms = $i('mq-noms');
-// les 8 bâtiments de la maquette, dans l'ordre où ils sont posés
-const BAT = [[/mandela/i, 'Centre sportif Nelson Mandela'], [/\baar\b/i, "Complexe sportif de l'Aar"], [/canal/i, 'Stade du Canal'], [/exen/i, 'Gymnase Exen'], [/elmia/i, 'Cour Elmia'], [/soci[eé]t/i, 'Maison des Sociétés'], [/scilt/i, 'Les Halles du Scilt'], [/villa/i, 'La Villa des projets']];
-const court = (n) => String(n).replace(/^(Centre sportif|Complexe sportif de l'|Complexe sportif|Les |La )\s*/i, '').replace(/^./, (c) => c.toUpperCase());
+const $i = (x) => document.getElementById(x), O = !!window.SX_O, DOS = O ? 'maquette/ouest/' : 'maquette/', boite = $i('p3d'), vue = $i('mq-vue'), zoom = $i('mq-zoom'), cv = $i('mq-c'), cx = cv.getContext('2d'), noms = $i('mq-noms');
+// les bâtiments de chaque maquette, dans l'ordre où ils sont posés
+const BAT = O ? [[/centre sportif/i, 'Centre sportif Ouest'], [/briquet/i, 'La Briqueterie'], [/romens/i, 'Stade Romens'], [/malter/i, 'Gymnase des Malteries'], [/quartz/i, 'Le Quartz'], [/europe/i, 'Gymnase Europe']]
+  : [[/mandela/i, 'Centre sportif Nelson Mandela'], [/\baar\b/i, "Complexe sportif de l'Aar"], [/canal/i, 'Stade du Canal'], [/exen/i, 'Gymnase Exen'], [/elmia/i, 'Cour Elmia'], [/soci[eé]t/i, 'Maison des Sociétés'], [/scilt/i, 'Les Halles du Scilt'], [/villa/i, 'La Villa des projets']];
+const PAS = 360 / BAT.length, VUE = PAS / 5;   // angle entre deux sites, et en nombre de vues de 5°
+const court = (n) => String(n).replace(/^(Centre sportif(?!\s+Ouest)|Complexe sportif de l'|Complexe sportif|Les |La |Le )\s*/i, '').replace(/^./, (c) => c.toUpperCase());
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mod = (x) => ((x % 360) + 360) % 360;
 let ang = 180, vit = 0, but = null, choisi = -1, W = 0, H = 0, dessine = '', E = [], cle = '';
@@ -1408,11 +1412,11 @@ let ang = 180, vit = 0, but = null, choisi = -1, W = 0, H = 0, dessine = '', E =
 const nette = {}, legere = {};
 const charger = (T, d, k) => T[k] || (T[k] = (() => { const i = new Image(); i.decoding = 'async'; i.onload = () => { i.ok = true; dessine = ''; demander(); }; i.src = DOS + d + String(k).padStart(2, '0') + '.webp'; return i; })());
 charger(nette, 'g', 36);
-let tout = false; function chargerTout() { if (tout) return; tout = true; for (let k = 0; k < 72; k += 9) charger(nette, 'g', k); let k = 0; const suite = () => { for (let n = 0; n < 6 && k < 72; n++, k++) charger(legere, 't', (36 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) + 72) % 72); if (k < 72) setTimeout(suite, 120); }; suite(); }
+let tout = false; function chargerTout() { if (tout) return; tout = true; for (let k = 0; k < 72; k += VUE) charger(nette, 'g', k); let k = 0; const suite = () => { for (let n = 0; n < 6 && k < 72; n++, k++) charger(legere, 't', (36 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) + 72) % 72); if (k < 72) setTimeout(suite, 120); }; suite(); }
 const eco = navigator.connection && navigator.connection.saveData;
 addEventListener('load', () => { if (!eco) setTimeout(chargerTout, 900); });
 function dessiner() {
-  const a = mod(ang), fixe = Math.abs(a / 45 - Math.round(a / 45)) < .004, kn = (Math.round(a / 45) * 9) % 72, kl = Math.round(a / 5) % 72;
+  const a = mod(ang), fixe = Math.abs(a / PAS - Math.round(a / PAS)) < .004, kn = (Math.round(a / PAS) * VUE) % 72, kl = Math.round(a / 5) % 72;
   let im = fixe && nette[kn] && nette[kn].ok ? nette[kn] : legere[kl] && legere[kl].ok ? legere[kl] : nette[kn] && nette[kn].ok ? nette[kn] : null;
   if (!im) return; const c = im.src + cv.width; if (c === dessine) return; dessine = c;
   cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
@@ -1422,7 +1426,7 @@ const EL = 44 * Math.PI / 180, D = 36, F = 100 / 36;
 function proj(x, y, z) { const vy = y + D * Math.cos(EL), vz = z + .1 - D * Math.sin(EL), p = vy * Math.cos(EL) - vz * Math.sin(EL), h = vy * Math.sin(EL) + vz * Math.cos(EL); return [.5 + F * x / p, .5 - F * h / p / .86]; }
 function placerNoms() {
   const L = zoom.offsetLeft, T = zoom.offsetTop, w = zoom.offsetWidth, h = zoom.offsetHeight;
-  E.forEach((e) => { const a = (90 - 45 * e.i + ang) * Math.PI / 180, R = 3.88, X = R * Math.cos(a), Y = R * Math.sin(a); let m = Math.max(0, Math.min(1, (Math.sin(a) - .15) / .4)); m = m * m * (3 - 2 * m); /* devant : nom sous le bâtiment ; au fond : nom au-dessus du toit */ const q1 = proj(X, Y - 1, 0), q2 = proj(X, Y + .5, 1.25), q = [q1[0] + (q2[0] - q1[0]) * m, q1[1] + (q2[1] - q1[1]) * m - .018 * m]; const lw = e.b.offsetWidth; let x = L + q[0] * w - lw / 2; x = Math.max(5, Math.min(vue.clientWidth - lw - 5, x)); e.b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + Math.max(1, T + q[1] * h - 6).toFixed(1) + 'px)'; });
+  E.forEach((e) => { const a = (90 - PAS * e.i + ang) * Math.PI / 180, R = 3.88, X = R * Math.cos(a), Y = R * Math.sin(a); let m = Math.max(0, Math.min(1, (Math.sin(a) - .15) / .4)); m = m * m * (3 - 2 * m); /* devant : nom sous le bâtiment ; au fond : nom au-dessus du toit */ const q1 = proj(X, Y - 1, 0), q2 = proj(X, Y + .5, 1.25), q = [q1[0] + (q2[0] - q1[0]) * m, q1[1] + (q2[1] - q1[1]) * m - .018 * m]; const lw = e.b.offsetWidth; let x = L + q[0] * w - lw / 2; x = Math.max(5, Math.min(vue.clientWidth - lw - 5, x)); e.b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + Math.max(1, T + q[1] * h - 6).toFixed(1) + 'px)'; });
 }
 // --- animation : tourne seulement quand il le faut
 let raf = 0, t0 = 0, glisse = false;
@@ -1432,7 +1436,7 @@ function image(t) {
   if (glisse) encore = false;
   else if (but !== null) { const d = but - ang; if (Math.abs(d) < .15 || calme) { ang = but; but = null; if (choisi >= 0) boite.classList.add('mq-pres'); } else { ang += d * Math.min(1, dt * 4.5); encore = true; } }
   else if (Math.abs(vit) > 12) { ang += vit * dt; vit *= Math.pow(.06, dt); encore = true; }
-  else if (Math.abs(ang / 45 - Math.round(ang / 45)) > .002) { vit = 0; but = Math.round(ang / 45) * 45; encore = true; }
+  else if (Math.abs(ang / PAS - Math.round(ang / PAS)) > .002) { vit = 0; but = Math.round(ang / PAS) * PAS; encore = true; }
   dessiner(); placerNoms(); if (encore) demander(); else t0 = 0;
 }
 // --- doigt / souris
@@ -1442,20 +1446,20 @@ addEventListener('pointermove', (e) => { if (!glisse) return; const dx = e.clien
 const lacher = () => { if (!glisse) return; glisse = false; vit = Math.max(-320, Math.min(320, vit)); demander(); };
 addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
 // --- toucher un site : il vient devant et la vue s'approche
-function choisir(e) { chargerTout(); choisi = e.i; $i('mq-nom').textContent = e.nom; $i('mq-fiche').hidden = false; const c = 45 * e.i - 180; but = c + 360 * Math.round((ang - c) / 360); vit = 0; demander(); }
+function choisir(e) { chargerTout(); choisi = e.i; $i('mq-nom').textContent = e.nom; $i('mq-fiche').hidden = false; const c = PAS * e.i - 180; but = c + 360 * Math.round((ang - c) / 360); vit = 0; demander(); }
 function retour() { choisi = -1; boite.classList.remove('mq-pres'); $i('mq-fiche').hidden = true; }
 $i('mq-retour').addEventListener('click', retour);
 vue.addEventListener('click', () => { if (choisi >= 0 && boite.classList.contains('mq-pres')) retour(); });
 function construire() {
-  entete(); const O = !!window.SX_O, L = typeof LX !== 'undefined' && LX.lieux && LX.lieux.length ? LX.lieux.map((x) => x.nom || x.court) : BAT.map((b) => b[1]), c = (O ? 'O' : 'E') + L.join('|');
+  entete(); const L = O ? (typeof SX_SITES !== 'undefined' && SX_SITES.length ? SX_SITES : BAT.map((b) => ({ nom: b[1] }))).map((x) => x.nom) : typeof LX !== 'undefined' && LX.lieux && LX.lieux.length ? LX.lieux.map((x) => x.nom || x.court) : BAT.map((b) => b[1]), c = (O ? 'O' : 'E') + L.join('|');
   $i('p3-sect').textContent = O ? 'OUEST' : 'EST'; const sx = $i('p3-sx'); sx.hidden = !window.SX_B || typeof secteurChoisir !== 'function'; sx.textContent = '⇄ Changer de secteur';
-  if (c === cle) return; cle = c; noms.textContent = ''; E = []; if (O) { $i('mq-aide').textContent = 'Secteur Ouest : la maquette montre les sites de l’Est'; demander(); return; }
+  if (c === cle) return; cle = c; noms.textContent = ''; E = [];
   BAT.forEach((b, i) => { const nom = L.find((n) => b[0].test(n)); if (!nom) return; const B = document.createElement('button'); B.type = 'button'; B.textContent = court(nom); const e = { i, nom, b: B }; B.addEventListener('click', (v) => { v.stopPropagation(); if (bouge < 6) choisir(e); }); noms.append(B); E.push(e); });
   demander();
 }
 function taille() {
   const large = matchMedia('(min-aspect-ratio: 11/10)').matches, w = vue.clientWidth || boite.clientWidth; let hv;
-  if (large) { hv = vue.clientHeight; W = Math.min(w * 1.1, hv / .8 / .86); } else { const u = Math.min(innerWidth / (innerWidth > 620 ? 560 : 360), innerHeight / 716); W = Math.min(w * 1.15, Math.max(290, (innerHeight - 462 * u) / .68)); hv = W * .86 * .79 + 9; vue.style.height = hv + 'px'; }
+  if (large) { hv = vue.clientHeight; W = Math.min(w * 1.1, hv / .8 / .86); } else { const u = Math.min(innerWidth / (innerWidth > 620 ? 560 : 360), innerHeight / 716); W = Math.min(w * 1.15, Math.max(290, (innerHeight - 485 * u) / .68)); hv = W * .86 * .79 + 9; vue.style.height = hv + 'px'; }
   if (large) vue.style.height = ''; H = W * .86;
   zoom.style.cssText = 'width:' + W + 'px;height:' + H + 'px;left:' + (w - W) / 2 + 'px;top:' + (large ? (hv - H) / 2 - H * .04 : -H * .145 + 9) + 'px';
   const r = Math.min(devicePixelRatio || 1, 3), px = Math.round(Math.min(1300, W * r)); if (cv.width !== px) { cv.width = px; cv.height = Math.round(px * .86); }
