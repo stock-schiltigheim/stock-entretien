@@ -1593,7 +1593,7 @@ function dessiner() {
   c.append(el('h2', '', e.nom)); const n = el('p', 'ms-nb');
   if (E2.length) { n.append(el('b', '', E2.length), ' ' + (E2.length > 1 ? 'espaces' : 'espace') + ' à disposition'); } else n.textContent = 'Les espaces de ce site seront bientôt indiqués ici.'; c.append(n);
   const u = el('ul', 'ms-liste'); E2.forEach((t) => { const l = el('li'); l.append(pic(t), el('span', '', t)); u.append(l); }); c.append(u);
-  const bas = el('div', 'ms-bas'); if (window.SX_B && window.PT_SB) { const m = el('button', 'ms-mod', 'Modifier'); m.onclick = modifier; bas.append(m); }
+  const bas = el('div', 'ms-bas'); if (window.SX_B && window.PT_SB && !(O && !/\/test\//.test(location.pathname)) /* vraie version : l'Ouest est en présentation, rien ne s'y enregistre */) { const m = el('button', 'ms-mod', 'Modifier'); m.onclick = modifier; bas.append(m); }
   const r = el('button', 'ms-ret', 'Revenir au portail'); r.onclick = retour; bas.append(r); c.append(bas); b.append(ph, c, x); gros(ph, e);
 }
 const reduire = (file) => new Promise((ok, non) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { let T = 1200, q = .78, s = ''; do { const k = Math.min(1, T / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); s = c.toDataURL('image/jpeg', q); T *= .85; q -= .05; } while (s.length > 330000 && T > 400); URL.revokeObjectURL(u); ok(s); }; im.onerror = () => { URL.revokeObjectURL(u); non(new Error('Cette image ne peut pas être lue. Essayez une photo JPG.')); }; im.src = u; });
