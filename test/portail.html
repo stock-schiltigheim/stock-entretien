@@ -833,6 +833,25 @@ body.fx main #push{margin:0!important}body.fx main #push .pushbox{margin:calc(6 
 body.fx main #push .pushbox p{flex:1;margin:0!important;font-size:calc(13 * var(--u))!important;line-height:1.2!important}body.fx main #push .pushbox small{display:none!important}
 body.fx main #push .pushbox span{flex-direction:row!important;align-items:center;gap:8px!important}body.fx main #push .pushbox button{font-size:calc(12.5 * var(--u))!important;min-height:calc(30 * var(--u))!important;padding:0 calc(9 * var(--u))!important}
 html body.fx:has(#push .pushbox){--k:.94}
+/* ===== ÉPURÉ (02/01, 14 h) : un seul fond, une seule teinte ardoise ; rouge = logo, SECTEUR EST et vraies alertes ===== */
+html{--ciel:rgb(248,249,251);--ciel2:rgb(248,249,251);--creme:rgb(248,249,251);--enc:rgb(44,58,88);--dx:rgb(104,115,138);--bleu:rgb(74,97,148)}
+.nuage,#p3d.mj::after{display:none!important}
+#p3d.mj{background:none}
+.fx .who .ini{box-shadow:none!important;background:rgb(233,237,244)!important}
+#p3d.mj #p3-sx{background:none;box-shadow:none;color:var(--bleu);padding:0 2px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#mj-noms button{background:rgba(255,255,255,.86);box-shadow:none;font-weight:700}
+#mj-aide{background:none;color:var(--bleu);padding:0 2px!important}#mj-aide svg{stroke:var(--bleu)}
+body.fx nav#apps-big .og-app:nth-child(n){--tt:transparent;--tc:var(--enc)}
+body.fx #bulles button.bulle{background:none!important}
+body.fx nav#apps-big .og-app .og-ic,body.fx .outils .ic,body.fx .b-ic{filter:none!important}
+body.fx nav#apps-big .og-app b::after{color:var(--dx)}
+body.fx nav#apps-big .og-st:not(.al){display:none!important}
+body.fx nav#apps-big .og-app::after,body.fx .b-ch{border-color:rgb(176,186,206)!important;border-width:2.5px 2.5px 0 0!important}
+body.fx nav#apps-big .og-app:not(:has(.og-st.al)) b{align-self:center;grid-row:1/3}
+body.fx main>footer{color:rgb(122,132,152)!important}
+#mj-bulle .voix[aria-pressed="true"]{background:rgb(210,219,236)}
+@media (min-aspect-ratio:11/10){#p3d.mj{overflow:visible;clip-path:inset(0 -4% 0 0)}#mj-zoom{pointer-events:none}}
+body.fx main #push #pushb{background:var(--bleu)!important;box-shadow:none!important;border:0!important;color:#fff!important}
 </style>
 </head>
 <body>
