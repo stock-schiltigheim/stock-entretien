@@ -657,62 +657,76 @@ header.top .lg,header.top #who{top:calc(29 * var(--u))}
 #p3-sports svg{width:42%;height:45%;max-width:84px}
 #p3-sports>i{width:96px;max-width:27vw}
 }
-/* Haut de page « rond » : logo et secteur au centre, sites autour, sportifs en filigrane sur toute la page */
-body{background:transparent!important}
-#r-fond{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:rgb(201,80,92);opacity:.065}
-#r-fond svg{position:absolute;overflow:visible}
-#r-fond .f{fill:currentColor}#r-fond .p{fill:currentColor;opacity:.35}
-#r-fond .t,#r-fond .m,#r-fond .l{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-#r-fond .t{stroke-width:14}#r-fond .m{stroke-width:7.5}#r-fond .l{stroke-width:3}
-#p3d.rond{height:clamp(270px,40.5dvh,520px);-webkit-mask-image:none;mask-image:none;overflow:visible;touch-action:auto}
-#p3d.rond #p3-jour{position:absolute;left:16px;top:12px;font-size:12px;color:rgb(107,101,102)}
-#r-arcs{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#r-arcs path{fill:none;stroke:rgb(226,92,106);stroke-width:calc(3.2 * var(--u));stroke-linecap:round;animation:r-onde 6s ease-in-out infinite}
-#r-arcs circle{fill:rgba(255,255,255,.75);stroke:rgba(60,56,58,.28);stroke-width:1.2}
-@keyframes r-onde{0%,60%,100%{opacity:.55}25%{opacity:1}}
-#r-centre{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center}
-#r-centre img{display:block;height:auto}
-#r-centre b{font-family:Raleway,sans-serif;font-weight:800;letter-spacing:.1em;color:rgb(43,42,46);white-space:nowrap;line-height:1.1}
-#r-centre em{font-style:normal;color:rgb(231,52,70)}
-#r-sites{list-style:none;margin:0;padding:0}
-#r-sites li{position:absolute;left:0;top:0;color:rgb(60,56,58)}
-#r-sites svg{position:absolute;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#r-sites span{position:absolute;width:max-content;font-family:Raleway,sans-serif;font-weight:700;line-height:1.15}
-@media (max-width:620px){#p3d.rond{height:clamp(290px,46.5dvh,470px)}#p3d.rond #p3-jour{left:12px}}
-@media (max-height:480px) and (min-aspect-ratio:11/10){#p3d.rond{height:290px}}
-/* ----- Version calme : un gris foncé partout, le rouge seulement pour le logo, « EST » et une vraie alerte ----- */
-html{--enc:rgb(64,62,66);--dx:rgb(122,118,121);--fil:rgb(224,221,222);background:rgb(250,249,249)!important}
-#r-fond{color:rgb(64,62,66);opacity:.026}
-body.fx header.top{box-shadow:inset 0 -1px 0 var(--fil)!important}
+/* ===== Haut de page « maquette » : maquette d'architecte éclairée de nuit, page claire dessous ===== */
+html{--nuit:rgb(27,22,33);--nuit2:rgb(52,36,50);--papier:rgb(247,242,236);--enc:rgb(45,39,48);--dx:rgb(112,102,110);--ec:rgb(211,40,60);background:var(--papier)!important}
+body{background:var(--papier)!important;color:var(--enc)}
+body.fx header.top{background:var(--nuit)!important;box-shadow:none!important;border:0!important;height:calc(56 * var(--u))!important;padding:0!important}
+body.fx main{min-height:calc(100dvh - 56 * var(--u))!important}
 header.top .lg{display:none!important}
-.fx .top h1{color:var(--enc)!important;-webkit-text-fill-color:var(--enc)!important;background:none!important;text-shadow:none!important}
-.fx .top h1::after{color:var(--dx)!important;-webkit-text-fill-color:var(--dx)!important}
-.fx .who .ini{background:#fff!important;color:var(--enc)!important;box-shadow:inset 0 0 0 1.5px var(--fil)!important;font-weight:700!important;text-shadow:none!important}
-#p3-heure{left:16px!important;font-weight:600;color:var(--dx)}
-#p3d.rond #p3-salut{position:absolute;left:16px;right:auto!important;top:10px;bottom:auto;transform:none;font-size:14px;color:var(--enc);text-align:left}
-#p3d.rond #p3-jour{top:30px;color:var(--dx)}
-#p3d.rond #p3-sx{background:#fff;color:var(--enc);box-shadow:inset 0 0 0 1px var(--fil);font-weight:600}
-#r-arcs path{stroke:rgb(205,201,203);stroke-width:calc(1.8 * var(--u));animation:none;opacity:1}
-#r-arcs circle{fill:#fff;stroke:none}
-#r-sites li{color:var(--enc)}#r-sites svg{stroke-width:1.3}#r-sites span{font-weight:600}
-#r-centre b{color:var(--enc);font-weight:700}
-body.fx nav#apps-big .og-app .og-ic,body.fx .outils .ic,body.fx .b-ic{background:none!important;filter:none!important;display:grid!important;place-items:center}
-body.fx nav#apps-big .og-app .og-ic{background:#fff!important;box-shadow:0 0 0 1px var(--fil)!important;border-radius:calc(18 * var(--u))!important}
-body.fx .og-ic svg,body.fx .outils .ic svg,body.fx .b-ic svg{display:block!important;fill:none!important;stroke:var(--enc)!important;stroke-width:1.5!important;filter:none!important}
-body.fx nav#apps-big .og-app .og-ic{padding:0!important;grid-template:100%/100%!important}body.fx nav#apps-big .og-app .og-ic svg{width:calc(34 * var(--u))!important;height:calc(34 * var(--u))!important;max-width:none!important;flex:none}
-body.fx .outils .ic{width:calc(40 * var(--u))!important}body.fx .outils .ic svg{width:70%!important;height:70%!important}
-body.fx .b-ic svg{width:66%!important;height:66%!important}
-body.fx nav#apps-big .og-app b,body.fx .outils b,body.fx .b-tx b{color:var(--enc)!important;font-weight:600!important;text-shadow:none!important}
-body.fx .b-tx small,body.fx footer,body.fx .outils-t{color:var(--dx)!important}
-body.fx .outils-t{font-weight:600!important}body.fx .b-ch{color:var(--dx)!important}
-body.fx nav#apps-big .og-st:not(.al){color:var(--dx)!important;font-weight:500!important}
-body.fx .og-st:not(.al) i{background:rgb(120,170,140)!important;box-shadow:none!important}
-body.fx .og-st.al i{background:rgb(215,55,72)!important;box-shadow:none!important}
-@media (max-width:620px){
-body.fx header.top{height:calc(56 * var(--u))!important}body.fx main{min-height:calc(100dvh - 56 * var(--u))!important}
-header.top #who{top:50%}#p3-heure{left:12px!important;top:50%;bottom:auto;transform:translateY(-50%)}
-#p3d.rond #p3-salut{left:12px;font-size:14px}#p3d.rond #p3-jour{left:12px}
+.fx .top h1{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important;letter-spacing:.01em}
+.fx .top h1::after{color:rgb(198,186,196)!important;-webkit-text-fill-color:rgb(198,186,196)!important}
+.fx .who .ini{background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)!important;text-shadow:none!important}
+header.top #who{top:50%!important;right:14px!important}
+#p3-heure{left:16px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;color:#fff!important;font:600 15px Raleway,sans-serif!important;font-feature-settings:"lnum","tnum"!important}
+#p3d.mq{height:auto;color:#fff;overflow:hidden;-webkit-mask-image:none;mask-image:none;touch-action:pan-y;padding-bottom:30px;
+ background:radial-gradient(70% 62% at 50% 56%,rgb(112,58,70) 0,rgb(62,40,56) 45%,transparent 78%),linear-gradient(180deg,var(--nuit),var(--nuit2))}
+#p3d.mq::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;border-radius:26px 26px 0 0;background:var(--papier);z-index:5}
+#r-fond{position:absolute;inset:0;pointer-events:none;color:#fff;opacity:.028}
+#r-fond svg{position:absolute;overflow:visible}
+#r-fond .f{fill:currentColor}#r-fond .p{fill:currentColor;opacity:.35}#r-fond .t,#r-fond .m,#r-fond .l{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#r-fond .t{stroke-width:14}#r-fond .m{stroke-width:7.5}#r-fond .l{stroke-width:3}
+.mq-tete{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:8px 14px 0}
+.mq-tete div{display:flex;flex-direction:column;gap:1px}
+#p3d.mq #p3-salut{position:static;transform:none;font:700 16px Raleway,sans-serif;color:#fff;text-align:left}
+#p3d.mq #p3-jour{font-size:12.5px;color:rgb(206,194,203)}
+#p3d.mq #p3-sx{position:static;background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);font-weight:600;min-height:36px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#mq-vue{position:relative;margin:0 auto;cursor:grab;user-select:none;-webkit-user-select:none}#mq-vue:active{cursor:grabbing}
+#mq-zoom{position:absolute;transform-origin:50% 76%;transition:transform .9s cubic-bezier(.3,.8,.2,1)}
+#mq-c{display:block;width:100%;height:100%;animation:mq-entree 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mq-entree{from{opacity:0;transform:translateY(18px) scale(.94)}}
+#mq-plaque{position:absolute;left:50%;top:47.9%;width:31%;transform:translate(-50%,-50%) scaleY(.82);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#mq-plaque img{width:50%;height:auto;display:block;margin-left:7%}
+#mq-plaque b{font:800 10px/1.1 Raleway,sans-serif;letter-spacing:.1em;color:rgb(45,39,48);white-space:nowrap;margin-top:4%}
+#mq-plaque em{font-style:normal;color:var(--ec)}
+#mq-noms{transition:opacity .35s}.mq-pres #mq-noms{opacity:0;pointer-events:none}
+#mq-noms button{position:absolute;left:0;top:0;border:0;border-radius:999px;padding:2px 8px 3px;background:rgba(27,22,33,.68);color:#fff;font:700 var(--fn,11px)/1.25 Raleway,sans-serif;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.16);cursor:pointer;will-change:transform}
+#mq-noms button::after{content:"";position:absolute;inset:-40px 0 -6px}
+.mq-pres #mq-zoom{transform:translateY(-25%) scale(2)}
+.mq-tete{transition:opacity .3s}.mq-pres .mq-tete{opacity:0;pointer-events:none}
+body .pr-menu{background:var(--enc)!important}
+#mq-aide{position:relative;z-index:4;margin:0;text-align:center;font-size:12px;color:rgb(206,194,203)}.mq-pres #mq-aide{visibility:hidden}
+#mq-fiche{position:absolute;z-index:6;left:14px;right:14px;bottom:38px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(27,22,33,.86);box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+#mq-fiche[hidden]{display:none}#mq-fiche b{font:800 17px/1.2 Raleway,sans-serif}
+#mq-fiche button{flex:none;border:0;border-radius:999px;min-height:40px;padding:0 15px;background:#fff;color:rgb(45,39,48);font:700 12.5px Raleway,sans-serif;cursor:pointer}
+/* les 3 applications : objets de la même matière que la maquette */
+body.fx nav#apps-big{margin:0!important;position:relative;z-index:6}
+body.fx nav#apps-big .og-row{margin-top:0!important;gap:calc(9 * var(--u))!important;width:100%!important}
+body.fx nav#apps-big .og-app{background:#fff!important;border-radius:calc(20 * var(--u))!important;padding:calc(6 * var(--u)) calc(4 * var(--u)) calc(10 * var(--u))!important;box-shadow:0 calc(10 * var(--u)) calc(22 * var(--u)) calc(-14 * var(--u)) rgba(70,40,50,.45),0 0 0 1px rgba(70,40,50,.05)!important}
+body.fx nav#apps-big .og-app .og-ic{width:calc(66 * var(--u))!important;height:calc(66 * var(--u))!important;border-radius:0!important;margin:0 auto!important;background:var(--obj) center/contain no-repeat!important;filter:drop-shadow(0 calc(7 * var(--u)) calc(6 * var(--u)) rgba(70,40,50,.25))!important}
+nav#apps-big .og-app:nth-child(1){--obj:url(maquette/maintenance.webp)}nav#apps-big .og-app:nth-child(2){--obj:url(maquette/conformite.webp)}nav#apps-big .og-app:nth-child(3){--obj:url(maquette/stock.webp)}
+body.fx nav#apps-big .og-app b{color:var(--enc)!important;font-weight:800!important;font-size:calc(13.5 * var(--u))!important;letter-spacing:-.01em}
+body.fx nav#apps-big .og-st:not(.al){color:var(--dx)!important}
+body.fx .og-st:not(.al) i{background:rgb(88,158,120)!important;box-shadow:none!important}
+/* outils : dessins fins dans des pastilles blanches */
+body.fx .outils .ic,body.fx .b-ic{background:#fff!important;filter:none!important;border-radius:50%!important;display:grid!important;place-items:center;box-shadow:0 calc(6 * var(--u)) calc(14 * var(--u)) calc(-8 * var(--u)) rgba(70,40,50,.45),0 0 0 1px rgba(70,40,50,.05)!important}
+body.fx .outils .ic{width:calc(46 * var(--u))!important}
+body.fx .outils .ic svg,body.fx .b-ic svg{display:block!important;width:52%!important;height:52%!important;fill:none!important;stroke:var(--enc)!important;stroke-width:1.7!important}
+body.fx .outils a{gap:calc(5 * var(--u))!important}
+body.fx .outils b,body.fx .b-tx b{color:var(--enc)!important;text-shadow:none!important}
+body.fx .outils b{font-size:calc(12 * var(--u))!important}
+body.fx .b-tx small,body.fx footer,body.fx .outils-t{color:var(--dx)!important}body.fx .b-ch{color:var(--dx)!important}
+/* écran large : la maquette à gauche sur toute la hauteur, les applications à droite */
+@media (min-aspect-ratio:11/10){
+html body.fx{--L:min(calc(560 * var(--u)),40vw)}
+#p3d.mq{position:fixed;left:0;top:calc(56 * var(--u));bottom:0;width:56vw;height:auto!important;margin:0;padding:0;display:flex;flex-direction:column}
+#p3d.mq::after{display:none}.mq-tete{padding:14px 20px 0}
+#mq-vue{flex:1;width:100%;min-height:0}#mq-aide{padding-bottom:16px}#mq-fiche{left:24px;right:24px;bottom:24px}
+body.fx main{margin-left:calc(56vw + (44vw - var(--L)) / 2)!important;margin-right:0!important;padding-top:calc(14 * var(--u))!important;box-sizing:border-box}
+body.fx .bulles{width:100%!important}
 }
+@media (max-height:480px) and (min-aspect-ratio:11/10){html body.fx{--u:.92px;--L:40vw}}
+@media (prefers-reduced-motion:reduce){#mq-c{animation:none}#mq-zoom{transition:none}}
+@media (min-width:900px){#mq-noms button{padding:4px 11px 5px}}
 </style>
 </head>
 <body>
@@ -724,13 +738,13 @@ header.top #who{top:50%}#p3-heure{left:12px!important;top:50%;bottom:auto;transf
   <div class="who" id="who"></div>
 </div></header>
 <main>
-                                                    <!--P3D--><section id="p3d" class="rond" aria-label="Le Secteur Est : le logo de la Ville au centre, les sites autour">
-  <small id="p3-jour"></small><span id="p3-salut"></span>
-  <button type="button" id="p3-sx" hidden></button>
-  <svg id="r-arcs" aria-hidden="true"></svg>
-  <div id="r-centre"><img id="r-logo" alt="Ville de Schiltigheim"><b>SECTEUR <em id="p3-sect">EST</em></b></div>
-  <ul id="r-sites"></ul>
-</section><div id="r-fond" aria-hidden="true"></div><template id="r-modeles"><svg viewBox="0 0 100 100"><!-- judo --><circle class="f" cx="32" cy="17" r="8"/><circle class="f" cx="68" cy="17" r="8"/><path class="f" d="M22 29h18l3 21H20zM60 29h18l2 21H57zM20 54h23l2 14H17zM57 54h23l3 14H55z"/><path class="m" d="M37 35l20 5M63 35l-20 9M23 68l-8 24h-6M38 68l6 24h5M77 68l8 24h6M62 68l-6 24h-5"/></svg><svg viewBox="0 0 100 100"><!-- football --><circle class="f" cx="47" cy="14" r="8"/><path class="t" d="M44 31l-4 23"/><path class="m" d="M44 30l-15 9-10-6M45 30l14 8 12-7M40 56l19 8 17 0M39 56l-4 18-12 18h-6"/><circle class="f" cx="90" cy="70" r="7"/></svg><svg viewBox="0 0 100 100"><!-- mur d'escalade --><path class="p" d="M54 2h44v96H76L70 62z"/><path class="f" d="M66 10a4 4 0 1 0 .1 0zM86 20a4 4 0 1 0 .1 0zM74 36a4 4 0 1 0 .1 0zM89 48a4 4 0 1 0 .1 0zM79 64a4 4 0 1 0 .1 0zM89 82a4 4 0 1 0 .1 0z"/><circle class="f" cx="36" cy="25" r="8"/><path class="t" d="M39 41l-5 21"/><path class="m" d="M40 39l15-9 9-14M41 41l15 5 15-5M35 64l18-4 10 13 13-5M33 65l6 15 19 11"/></svg><svg viewBox="0 0 100 100"><!-- tennis --><circle class="f" cx="41" cy="18" r="8"/><path class="t" d="M40 35l-2 21"/><path class="m" d="M41 34l15 5 10-10M39 35l-14 7-9-8M38 58l-12 14-7 20h-5M39 58l15 12 6 22h6"/><path class="l" d="M66 29l7-8"/><ellipse class="l" cx="81" cy="12" rx="8" ry="11" transform="rotate(42 81 12)"/><circle class="f" cx="92" cy="40" r="4"/></svg><svg viewBox="0 0 100 100"><!-- escrime --><circle class="f" cx="38" cy="22" r="8"/><path class="t" d="M36 39l-4 20"/><path class="m" d="M37 38l14 6 11-5M35 38l-15-2-5-13M33 61l21 4 1 27h7M31 61l-13 15-14 16"/><path class="l" d="M62 39l36-8M61 33l3 12"/></svg><svg viewBox="0 0 100 100"><!-- badminton --><circle class="f" cx="41" cy="21" r="8"/><path class="t" d="M42 38l-3 20"/><path class="m" d="M43 37l14-8 5-13M41 38l-15-5-8-10M39 60l16 9-5 17M38 60l-13 11-17 1"/><path class="l" d="M62 16l3-6"/><ellipse class="l" cx="70" cy="1" rx="6" ry="9" transform="rotate(25 70 1)"/><path class="f" d="M84 20l12-5-2 13-7 1z"/><circle class="f" cx="84" cy="28" r="3.5"/></svg><svg viewBox="0 0 100 100"><!-- basket --><circle class="f" cx="33" cy="29" r="8"/><path class="t" d="M32 46l-2 19"/><path class="m" d="M33 44l12-10 4-14M31 45l-13 8-3 11M31 67l11 12-5 15M29 67l-11 10-11 9"/><circle class="f" cx="53" cy="9" r="8"/><path class="l" d="M97 2v34M72 28h25M75 29l4 18h11l4-18"/></svg><svg viewBox="0 0 100 100"><!-- handball --><circle class="f" cx="50" cy="20" r="8"/><path class="t" d="M50 37l-3 20"/><path class="m" d="M51 36l17-2 3-15M49 37l-15 7-13-6M46 59l-15 5 2 17M48 59l13 12 15 12"/><circle class="f" cx="73" cy="8" r="7"/></svg></template><!--/P3D-->
+                                                              <!--P3D--><section id="p3d" class="mq" aria-label="Maquette du Secteur Est : le logo de la Ville au centre, les huit sites autour">
+  <div id="r-fond" aria-hidden="true"></div>
+  <div class="mq-tete"><div><span id="p3-salut"></span><small id="p3-jour"></small></div><button type="button" id="p3-sx" hidden></button></div>
+  <div id="mq-vue"><div id="mq-zoom"><canvas id="mq-c" aria-hidden="true"></canvas><div id="mq-plaque"><img id="r-logo" alt="Ville de Schiltigheim"><b>SECTEUR <em id="p3-sect">EST</em></b></div></div><div id="mq-noms"></div></div>
+  <p id="mq-aide">Faites tourner la maquette · touchez un site</p>
+  <div id="mq-fiche" hidden><b id="mq-nom"></b><button type="button" id="mq-retour">Voir tout le secteur</button></div>
+</section><template id="r-modeles"><svg viewBox="0 0 100 100"><!-- judo --><circle class="f" cx="32" cy="17" r="8"/><circle class="f" cx="68" cy="17" r="8"/><path class="f" d="M22 29h18l3 21H20zM60 29h18l2 21H57zM20 54h23l2 14H17zM57 54h23l3 14H55z"/><path class="m" d="M37 35l20 5M63 35l-20 9M23 68l-8 24h-6M38 68l6 24h5M77 68l8 24h6M62 68l-6 24h-5"/></svg><svg viewBox="0 0 100 100"><!-- football --><circle class="f" cx="47" cy="14" r="8"/><path class="t" d="M44 31l-4 23"/><path class="m" d="M44 30l-15 9-10-6M45 30l14 8 12-7M40 56l19 8 17 0M39 56l-4 18-12 18h-6"/><circle class="f" cx="90" cy="70" r="7"/></svg><svg viewBox="0 0 100 100"><!-- mur d'escalade --><path class="p" d="M54 2h44v96H76L70 62z"/><path class="f" d="M66 10a4 4 0 1 0 .1 0zM86 20a4 4 0 1 0 .1 0zM74 36a4 4 0 1 0 .1 0zM89 48a4 4 0 1 0 .1 0zM79 64a4 4 0 1 0 .1 0zM89 82a4 4 0 1 0 .1 0z"/><circle class="f" cx="36" cy="25" r="8"/><path class="t" d="M39 41l-5 21"/><path class="m" d="M40 39l15-9 9-14M41 41l15 5 15-5M35 64l18-4 10 13 13-5M33 65l6 15 19 11"/></svg><svg viewBox="0 0 100 100"><!-- tennis --><circle class="f" cx="41" cy="18" r="8"/><path class="t" d="M40 35l-2 21"/><path class="m" d="M41 34l15 5 10-10M39 35l-14 7-9-8M38 58l-12 14-7 20h-5M39 58l15 12 6 22h6"/><path class="l" d="M66 29l7-8"/><ellipse class="l" cx="81" cy="12" rx="8" ry="11" transform="rotate(42 81 12)"/><circle class="f" cx="92" cy="40" r="4"/></svg><svg viewBox="0 0 100 100"><!-- escrime --><circle class="f" cx="38" cy="22" r="8"/><path class="t" d="M36 39l-4 20"/><path class="m" d="M37 38l14 6 11-5M35 38l-15-2-5-13M33 61l21 4 1 27h7M31 61l-13 15-14 16"/><path class="l" d="M62 39l36-8M61 33l3 12"/></svg><svg viewBox="0 0 100 100"><!-- badminton --><circle class="f" cx="41" cy="21" r="8"/><path class="t" d="M42 38l-3 20"/><path class="m" d="M43 37l14-8 5-13M41 38l-15-5-8-10M39 60l16 9-5 17M38 60l-13 11-17 1"/><path class="l" d="M62 16l3-6"/><ellipse class="l" cx="70" cy="1" rx="6" ry="9" transform="rotate(25 70 1)"/><path class="f" d="M84 20l12-5-2 13-7 1z"/><circle class="f" cx="84" cy="28" r="3.5"/></svg><svg viewBox="0 0 100 100"><!-- basket --><circle class="f" cx="33" cy="29" r="8"/><path class="t" d="M32 46l-2 19"/><path class="m" d="M33 44l12-10 4-14M31 45l-13 8-3 11M31 67l11 12-5 15M29 67l-11 10-11 9"/><circle class="f" cx="53" cy="9" r="8"/><path class="l" d="M97 2v34M72 28h25M75 29l4 18h11l4-18"/></svg><svg viewBox="0 0 100 100"><!-- handball --><circle class="f" cx="50" cy="20" r="8"/><path class="t" d="M50 37l-3 20"/><path class="m" d="M51 36l17-2 3-15M49 37l-15 7-13-6M46 59l-15 5 2 17M48 59l13 12 15 12"/><circle class="f" cx="73" cy="8" r="7"/></svg></template><!--/P3D-->
   <section class="hello"><small id="date"></small><h2 id="bonjour">Bonjour</h2><span class="etat ok" id="etat" hidden></span></section>
   <nav class="orga" id="apps-big" aria-label="Applications du Secteur Est"></nav>
   <h3 class="outils-t">Outils du secteur</h3>
@@ -1383,79 +1397,71 @@ html.ouest .og-row>.og-app:nth-child(3){--i3:url(data:image/webp;base64,UklGRvYd
 <script id="anti-sautille-js">/* animations d'entrée : une seule fois, pas à chaque redessin */setTimeout(()=>{const st=document.createElement("style");st.id="entrees-jouees";st.textContent='@keyframes pop{}@keyframes og-in{}@keyframes oc-pop{}@keyframes b-ouv{}';document.body.appendChild(st)},2500)</script>
 <!--P3D-JS--><script>
 (() => {
-const $i = (x) => document.getElementById(x), boite = $i('p3d'), liste = $i('r-sites'), arcs = $i('r-arcs'), centre = $i('r-centre');
-const DEFAUT = ['Centre sportif Nelson Mandela', "Complexe sportif de l'Aar", 'Stade du Canal', 'Gymnase Exen', 'Cour Elmia', 'Maison des Sociétés', 'Les Halles du Scilt', 'La Villa des projets'];
-// pictogrammes au trait, un par type de bâtiment
-const PIC = {
-  gymnase: 'M3 20V10q9-7 18 0v10zM3 20h18M9.5 20v-5h5v5M7 12h.01M12 11h.01M17 12h.01',
-  stade: 'M2.5 8h19v11h-19zM12 8v11M12 11.2a2.3 2.3 0 1 0 .01 0M2.5 11.5H5v4H2.5M21.5 11.5H19v4h2.5M5 8V4M19 8V4M3.5 4h3M17.5 4h3',
-  cour: 'M3 20h18M4 20v-7h7v7M7.500 20v-3M17 20v-6M17 14a3.700 3.700 0 1 0-.01 0',
-  immeuble: 'M5 20.500V4h9v16.500M14 9h5v11.500M3 20.500h18M8 8h.01M11 8h.01M8 12h.01M11 12h.01M8 16h.01M11 16h.01M16.500 13h.01M16.500 16.500h.01',
-  halle: 'M2.500 10 12 4l9.500 6M4 10v10M20 10v10M2.500 20h19M8 20v-7h8v7M12 13v7',
-  villa: 'M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-5.500h4V20M16.500 7V4.500',
-};
-function forme(id, nom) {
-  const t = (String(id || '') + ' ' + String(nom || '')).toLowerCase();
-  if (/mandela/.test(t)) return 'gymnase'; if (/aar|canal|stade/.test(t)) return 'stade'; if (/elmia|cour/.test(t)) return 'cour';
-  if (/soci|quartz/.test(t)) return 'immeuble'; if (/scilt|halle|briquet/.test(t)) return 'halle'; if (/villa/.test(t)) return 'villa'; return 'gymnase';
+const $i = (x) => document.getElementById(x), DOS = 'maquette/', boite = $i('p3d'), vue = $i('mq-vue'), zoom = $i('mq-zoom'), cv = $i('mq-c'), cx = cv.getContext('2d'), noms = $i('mq-noms');
+// les 8 bâtiments de la maquette, dans l'ordre où ils sont posés
+const BAT = [[/mandela/i, 'Centre sportif Nelson Mandela'], [/\baar\b/i, "Complexe sportif de l'Aar"], [/canal/i, 'Stade du Canal'], [/exen/i, 'Gymnase Exen'], [/elmia/i, 'Cour Elmia'], [/soci[eé]t/i, 'Maison des Sociétés'], [/scilt/i, 'Les Halles du Scilt'], [/villa/i, 'La Villa des projets']];
+const court = (n) => String(n).replace(/^(Centre sportif|Complexe sportif de l'|Complexe sportif|Les |La )\s*/i, '').replace(/^./, (c) => c.toUpperCase());
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mod = (x) => ((x % 360) + 360) % 360;
+let ang = 180, vit = 0, but = null, choisi = -1, W = 0, H = 0, dessine = '', E = [], cle = '';
+// --- images : 8 vues nettes (tous les 45°) + 72 vues légères (tous les 5°) pour le mouvement
+const nette = {}, legere = {};
+const charger = (T, d, k) => T[k] || (T[k] = (() => { const i = new Image(); i.decoding = 'async'; i.onload = () => { i.ok = true; dessine = ''; demander(); }; i.src = DOS + d + String(k).padStart(2, '0') + '.webp'; return i; })());
+charger(nette, 'g', 36);
+let tout = false; function chargerTout() { if (tout) return; tout = true; for (let k = 0; k < 72; k += 9) charger(nette, 'g', k); let k = 0; const suite = () => { for (let n = 0; n < 6 && k < 72; n++, k++) charger(legere, 't', (36 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) + 72) % 72); if (k < 72) setTimeout(suite, 120); }; suite(); }
+const eco = navigator.connection && navigator.connection.saveData;
+addEventListener('load', () => { if (!eco) setTimeout(chargerTout, 900); });
+function dessiner() {
+  const a = mod(ang), fixe = Math.abs(a / 45 - Math.round(a / 45)) < .004, kn = (Math.round(a / 45) * 9) % 72, kl = Math.round(a / 5) % 72;
+  let im = fixe && nette[kn] && nette[kn].ok ? nette[kn] : legere[kl] && legere[kl].ok ? legere[kl] : nette[kn] && nette[kn].ok ? nette[kn] : null;
+  if (!im) return; const c = im.src + cv.width; if (c === dessine) return; dessine = c;
+  cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
 }
-function sites() {
-  if (window.SX_O && typeof SX_SITES !== 'undefined' && SX_SITES.length) return SX_SITES.map((x) => ({ id: x.id, nom: x.nom }));
-  if (typeof LX !== 'undefined' && LX.lieux && LX.lieux.length) return LX.lieux.map((x) => ({ id: x.id, nom: x.nom || x.court }));
-  return DEFAUT.map((n) => ({ id: '', nom: n }));
+// --- même caméra que le rendu : point du plateau → position dans l'image (0..1)
+const EL = 44 * Math.PI / 180, D = 36, F = 100 / 36;
+function proj(x, y, z) { const vy = y + D * Math.cos(EL), vz = z + .1 - D * Math.sin(EL), p = vy * Math.cos(EL) - vz * Math.sin(EL), h = vy * Math.sin(EL) + vz * Math.cos(EL); return [.5 + F * x / p, .5 - F * h / p / .86]; }
+function placerNoms() {
+  const L = zoom.offsetLeft, T = zoom.offsetTop, w = zoom.offsetWidth, h = zoom.offsetHeight;
+  E.forEach((e) => { const a = (90 - 45 * e.i + ang) * Math.PI / 180, R = 3.88, X = R * Math.cos(a), Y = R * Math.sin(a); let m = Math.max(0, Math.min(1, (Math.sin(a) - .15) / .4)); m = m * m * (3 - 2 * m); /* devant : nom sous le bâtiment ; au fond : nom au-dessus du toit */ const q1 = proj(X, Y - 1, 0), q2 = proj(X, Y + .5, 1.25), q = [q1[0] + (q2[0] - q1[0]) * m, q1[1] + (q2[1] - q1[1]) * m - .018 * m]; const lw = e.b.offsetWidth; let x = L + q[0] * w - lw / 2; x = Math.max(5, Math.min(vue.clientWidth - lw - 5, x)); e.b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + Math.max(1, T + q[1] * h - 6).toFixed(1) + 'px)'; });
 }
-const court = (n) => String(n).replace(/^(Centre sportif(?!\s+Ouest)|Complexe sportif de l'|Complexe sportif|Les |La )\s*/i, '').replace(/^./, (c) => c.toUpperCase());
-// un nom long passe sur deux lignes, coupé au plus près du milieu
-function lignes(n) {
-  const m = n.split(' '); if (n.length < 12 || m.length < 2) return [n];
-  let best = null; for (let i = 1; i < m.length; i++) { const a = m.slice(0, i).join(' '), b = m.slice(i).join(' '), l = Math.max(a.length, b.length); if (!best || l < best.l) best = { l, v: [a, b] }; } return best.v;
+// --- animation : tourne seulement quand il le faut
+let raf = 0, t0 = 0, glisse = false;
+function demander() { if (!raf) raf = requestAnimationFrame(image); }
+function image(t) {
+  raf = 0; const dt = Math.min(.05, (t - (t0 || t)) / 1000); t0 = t; let encore = false;
+  if (glisse) encore = false;
+  else if (but !== null) { const d = but - ang; if (Math.abs(d) < .15 || calme) { ang = but; but = null; if (choisi >= 0) boite.classList.add('mq-pres'); } else { ang += d * Math.min(1, dt * 4.5); encore = true; } }
+  else if (Math.abs(vit) > 12) { ang += vit * dt; vit *= Math.pow(.06, dt); encore = true; }
+  else if (Math.abs(ang / 45 - Math.round(ang / 45)) > .002) { vit = 0; but = Math.round(ang / 45) * 45; encore = true; }
+  dessiner(); placerNoms(); if (encore) demander(); else t0 = 0;
 }
-let cle = '';
+// --- doigt / souris
+let x0 = 0, y0 = 0, xd = 0, td = 0, bouge = 0;
+vue.addEventListener('pointerdown', (e) => { if (choisi >= 0) return; chargerTout(); glisse = true; x0 = xd = e.clientX; y0 = e.clientY; td = e.timeStamp; bouge = 0; vit = 0; but = null; });
+addEventListener('pointermove', (e) => { if (!glisse) return; const dx = e.clientX - xd, dt = Math.max(1, e.timeStamp - td); bouge = Math.max(bouge, Math.abs(e.clientX - x0)); if (bouge < 5) return; ang += dx * .42; vit = .7 * vit + .3 * (dx * .42 / dt * 1000); xd = e.clientX; td = e.timeStamp; demander(); });
+const lacher = () => { if (!glisse) return; glisse = false; vit = Math.max(-320, Math.min(320, vit)); demander(); };
+addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
+// --- toucher un site : il vient devant et la vue s'approche
+function choisir(e) { chargerTout(); choisi = e.i; $i('mq-nom').textContent = e.nom; $i('mq-fiche').hidden = false; const c = 45 * e.i - 180; but = c + 360 * Math.round((ang - c) / 360); vit = 0; demander(); }
+function retour() { choisi = -1; boite.classList.remove('mq-pres'); $i('mq-fiche').hidden = true; }
+$i('mq-retour').addEventListener('click', retour);
+vue.addEventListener('click', () => { if (choisi >= 0 && boite.classList.contains('mq-pres')) retour(); });
 function construire() {
-  const L = sites(), c = L.map((x) => x.nom).join('|') + (window.SX_O ? 'O' : 'E');
-  $i('p3-sect').textContent = window.SX_O ? 'OUEST' : 'EST';
-  const sx = $i('p3-sx'); sx.hidden = !window.SX_B || typeof secteurChoisir !== 'function'; sx.textContent = '⇄ Changer de secteur';
-  entete(); if (c === cle) return; cle = c; liste.textContent = '';
-  L.forEach((s) => {
-    const li = document.createElement('li'), t = document.createElement('span');
-    li.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PIC[forme(s.id, s.nom)] + '"/></svg>';
-    lignes(court(s.nom)).forEach((x, i) => { if (i) t.append(document.createElement('br')); t.append(x); });
-    li.title = s.nom; li.append(t); liste.append(li);
-  });
-  placer();
+  entete(); const O = !!window.SX_O, L = typeof LX !== 'undefined' && LX.lieux && LX.lieux.length ? LX.lieux.map((x) => x.nom || x.court) : BAT.map((b) => b[1]), c = (O ? 'O' : 'E') + L.join('|');
+  $i('p3-sect').textContent = O ? 'OUEST' : 'EST'; const sx = $i('p3-sx'); sx.hidden = !window.SX_B || typeof secteurChoisir !== 'function'; sx.textContent = '⇄ Changer de secteur';
+  if (c === cle) return; cle = c; noms.textContent = ''; E = []; if (O) { $i('mq-aide').textContent = 'Secteur Ouest : la maquette montre les sites de l’Est'; demander(); return; }
+  BAT.forEach((b, i) => { const nom = L.find((n) => b[0].test(n)); if (!nom) return; const B = document.createElement('button'); B.type = 'button'; B.textContent = court(nom); const e = { i, nom, b: B }; B.addEventListener('click', (v) => { v.stopPropagation(); if (bouge < 6) choisir(e); }); noms.append(B); E.push(e); });
+  demander();
 }
-function placer() {
-  const w = boite.clientWidth, h = boite.clientHeight, li = [...liste.children], n = li.length; if (!w || !h || !n) return;
-  const tel = w <= 620, haut = tel ? 46 : 10, ic = Math.max(30, Math.min(tel ? 42 : 60, h * (tel ? .115 : .13))), f = Math.max(11, Math.min(tel ? 13 : 17, h * .038)), deux = f * 2.3 + 3;
-  // téléphone : nom sous le picto en haut, en bas et sur les côtés, à l'extérieur en diagonale ; écran large : nom à l'extérieur du cercle
-  const R = tel ? Math.min((h - haut - 6 - ic - deux) / 2, w / 2 - 50) : (h - haut - 8 - ic - 2 * deux) / 2;
-  const cx = w / 2, cy = haut + (tel ? 0 : deux) + ic / 2 + R, blocs = [];
-  li.forEach((e, i) => {
-    const a = -Math.PI / 2 + i * 2 * Math.PI / n, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a), s = e.firstChild, t = e.lastChild, c = Math.cos(a);
-    s.style.cssText = 'width:' + ic + 'px;height:' + ic + 'px;left:' + (x - ic / 2) + 'px;top:' + (y - ic / 2) + 'px';
-    t.style.fontSize = f + 'px'; const tw = t.offsetWidth, th = t.offsetHeight; let tx = x - tw / 2, ty = y + ic / 2 + 2, al = 'center';
-    if (Math.abs(c) > .2 && (!tel || Math.abs(c) < .9)) { ty = y - th / 2; if (c > 0) { tx = x + ic / 2 + (tel ? 6 : 9); al = 'left'; } else { tx = x - ic / 2 - (tel ? 6 : 9) - tw; al = 'right'; } } else if (!tel && y < cy) ty = y - ic / 2 - th - 2;
-    tx = Math.max(6, Math.min(w - tw - 6, tx));
-    t.style.left = tx + 'px'; t.style.top = ty + 'px'; t.style.textAlign = al;
-    blocs.push([x - ic / 2 - 5, y - ic / 2 - 5, x + ic / 2 + 5, y + ic / 2 + 5], [tx - 5, ty - 3, tx + tw + 5, ty + th + 4]);
-  });
-  // arcs : le cercle, coupé partout où passe un picto ou un nom
-  const N = 720, ok = []; for (let k = 0; k < N; k++) { const a = k * 2 * Math.PI / N, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a); ok.push(!blocs.some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3])); }
-  const dep = ok.indexOf(false); let d = [], run = [];
-  for (let k = 1; k <= N; k++) { const j = (dep + k) % N; if (ok[j]) run.push(j); else { if (run.length > 8) d.push([run[0], run[run.length - 1]]); run = []; } }
-  const P = (j) => { const a = j * 2 * Math.PI / N; return (cx + R * Math.cos(a)).toFixed(1) + ' ' + (cy + R * Math.sin(a)).toFixed(1); };
-  const r0 = Math.max(34, tel ? Math.min(R * .6, R - ic / 2 - deux - 5) : R * .62);
-  arcs.innerHTML = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r0 + '"/>' + d.map(([a, b], i) => '<path style="animation-delay:' + (i * 6 / d.length).toFixed(2) + 's" d="M' + P(a) + 'A' + R + ' ' + R + ' 0 0 1 ' + P(b) + '"/>').join('');
-  centre.style.left = cx + 'px'; centre.style.top = cy + 'px'; centre.firstElementChild.style.width = r0 * 1.06 + 'px';
-  const b = centre.querySelector('b'); b.style.fontSize = r0 * .172 + 'px'; b.style.marginTop = r0 * .1 + 'px';
+function taille() {
+  const large = matchMedia('(min-aspect-ratio: 11/10)').matches, w = vue.clientWidth || boite.clientWidth; let hv;
+  if (large) { hv = vue.clientHeight; W = Math.min(w * 1.1, hv / .8 / .86); } else { const u = Math.min(innerWidth / (innerWidth > 620 ? 560 : 360), innerHeight / 716); W = Math.min(w * 1.15, Math.max(290, (innerHeight - 462 * u) / .68)); hv = W * .86 * .79 + 9; vue.style.height = hv + 'px'; }
+  if (large) vue.style.height = ''; H = W * .86;
+  zoom.style.cssText = 'width:' + W + 'px;height:' + H + 'px;left:' + (w - W) / 2 + 'px;top:' + (large ? (hv - H) / 2 - H * .04 : -H * .145 + 9) + 'px';
+  const r = Math.min(devicePixelRatio || 1, 3), px = Math.round(Math.min(1300, W * r)); if (cv.width !== px) { cv.width = px; cv.height = Math.round(px * .86); }
+  $i('mq-plaque').querySelector('b').style.fontSize = W * .0265 + 'px'; noms.style.setProperty('--fn', Math.max(9.5, Math.min(13.5, W * .0268)) + 'px'); dessine = ''; fond(); dessiner(); placerNoms();
 }
-// sportifs en filigrane sur toute la page
-function fond() {
-  const F = $i('r-fond'), M = [...$i('r-modeles').content.children]; F.textContent = '';
-  const w = innerWidth, h = innerHeight, nx = Math.max(2, Math.round(w / 190)), pas = w / nx, t = Math.min(pas * .5, 96), py = t * 1.9;
-  for (let j = 0, y = 70; y < h + 20; j++, y += py) for (let i = -1; i <= nx; i++) { const s = M[(((i + j * 3) % 8) + 8) % 8].cloneNode(true); s.style.cssText = 'width:' + t + 'px;height:' + t + 'px;left:' + (i * pas + (j % 2 ? pas / 2 : 0) + (pas - t) / 2) + 'px;top:' + y + 'px'; F.append(s); }
-}
-// en-tête : heure et bonjour
+function fond() { const f = $i('r-fond'), M = [...$i('r-modeles').content.children], w = boite.clientWidth, h = boite.clientHeight, n = Math.max(3, Math.round(w / 130)), p = w / n, t = p * .6; f.textContent = ''; for (let j = 0, y = 10; y < h; j++, y += t * 1.5) for (let i = -1; i <= n; i++) { const s = M[(((i + j * 3) % 8) + 8) % 8].cloneNode(true); s.style.cssText = 'width:' + t + 'px;height:' + t + 'px;left:' + (i * p + (j % 2 ? p / 2 : 0)) + 'px;top:' + y + 'px'; f.append(s); } }
 function entete() {
   const hd = document.querySelector('header.top'), sa = $i('p3-salut'), bj = $i('bonjour'); if (!hd) return;
   if (sa && bj) { const t = bj.textContent.replace(/,\s*/, ' '); if (sa.textContent !== t) sa.textContent = t; }
@@ -1465,9 +1471,10 @@ function entete() {
 $i('r-logo').src = (typeof LOGO !== 'undefined' && LOGO) || ($i('logo') || {}).src || '';
 $i('p3-jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
 $i('p3-sx').addEventListener('click', () => { if (typeof secteurChoisir === 'function') secteurChoisir(window.SX_O ? 'Est' : 'Ouest'); });
-fond(); construire(); new ResizeObserver(placer).observe(boite); addEventListener('resize', () => { fond(); entete(); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(placer);
+construire(); new ResizeObserver(taille).observe(boite); addEventListener('resize', taille); taille();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placerNoms);
 setInterval(construire, 1500);
+window.MQ = { aller: (i) => { const e = E.find((x) => x.i === i); if (e) choisir(e); }, retour };
 })();
 </script><!--/P3D-JS-->
 </body>
