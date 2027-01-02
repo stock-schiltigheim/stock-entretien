@@ -758,6 +758,81 @@ body.fx main{margin-left:calc(54vw + (46vw - var(--L)) / 2)!important;margin-rig
 @media (min-width:621px) and (max-aspect-ratio:11/10){body.fx .outils{grid-template-columns:repeat(6,minmax(0,1fr))}body.fx .bulles{flex-direction:row}body.fx #bulles button.bulle{flex:1}}
 @media (max-height:480px) and (min-aspect-ratio:11/10){html body.fx{--u:.92px;--L:42vw}}
 @media (prefers-reduced-motion:reduce){.nuage,#mj-img{animation:none}#mj-zoom,#mj-rond{transition:none}}
+/* ===== TOUT SUR UN ÉCRAN : toutes les tailles suivent --u (largeur ET hauteur) ; la maquette prend la place qui reste (jour.js) ===== */
+html body.fx{--u:calc(min(calc(100vw / 360),calc(100dvh / 716)) * var(--k,1));--L:min(94vw,calc(420 * var(--u)));--g:0px}
+body.fx header.top{height:calc(48 * var(--u))!important}
+body.fx main{min-height:calc(100dvh - 48 * var(--u))!important;padding-bottom:0!important;justify-content:flex-start!important}
+body.fx main>*{flex:none!important}
+#p3d.mj{padding-bottom:calc(14 * var(--u))}#p3d.mj::after{bottom:calc(-30 * var(--u));height:calc(44 * var(--u))}
+.mj-tete{padding:calc(3 * var(--u)) calc(14 * var(--u)) 0}
+#p3d.mj #p3-salut{font-size:calc(17 * var(--u));line-height:1.15}#p3d.mj #p3-jour{font-size:calc(12.5 * var(--u));line-height:1.2}
+#p3d.mj #p3-sx{min-height:calc(34 * var(--u));font-size:calc(12.5 * var(--u));padding:0 calc(13 * var(--u))}
+#p3-heure{font-size:calc(14 * var(--u))!important}
+#mj-question{padding:0 2px;margin:calc(var(--g) * .5) 0 calc(6 * var(--u));gap:8px}
+#mj-question h2{font-size:calc(20 * var(--u))!important;white-space:nowrap}
+#mj-aide{min-height:calc(38 * var(--u));font-size:calc(15 * var(--u));padding:0 calc(14 * var(--u)) 0 calc(9 * var(--u));gap:calc(6 * var(--u))}#mj-aide svg{width:calc(22 * var(--u));height:calc(22 * var(--u))}
+/* applications : 3 colonnes */
+body.fx nav#apps-big .og-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(7 * var(--u))!important}
+body.fx nav#apps-big .og-app{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start;text-align:center;gap:0!important;min-height:0;padding:calc(6 * var(--u)) calc(3 * var(--u)) calc(7 * var(--u))!important;border-radius:calc(18 * var(--u))!important}
+body.fx nav#apps-big .og-app .og-ic{width:calc(60 * var(--u))!important;height:calc(56 * var(--u))!important}
+body.fx nav#apps-big .og-app b,body.fx nav#apps-big .og-app:not(:has(.og-st)) b{font-size:calc(13.8 * var(--u))!important;letter-spacing:-.025em!important;align-self:center;white-space:nowrap!important}
+body.fx nav#apps-big .og-app b::after{font-size:calc(12.5 * var(--u));line-height:1.22;margin-top:calc(2 * var(--u));letter-spacing:0;white-space:normal}
+nav#apps-big .og-app:nth-child(1) b::after{content:"Signaler\A une panne"!important;white-space:pre!important}
+nav#apps-big .og-app:nth-child(2) b::after{content:"Vérifier\A la sécurité"!important;white-space:pre!important}
+nav#apps-big .og-app:nth-child(3) b::after{content:"Prendre\A des produits"!important;white-space:pre!important}
+body.fx nav#apps-big .og-st{align-self:center;margin:calc(3 * var(--u)) 0 0!important;font-size:calc(12 * var(--u))!important}
+body.fx nav#apps-big .og-app::after{display:none!important}
+/* outils : 2 rangées de 3, dessin à gauche, nom à droite */
+body.fx .outils-t{font-size:calc(16 * var(--u))!important;margin:calc(8 * var(--u) + var(--g)) 2px calc(4 * var(--u))!important}
+body.fx .outils{gap:calc(5 * var(--u)) calc(5 * var(--u))!important}
+body.fx .outils a{flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:calc(5 * var(--u))!important;min-height:calc(46 * var(--u))!important;text-align:left}
+body.fx .outils .ic{flex:none;width:calc(44 * var(--u))!important;height:calc(44 * var(--u))!important}
+body.fx .outils b{font-size:calc(14 * var(--u))!important;letter-spacing:-.01em}
+body.fx .outils small{display:none!important}
+/* présences et manifestations : côte à côte */
+body.fx .bulles{flex-direction:row!important;gap:calc(7 * var(--u))!important;margin:calc(8 * var(--u) + var(--g)) 0 0!important}
+body.fx #bulles button.bulle{flex:1 1 0;grid-template-columns:calc(42 * var(--u)) minmax(0,1fr)!important;gap:calc(5 * var(--u))!important;min-height:calc(54 * var(--u));padding:calc(4 * var(--u)) calc(6 * var(--u))!important;border-radius:calc(18 * var(--u))!important}
+body.fx .b-ic{width:calc(42 * var(--u))!important;height:calc(42 * var(--u))!important}
+body.fx .b-tx b{font-size:calc(14 * var(--u))!important;letter-spacing:-.02em;overflow:visible!important}body.fx .b-tx small{font-size:calc(12 * var(--u))!important;line-height:1.2!important}
+body.fx .b-ch{display:none!important}
+body.fx main>footer{margin:calc(7 * var(--u) + var(--g)) 0 0!important;padding:0 0 calc(7 * var(--u))!important;font-size:calc(10.5 * var(--u))!important;line-height:1.3!important}
+/* tablette ou pliant, debout */
+@media (min-width:621px) and (max-aspect-ratio:11/10){html body.fx{--u:calc(min(calc(100vw / 500),calc(100dvh / 716)) * var(--k,1));--L:min(94vw,calc(640 * var(--u)))}body.fx .outils{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ordinateur, tablette couchée : maquette à gauche, boutons à droite avec phrases complètes */
+@media (min-aspect-ratio:11/10){
+html body.fx{--u:calc(min(calc(100vw / 960),calc(100dvh / 600)) * var(--k,1));--L:min(calc(480 * var(--u)),43vw)}
+#p3d.mj{top:calc(48 * var(--u));padding:0}.mj-tete{padding:calc(8 * var(--u)) calc(18 * var(--u)) 0}
+body.fx main{padding-top:calc(12 * var(--u))!important}
+body.fx nav#apps-big .og-row{display:flex!important;gap:calc(7 * var(--u))!important}
+body.fx nav#apps-big .og-app{display:grid!important;grid-template-columns:calc(72 * var(--u)) minmax(0,1fr) calc(26 * var(--u));text-align:left;min-height:calc(74 * var(--u));padding:calc(4 * var(--u)) calc(10 * var(--u))!important}
+body.fx nav#apps-big .og-app .og-ic{width:calc(66 * var(--u))!important;height:calc(64 * var(--u))!important}
+body.fx nav#apps-big .og-app b{font-size:calc(17 * var(--u))!important;align-self:end}body.fx nav#apps-big .og-app b::after{font-size:calc(13.5 * var(--u));white-space:normal!important}
+nav#apps-big .og-app:nth-child(1) b::after{content:"Signaler ou suivre une réparation"!important}nav#apps-big .og-app:nth-child(2) b::after{content:"Vérifier la sécurité du bâtiment"!important}nav#apps-big .og-app:nth-child(3) b::after{content:"Prendre ou commander des produits"!important}
+body.fx nav#apps-big .og-st{align-self:start;justify-self:start}
+body.fx nav#apps-big .og-app::after{display:block!important}
+body.fx .outils b{font-size:calc(15 * var(--u))!important}body.fx .outils-t{font-size:calc(17 * var(--u))!important}
+}
+/* téléphone couché */
+@media (max-height:480px) and (min-aspect-ratio:11/10){
+html body.fx{--u:calc(min(calc(100vw / 800),calc(100dvh / 410)) * var(--k,1));--L:46vw}
+#p3d.mj{width:50vw}body.fx main{margin-left:calc(50vw + (50vw - var(--L)) / 2)!important;padding-top:calc(5 * var(--u))!important}
+body.fx nav#apps-big .og-row{display:grid!important;gap:calc(6 * var(--u))!important}
+body.fx nav#apps-big .og-app{display:flex!important;text-align:center;min-height:0;padding:calc(4 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u))!important}
+body.fx nav#apps-big .og-app .og-ic{width:calc(50 * var(--u))!important;height:calc(46 * var(--u))!important}
+body.fx nav#apps-big .og-app b{font-size:calc(14 * var(--u))!important;align-self:center}body.fx nav#apps-big .og-app b::after{font-size:calc(12 * var(--u))}
+nav#apps-big .og-app:nth-child(1) b::after{content:"Signaler une panne"!important}nav#apps-big .og-app:nth-child(2) b::after{content:"Vérifier la sécurité"!important}nav#apps-big .og-app:nth-child(3) b::after{content:"Prendre des produits"!important}
+body.fx nav#apps-big .og-st{align-self:center}body.fx nav#apps-big .og-app::after{display:none!important}
+body.fx .outils-t{display:none!important}body.fx .outils{margin-top:calc(7 * var(--u))!important}
+body.fx .outils a{min-height:calc(40 * var(--u))!important}body.fx .outils .ic{width:calc(38 * var(--u))!important;height:calc(38 * var(--u))!important}body.fx .outils b{font-size:calc(14 * var(--u))!important}
+}
+/* ligne et invitation « alertes sur ce téléphone » : compactes, pour rester sur un écran */
+body.fx main #pushfoot{margin:0!important;padding:0 0 calc(5 * var(--u))!important;font-size:calc(10.5 * var(--u))!important;line-height:1.3!important;text-align:center}
+body.fx main #pushfoot:empty{display:none!important}body.fx main:has(#pushfoot:not(:empty))>footer{padding-bottom:0!important}
+body.fx main #pushfoot button{font-size:inherit!important;min-height:0!important;padding:calc(3 * var(--u)) 4px!important}
+body.fx main #push{margin:0!important}body.fx main #push .pushbox{margin:calc(6 * var(--u)) 0 0!important;padding:0 2px!important;display:flex!important;align-items:center;gap:8px}
+body.fx main #push .pushbox p{flex:1;margin:0!important;font-size:calc(13 * var(--u))!important;line-height:1.2!important}body.fx main #push .pushbox small{display:none!important}
+body.fx main #push .pushbox span{flex-direction:row!important;align-items:center;gap:8px!important}body.fx main #push .pushbox button{font-size:calc(12.5 * var(--u))!important;min-height:calc(30 * var(--u))!important;padding:0 calc(9 * var(--u))!important}
+html body.fx:has(#push .pushbox){--k:.94}
 </style>
 </head>
 <body>
@@ -1440,8 +1515,8 @@ let E = [], cle = '', W = 0, H = 0;
 function placer() {
   const L = zoom.offsetLeft, T = zoom.offsetTop, max = vue.clientWidth;
   E.forEach((e) => { const [x, y, s] = lieu(e.i); let m = Math.max(0, Math.min(1, (s - .15) / .4)); m = m * m * (3 - 2 * m);
-    const q1 = proj(x, y - 1, 0), q2 = proj(x, y + .5, 1.25), u = q1[0] + (q2[0] - q1[0]) * m, v = q1[1] + (q2[1] - q1[1]) * m - .018 * m, lw = e.b.offsetWidth;
-    e.b.style.transform = 'translate(' + Math.max(5, Math.min(max - lw - 5, L + u * W - lw / 2)).toFixed(1) + 'px,' + Math.max(1, T + v * H - 6).toFixed(1) + 'px)'; });
+    const q1 = proj(x, y - 1, 0), q2 = proj(x, y + .5, 1.25), u0 = q1[0] + (q2[0] - q1[0]) * m, serre = Math.max(0, Math.min(1, (430 - W) / 130)), u = u0 + (u0 - .5) * (.1 + .32 * serre) * (Math.abs(s) < .99 ? 1 : 0), v = q1[1] + (q2[1] - q1[1]) * m - .018 * m, lw = e.b.offsetWidth;
+    e.b.style.transform = 'translate(' + Math.max(5, Math.min(max - lw - 5, L + u * W - lw / 2)).toFixed(1) + 'px,' + Math.max(0, T + v * H - 6 + (s > .99 ? -9 : s < -.99 ? 5 : 0) * serre).toFixed(1) + 'px)'; });
 }
 function choisir(e) {
   const [x, y] = lieu(e.i), q = proj(x, y, .3), k = 2.3, cx = vue.clientWidth / 2 - zoom.offsetLeft, cy = vue.clientHeight * .36 - zoom.offsetTop;
@@ -1455,7 +1530,7 @@ const poser = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
 function phrases() {
   const o = document.querySelector('.outils'); if (o) PHRASES.forEach(([q, t]) => { const a = o.querySelector(q); if (a) poser(a.querySelector('small'), t); });
   poser(document.querySelector('.outils-t'), 'Vos outils');
-  poser(document.querySelector('[data-bulle="pres"] small'), 'Qui est là aujourd’hui ?'); poser(document.querySelector('[data-bulle="mxg-sec"] small'), 'Que se passe-t-il cette semaine ?');
+  poser(document.querySelector('[data-bulle="pres"] small'), 'Qui est là aujourd’hui\u00a0?'); poser(document.querySelector('[data-bulle="mxg-sec"] small'), 'Que se passe-t-il cette semaine\u00a0?');
 }
 function construire() {
   entete(); phrases(); const L = O ? (typeof SX_SITES !== 'undefined' && SX_SITES.length ? SX_SITES.map((x) => x.nom) : BAT.map((b) => b[1])) : typeof LX !== 'undefined' && LX.lieux && LX.lieux.length ? LX.lieux.map((x) => x.nom || x.court) : BAT.map((b) => b[1]), c = L.join('|');
@@ -1464,11 +1539,19 @@ function construire() {
   BAT.forEach((b, i) => { const nom = L.find((n) => b[0].test(n)); if (!nom) return; const B = document.createElement('button'); B.type = 'button'; B.textContent = court(nom); const e = { i, nom, b: B }; B.addEventListener('click', () => choisir(e)); noms.append(B); E.push(e); });
   placer();
 }
+// tout tient sur un écran : on mesure le reste de la page, la maquette prend la place libre ; s'il en reste encore, on aère
 function taille() {
-  const large = matchMedia('(min-aspect-ratio: 11/10)').matches, w = vue.clientWidth || boite.clientWidth; let hv;
-  if (large) { vue.style.height = ''; hv = vue.clientHeight; W = Math.min(w * 1.1, hv / .8 / .86); } else { W = Math.min(w * 1.13, innerHeight * .62, 620); hv = W * .86 * .78 + 10; vue.style.height = hv + 'px'; }
-  H = W * .86; zoom.style.width = W + 'px'; zoom.style.height = H + 'px'; zoom.style.left = (w - W) / 2 + 'px'; zoom.style.top = (large ? (hv - H) / 2 - H * .04 : -H * .145 + 10) + 'px';
-  $i('mj-plaque').querySelector('b').style.fontSize = W * (O ? .025 : .0275) + 'px'; noms.style.setProperty('--fn', Math.max(10.5, Math.min(15, W * .0285)) + 'px'); placer();
+  const large = matchMedia('(min-aspect-ratio: 11/10)').matches, w = vue.clientWidth || boite.clientWidth, main = document.querySelector('main'), pied = document.querySelector('main>footer'), ouvert = /\bb-(pres|mxg-sec)\b/.test(document.body.className);
+  let hv = vue.clientHeight;
+  if (!ouvert && main && pied) {
+    const corps = document.body.style; corps.setProperty('--g', '0px'); vue.style.height = large ? '' : '0px';
+    const libre = innerHeight - (pied.getBoundingClientRect().bottom + scrollY); let g;
+    if (large) { hv = vue.clientHeight; g = libre / 3.5; } else { const ideal = Math.min(w * 1.13, 760) * .86 * .78 + 20; hv = Math.max(150, Math.min(ideal, libre)); g = (libre - hv) / 3.5; }
+    corps.setProperty('--g', Math.max(0, Math.min(40, g)).toFixed(1) + 'px');
+  }
+  if (large) { vue.style.height = ''; W = Math.min(w * 1.08, hv / .8 / .86); } else { vue.style.height = hv + 'px'; W = Math.min(w * 1.13, (hv - 20) / .78 / .86); }
+  H = W * .86; zoom.style.width = W + 'px'; zoom.style.height = H + 'px'; zoom.style.left = (w - W) / 2 + 'px'; zoom.style.top = (large ? (hv - H) / 2 - H * .04 : -H * .145 + 20) + 'px';
+  $i('mj-plaque').querySelector('b').style.fontSize = W * (O ? .025 : .0275) + 'px'; noms.style.setProperty('--fn', Math.max(10, Math.min(16, W * .0285)) + 'px'); placer();
 }
 function entete() {
   const hd = document.querySelector('header.top'), sa = $i('p3-salut'), bj = $i('bonjour'); if (!hd) return;
@@ -1514,7 +1597,8 @@ $i('mj-aide').addEventListener('click', aider); addEventListener('keydown', (e) 
 $i('mj-img').src = 'maquette/' + (O ? 'ouest' : 'est') + '-jour.webp'; $i('r-logo').src = (typeof LOGO !== 'undefined' && LOGO) || ($i('logo') || {}).src || '';
 $i('p3-jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
 $i('p3-sx').addEventListener('click', () => { if (typeof secteurChoisir === 'function') secteurChoisir(O ? 'Est' : 'Ouest'); });
-construire(); taille(); new ResizeObserver(taille).observe(boite); addEventListener('resize', () => { taille(); if (bulle) cadrer(); });
+construire(); taille();
+{ let att = 0; const ob = new ResizeObserver(() => { cancelAnimationFrame(att); att = requestAnimationFrame(taille); }); ['#apps-big', '.outils', '#bulles', '#push', 'main>footer', 'header.top'].forEach((q) => { const e = document.querySelector(q); if (e) ob.observe(e); }); } addEventListener('resize', () => { taille(); if (bulle) cadrer(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(placer); setInterval(construire, 1500);
 })();
 </script><!--/P3D-JS-->
